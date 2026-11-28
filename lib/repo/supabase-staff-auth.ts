@@ -60,10 +60,14 @@ export function supabaseStaffAuthRepo(db: SupabaseClient): StaffAuthRepo {
       return row ? toChallenge(row) : null;
     },
     async createChallenge(c) {
-      must(await db.from('staff_login_challenges').insert({
+      const row = must(await db.from('staff_login_challenges').insert({
         staff_id: c.staff_id, user_id: c.user_id, code_hash: c.code_hash,
         expires_at: c.expires_at.toISOString(), created_at: c.created_at.toISOString(),
-      }));
+      }).select('id').single()) as { id: string };
+      return row.id;
+    },
+    async deleteChallenge(id) {
+      must(await db.from('staff_login_challenges').delete().eq('id', id));
     },
     async updateChallenge(id, patch) {
       must(await db.from('staff_login_challenges').update({

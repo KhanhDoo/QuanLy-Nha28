@@ -14,7 +14,8 @@ export function memoryRepo(staff: Staff[]) {
     async latestChallenge(userId) {
       return challenges.filter((c) => c.user_id === userId).sort((a, b) => +b.created_at - +a.created_at)[0] ?? null;
     },
-    async createChallenge(c) { challenges.push({ ...c, id: randomUUID(), attempts: 0, locked_until: null, consumed_at: null }); },
+    async createChallenge(c) { const id = randomUUID(); challenges.push({ ...c, id, attempts: 0, locked_until: null, consumed_at: null }); return id; },
+    async deleteChallenge(id) { const i = challenges.findIndex((c) => c.id === id); if (i >= 0) challenges.splice(i, 1); },
     async updateChallenge(id, patch) { Object.assign(challenges.find((c) => c.id === id)!, patch); },
     async linkStaffUser(staffId, userId) { const s = staff.find((x) => x.id === staffId)!; if (!s.user_id) s.user_id = userId; },
     async createSession(s) { sessions.push({ ...s, id: randomUUID(), revoked_at: null }); },

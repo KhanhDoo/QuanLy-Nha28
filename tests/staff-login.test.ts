@@ -152,3 +152,16 @@ describe('Phiên đăng nhập (QL-31, QL-32)', () => {
     expect(await validateSession(t2.deps, { token: r.token, userId: USER })).toBeNull();
   });
 });
+
+describe('gửi email lỗi', () => {
+  it('không tính lần gửi lỗi vào giới hạn 3 lần/giờ', async () => {
+    const { deps, mem, staff } = setup();
+    const failing: Deps = { ...deps, email: { async send() { throw new Error('resend down'); } } };
+    for (let i = 0; i < 5; i++) {
+      await expect(startChallenge(failing, { userId: USER, email: staff.email, emailVerified: true })).rejects.toThrow();
+    }
+    expect(mem.challenges).toHaveLength(0);
+    const r = await startChallenge(deps, { userId: USER, email: staff.email, emailVerified: true });
+    expect(r.ok).toBe(true);
+  });
+});

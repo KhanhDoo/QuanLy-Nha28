@@ -51,7 +51,8 @@ export interface StaffAuthRepo {
   findStaffById(id: string): Promise<Staff | null>;
   countChallengesSince(userId: string, since: Date): Promise<number>;
   latestChallenge(userId: string): Promise<LoginChallenge | null>;
-  createChallenge(c: Omit<LoginChallenge, 'id' | 'attempts' | 'locked_until' | 'consumed_at'>): Promise<void>;
+  createChallenge(c: Omit<LoginChallenge, 'id' | 'attempts' | 'locked_until' | 'consumed_at'>): Promise<string>;
+  deleteChallenge(id: string): Promise<void>;
   updateChallenge(id: string, patch: Partial<Pick<LoginChallenge, 'attempts' | 'locked_until' | 'consumed_at'>>): Promise<void>;
   linkStaffUser(staffId: string, userId: string): Promise<void>;
   createSession(s: Omit<StaffSession, 'id' | 'revoked_at'>): Promise<void>;

@@ -44,20 +44,26 @@ export async function startChallenge(
   if (sentLastHour >= MAX_SENDS_PER_HOUR) return { ok: false, reason: 'too_many' };
 
   const code = generateCode();
-  await d.repo.createChallenge({
+  const challengeId = await d.repo.createChallenge({
     staff_id: staff.id,
     user_id: input.userId,
     code_hash: hashCode(code, input.userId, d.secret),
     expires_at: new Date(now.getTime() + CODE_TTL_MS),
     created_at: now,
   });
-  await d.email.send({
-    to: staff.email,
-    subject: `Mã xác nhận đăng nhập Nhà 28: ${code}`,
-    text:
-      `Mã xác nhận của bạn là ${code}. Mã hết hạn sau 10 phút.\n\n` +
-      `Nếu bạn không vừa đăng nhập trang quản lý Nhà 28, hãy bỏ qua email này và báo cho chủ nhà.`,
-  });
+  try {
+    await d.email.send({
+      to: staff.email,
+      subject: `Mã xác nhận đăng nhập Nhà 28: ${code}`,
+      text:
+        `Mã xác nhận của bạn là ${code}. Mã hết hạn sau 10 phút.\n\n` +
+        `Nếu bạn không vừa đăng nhập trang quản lý Nhà 28, hãy bỏ qua email này và báo cho chủ nhà.`,
+    });
+  } catch (e) {
+    // Email không đi được thì mã này vô dụng: xoá đi để không tính vào giới hạn 3 lần/giờ.
+    await d.repo.deleteChallenge(challengeId).catch(() => undefined);
+    throw e;
+  }
   await d.repo.audit({ actor_staff_id: staff.id, action: 'staff_login_code_sent' });
   return { ok: true, staff };
 }
