@@ -1,0 +1,70 @@
+import { headers } from 'next/headers';
+import { createSupabaseAdmin } from '@/lib/supabase/admin';
+import { normalizeSupabaseUrl } from '@/lib/env';
+
+export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Kiểm tra cấu hình' };
+
+type Row = { name: string; ok: boolean; note: string };
+
+/** Trang tự kiểm tra cấu hình khi triển khai. Chỉ hiện đúng/sai, không bao giờ in giá trị khoá. */
+export default async function Page() {
+  const env = process.env;
+  const rows: Row[] = [];
+  const add = (name: string, ok: boolean, note = '') => rows.push({ name, ok, note });
+
+  const rawUrl = env.NEXT_PUBLIC_SUPABASE_URL ?? '';
+  const url = rawUrl ? normalizeSupabaseUrl(rawUrl) : '';
+  add('NEXT_PUBLIC_SUPABASE_URL', /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url),
+    !rawUrl ? 'Chưa đặt' : url !== rawUrl.trim() ? 'Có đuôi thừa (đã tự cắt) — nên sửa lại cho gọn' : 'Đúng dạng https://xxxx.supabase.co');
+  add('NEXT_PUBLIC_SUPABASE_ANON_KEY', (env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '').length > 30, env.NEXT_PUBLIC_SUPABASE_ANON_KEY ? 'Đã đặt' : 'Chưa đặt');
+  add('SUPABASE_SERVICE_ROLE_KEY', (env.SUPABASE_SERVICE_ROLE_KEY ?? '').length > 30, env.SUPABASE_SERVICE_ROLE_KEY ? 'Đã đặt' : 'Chưa đặt');
+  const secretLen = (env.STAFF_CODE_SECRET ?? '').length;
+  add('STAFF_CODE_SECRET', secretLen >= 32, secretLen ? `Dài ${secretLen} ký tự (cần ≥ 32)` : 'Chưa đặt');
+  const rk = env.RESEND_API_KEY ?? '';
+  add('RESEND_API_KEY', rk.startsWith('re_'), !rk ? 'Chưa đặt — email chỉ in ra log, không gửi thật' : rk.startsWith('re_') ? 'Đúng dạng re_…' : 'Không bắt đầu bằng re_ — dán sai khoá?');
+  const from = env.EMAIL_FROM ?? '';
+  add('EMAIL_FROM', true, from ? (from.includes('resend.dev') ? 'Địa chỉ thử resend.dev: chỉ gửi được tới email đăng ký Resend' : 'Đã đặt') : 'Chưa đặt — dùng mặc định onboarding@resend.dev');
+  const h = headers();
+  const origin = `${h.get('x-forwarded-proto') ?? 'https'}://${h.get('host')}`;
+  const site = (env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/$/, '');
+  add('NEXT_PUBLIC_SITE_URL', site === origin, site ? (site === origin ? 'Khớp địa chỉ đang mở' : `Khác địa chỉ đang mở (${origin})`) : 'Chưa đặt');
+
+  if (url && env.SUPABASE_SERVICE_ROLE_KEY) {
+    try {
+      const db = createSupabaseAdmin();
+      const rooms = await db.from('rooms').select('id', { count: 'exact', head: true });
+      add('Kết nối cơ sở dữ liệu', !rooms.error, rooms.error ? `Lỗi: ${rooms.error.message}` : `Đọc được, có ${rooms.count ?? 0} phòng`);
+      const slots = await db.from('availability_slots').select('id', { count: 'exact', head: true });
+      add('Khung giờ rảnh', !slots.error && (slots.count ?? 0) > 0, slots.error ? slots.error.message : `${slots.count ?? 0} khung giờ`);
+      const owners = await db.from('staff').select('email', { count: 'exact' }).eq('role', 'owner').eq('active', true);
+      const bad = (owners.data ?? []).filter((o) => o.email === 'email-chu-nha@gmail.com' || o.email !== o.email.trim().toLowerCase()).length;
+      add('Tài khoản chủ nhà', !owners.error && (owners.count ?? 0) > 0 && bad === 0,
+        owners.error ? owners.error.message : (owners.count ?? 0) === 0 ? 'Chưa có — chạy lại phần insert staff trong setup-all.sql'
+          : bad ? 'Email chủ nhà còn là mẫu "email-chu-nha@gmail.com", có chữ hoa hoặc khoảng trắng' : `${owners.count} chủ nhà đang hoạt động`);
+      const ch = await db.from('staff_login_challenges').select('created_at').order('created_at', { ascending: false }).limit(1);
+      add('Lần tạo mã gần nhất', true, ch.error ? ch.error.message : ch.data?.[0] ? new Date(ch.data[0].created_at).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : 'Chưa từng tạo mã (chưa tới được bước gửi email)');
+    } catch (e) {
+      add('Kết nối cơ sở dữ liệu', false, e instanceof Error ? e.message : 'Lỗi không rõ');
+    }
+  }
+
+  const sha = env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7);
+  return (
+    <main className="page">
+      <h1 className="h1">Kiểm tra cấu hình</h1>
+      <p className="muted" style={{ margin: 0 }}>
+        Bản đang chạy: {sha ? `commit ${sha}` : 'không rõ'}{env.VERCEL_GIT_COMMIT_REF ? ` · nhánh ${env.VERCEL_GIT_COMMIT_REF}` : ''}
+      </p>
+      <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {rows.map((r) => (
+          <li key={r.name} style={{ display: 'flex', gap: 10, alignItems: 'baseline' }}>
+            <span aria-hidden style={{ fontWeight: 700, color: r.ok ? '#1f7a4d' : '#b42318' }}>{r.ok ? '✓' : '✗'}</span>
+            <span><strong>{r.name}</strong> — {r.note}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="note">Trang này không hiện giá trị khoá bí mật. Chụp màn hình gửi người hỗ trợ được.</p>
+    </main>
+  );
+}

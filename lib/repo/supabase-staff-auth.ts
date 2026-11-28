@@ -39,7 +39,8 @@ const iso = (d: Date | null | undefined) => (d ? d.toISOString() : d);
 export function supabaseStaffAuthRepo(db: SupabaseClient): StaffAuthRepo {
   return {
     async findActiveStaffByEmail(email) {
-      const r = await db.from('staff').select(STAFF_COLS).eq('email', email).eq('active', true).maybeSingle();
+      const r = await db.from('staff').select(STAFF_COLS)
+        .ilike('email', email.trim().replace(/[\\%_]/g, '\\$&')).eq('active', true).maybeSingle(); // không phân biệt hoa thường
       return (must(r) as Staff | null) ?? null;
     },
     async findStaffById(id) {
