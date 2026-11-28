@@ -23,6 +23,7 @@ export default async function Page() {
   add('STAFF_CODE_SECRET', secretLen >= 32, secretLen ? `Dài ${secretLen} ký tự (cần ≥ 32)` : 'Chưa đặt');
   const rk = env.RESEND_API_KEY ?? '';
   add('RESEND_API_KEY', rk.startsWith('re_'), !rk ? 'Chưa đặt — email chỉ in ra log, không gửi thật' : rk.startsWith('re_') ? 'Đúng dạng re_…' : 'Không bắt đầu bằng re_ — dán sai khoá?');
+  if (rk.startsWith('re_')) add('Resend nhận khoá', ...(await checkResendKey(rk)));
   const from = env.EMAIL_FROM ?? '';
   add('EMAIL_FROM', true, from ? (from.includes('resend.dev') ? 'Địa chỉ thử resend.dev: chỉ gửi được tới email đăng ký Resend' : 'Đã đặt') : 'Chưa đặt — dùng mặc định onboarding@resend.dev');
   const h = headers();
@@ -67,4 +68,17 @@ export default async function Page() {
       <p className="note">Trang này không hiện giá trị khoá bí mật. Chụp màn hình gửi người hỗ trợ được.</p>
     </main>
   );
+}
+
+/** Hỏi Resend khoá có hợp lệ không (không gửi email). Khoá "chỉ gửi" bị từ chối đọc danh sách nhưng vẫn là khoá đúng. */
+async function checkResendKey(key: string): Promise<[boolean, string]> {
+  try {
+    const res = await fetch('https://api.resend.com/domains', { headers: { Authorization: `Bearer ${key}` }, cache: 'no-store' });
+    if (res.ok) return [true, 'Khoá hợp lệ'];
+    const body = (await res.json().catch(() => ({}))) as { name?: string; message?: string };
+    if (body.name === 'restricted_api_key') return [true, 'Khoá hợp lệ (quyền chỉ gửi email)'];
+    return [false, `Resend từ chối khoá: ${body.message ?? res.status} — tạo khoá mới và dán lại`];
+  } catch {
+    return [false, 'Không gọi được Resend'];
+  }
 }
