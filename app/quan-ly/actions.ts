@@ -1,0 +1,70 @@
+'use server';
+
+import { cookies, headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { createSupabaseServer } from '@/lib/supabase/server';
+import { siteUrl } from '@/lib/env';
+import { STAFF_COOKIE, currentUser, setStaffCookie, staffDeps } from '@/lib/auth/server';
+import { startChallenge, verifyChallenge } from '@/lib/auth/staff-login';
+import { hashToken } from '@/lib/auth/codes';
+
+/** Bước 1: chuyển sang trang đăng nhập của Google. */
+export async function signInWithGoogle() {
+  const supabase = createSupabaseServer();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: `${siteUrl()}/auth/callback?next=/quan-ly/xac-nhan`, queryParams: { prompt: 'select_account' } },
+  });
+  if (error || !data.url) redirect('/quan-ly/dang-nhap?loi=google');
+  redirect(data.url);
+}
+
+export type VerifyState = { error?: string; info?: string };
+
+const fmtTime = (d: Date) => d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
+
+/** Bước 2: kiểm tra mã 6 số gửi qua email. */
+export async function verifyCode(_prev: VerifyState, form: FormData): Promise<VerifyState> {
+  const user = await currentUser();
+  if (!user) redirect('/quan-ly/dang-nhap');
+  const r = await verifyChallenge(staffDeps(), {
+    userId: user.id,
+    code: String(form.get('code') ?? ''),
+    remember: form.get('remember') === 'on',
+    userAgent: headers().get('user-agent'),
+  });
+  if (r.ok) {
+    setStaffCookie(r.token, r.expiresAt, form.get('remember') === 'on');
+    redirect('/quan-ly');
+  }
+  switch (r.reason) {
+    case 'invalid_format': return { error: 'Mã gồm đúng 6 chữ số.' };
+    case 'wrong': return { error: `Mã chưa đúng. Còn ${r.remaining} lần thử.` };
+    case 'locked': return { error: `Nhập sai quá 5 lần. Thử lại sau ${r.until ? fmtTime(r.until) : '15 phút'}.` };
+    case 'expired': return { error: 'Mã đã hết hạn hoặc đã dùng. Bấm “Gửi lại mã”.' };
+    default: return { error: 'Tài khoản này không còn quyền vào trang quản lý.' };
+  }
+}
+
+export async function resendCode(_prev: VerifyState): Promise<VerifyState> {
+  const user = await currentUser();
+  if (!user) redirect('/quan-ly/dang-nhap');
+  const r = await startChallenge(staffDeps(), { userId: user.id, email: user.email, emailVerified: !!user.email_confirmed_at });
+  if (r.ok) return { info: 'Đã gửi mã mới tới email của bạn.' };
+  if (r.reason === 'too_many') return { error: 'Đã gửi 3 lần trong 1 giờ. Vui lòng thử lại sau.' };
+  if (r.reason === 'locked') return { error: `Đang tạm khoá. Thử lại sau ${r.until ? fmtTime(r.until) : '15 phút'}.` };
+  return { error: 'Email này chưa được cấp quyền.' };
+}
+
+/** Đăng xuất thiết bị này: thu hồi phiên trên máy chủ và xoá cookie. */
+export async function signOut() {
+  const token = cookies().get(STAFF_COOKIE)?.value;
+  const deps = staffDeps();
+  if (token) {
+    const s = await deps.repo.findSessionByTokenHash(hashToken(token));
+    if (s) await deps.repo.revokeSession(s.id, new Date());
+  }
+  cookies().delete(STAFF_COOKIE);
+  await createSupabaseServer().auth.signOut();
+  redirect('/quan-ly/dang-nhap');
+}
