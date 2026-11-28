@@ -23,4 +23,6 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ['/quan-ly/:path*', '/p/:path*', '/auth/:path*'] };
+// Không chạy ở /auth/callback: nếu trình duyệt còn phiên cũ đã bị huỷ, getUser() sẽ dọn cookie và xoá luôn
+// mã PKCE (code-verifier) vừa tạo, khiến bước đổi mã Google báo "validation_failed".
+export const config = { matcher: ['/quan-ly/:path*', '/p/:path*', '/dat-lich/:path*', '/lich-hen/:path*', '/tai-khoan', '/dang-nhap'] };
