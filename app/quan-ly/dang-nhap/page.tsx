@@ -16,7 +16,7 @@ const GOOGLE_HINT: Record<string, string> = {
   bad_code_verifier: 'Trình duyệt không giữ được cookie đăng nhập (chế độ chặn cookie, hoặc mở bằng địa chỉ khác). Thử lại trên cùng một tab, tắt chặn cookie cho trang này.',
 };
 
-export default function Page({ searchParams }: { searchParams: { loi?: string; ma?: string; 'het-phien'?: string } }) {
+export default function Page({ searchParams }: { searchParams: { loi?: string; ma?: string; 'chi-tiet'?: string; 'het-phien'?: string } }) {
   const base = searchParams.loi ? MSG[searchParams.loi] : undefined;
   const hint = searchParams.loi === 'google' && searchParams.ma ? GOOGLE_HINT[searchParams.ma] ?? `Mã lỗi: ${searchParams.ma.slice(0, 40)}` : undefined;
   const err = base && hint ? `${base} ${hint}` : base;
@@ -28,6 +28,9 @@ export default function Page({ searchParams }: { searchParams: { loi?: string; m
       </div>
       {searchParams['het-phien'] && <p className="error">Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.</p>}
       {err && <p className="error">{err}</p>}
+      {searchParams.loi === 'email' && searchParams['chi-tiet'] && (
+        <p className="note" style={{ wordBreak: 'break-word' }}>Resend trả lời: “{searchParams['chi-tiet'].slice(0, 240)}”</p>
+      )}
       <form action={signInWithGoogle}>
         <button className="btn" type="submit">
           <GoogleMark /> Tiếp tục với Google

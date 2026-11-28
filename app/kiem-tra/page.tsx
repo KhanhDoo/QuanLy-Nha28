@@ -25,7 +25,12 @@ export default async function Page() {
   add('RESEND_API_KEY', rk.startsWith('re_'), !rk ? 'Chưa đặt — email chỉ in ra log, không gửi thật' : rk.startsWith('re_') ? 'Đúng dạng re_…' : 'Không bắt đầu bằng re_ — dán sai khoá?');
   if (rk.startsWith('re_')) add('Resend nhận khoá', ...(await checkResendKey(rk)));
   const from = env.EMAIL_FROM ?? '';
-  add('EMAIL_FROM', true, from ? (from.includes('resend.dev') ? 'Địa chỉ thử resend.dev: chỉ gửi được tới email đăng ký Resend' : 'Đã đặt') : 'Chưa đặt — dùng mặc định onboarding@resend.dev');
+  const fromAddr = (from.match(/<([^>]+)>/)?.[1] ?? from).trim();
+  const fromOk = !from || (/^[^\s@<>]+@[^\s@<>]+\.[a-z]{2,}$/i.test(fromAddr) && !/@(gmail|yahoo|outlook|hotmail)\./i.test(fromAddr));
+  add('EMAIL_FROM', fromOk, !from ? 'Chưa đặt — dùng mặc định onboarding@resend.dev'
+    : `Đang là: ${from}` + (fromAddr.endsWith('@resend.dev') ? ' (địa chỉ thử: chỉ gửi được tới email đăng ký Resend)'
+      : /@(gmail|yahoo|outlook|hotmail)\./i.test(fromAddr) ? ' — Resend không cho gửi từ Gmail/Yahoo; đổi thành Nhà 28 <onboarding@resend.dev>'
+      : !fromOk ? ' — sai định dạng, dùng dạng: Nhà 28 <onboarding@resend.dev>' : ' (tên miền này phải được xác minh trong Resend → Domains)'));
   const h = headers();
   const origin = `${h.get('x-forwarded-proto') ?? 'https'}://${h.get('host')}`;
   const site = (env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/$/, '');

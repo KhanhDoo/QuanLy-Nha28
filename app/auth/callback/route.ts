@@ -31,7 +31,8 @@ export async function GET(request: NextRequest) {
       console.error('[staff-login] không gửi được mã', e);
       const msg = e instanceof Error ? e.message : '';
       const reason = e instanceof EmailError ? 'email' : /STAFF_CODE_SECRET/.test(msg) ? 'cau-hinh' : 'he-thong';
-      return to(`/quan-ly/dang-nhap?loi=${reason}`);
+      const detail = e instanceof EmailError ? `&chi-tiet=${encodeURIComponent(e.detail.slice(0, 240))}` : '';
+      return to(`/quan-ly/dang-nhap?loi=${reason}${detail}`);
     }
     if (!r.ok && r.reason === 'not_allowed') {
       await supabase.auth.signOut();
