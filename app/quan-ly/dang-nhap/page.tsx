@@ -10,8 +10,16 @@ const MSG: Record<string, string> = {
   'he-thong': 'Hệ thống đang lỗi khi tạo mã xác nhận. Xem Vercel Logs để biết chi tiết.',
 };
 
-export default function Page({ searchParams }: { searchParams: { loi?: string; 'het-phien'?: string } }) {
-  const err = searchParams.loi ? MSG[searchParams.loi] : undefined;
+const GOOGLE_HINT: Record<string, string> = {
+  flow_state_not_found: 'Phiên đăng nhập cũ đã dùng hoặc mở lại trang quay về. Bấm “Tiếp tục với Google” để làm lại từ đầu.',
+  flow_state_expired: 'Quá lâu chưa hoàn tất đăng nhập Google. Bấm “Tiếp tục với Google” để làm lại.',
+  bad_code_verifier: 'Trình duyệt không giữ được cookie đăng nhập (chế độ chặn cookie, hoặc mở bằng địa chỉ khác). Thử lại trên cùng một tab, tắt chặn cookie cho trang này.',
+};
+
+export default function Page({ searchParams }: { searchParams: { loi?: string; ma?: string; 'het-phien'?: string } }) {
+  const base = searchParams.loi ? MSG[searchParams.loi] : undefined;
+  const hint = searchParams.loi === 'google' && searchParams.ma ? GOOGLE_HINT[searchParams.ma] ?? `Mã lỗi: ${searchParams.ma.slice(0, 40)}` : undefined;
+  const err = base && hint ? `${base} ${hint}` : base;
   return (
     <main className="page" style={{ justifyContent: 'center' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

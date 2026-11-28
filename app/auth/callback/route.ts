@@ -16,7 +16,11 @@ export async function GET(request: NextRequest) {
 
   const supabase = createSupabaseServer();
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-  if (error || !data.user) return to(next.startsWith('/quan-ly') ? '/quan-ly/dang-nhap?loi=google' : `/dang-nhap?loi=google&next=${encodeURIComponent(next)}`);
+  if (error || !data.user) {
+    console.error('[auth/callback] đổi mã Google thất bại', error?.code, error?.message);
+    const ma = encodeURIComponent((error?.code ?? 'unknown').slice(0, 40));
+    return to(next.startsWith('/quan-ly') ? `/quan-ly/dang-nhap?loi=google&ma=${ma}` : `/dang-nhap?loi=google&ma=${ma}&next=${encodeURIComponent(next)}`);
+  }
 
   if (next.startsWith('/quan-ly')) {
     const u = data.user;

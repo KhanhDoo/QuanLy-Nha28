@@ -38,11 +38,18 @@ export default async function Page() {
       add('Kết nối cơ sở dữ liệu', !rooms.error, rooms.error ? `Lỗi: ${rooms.error.message}` : `Đọc được, có ${rooms.count ?? 0} phòng`);
       const slots = await db.from('availability_slots').select('id', { count: 'exact', head: true });
       add('Khung giờ rảnh', !slots.error && (slots.count ?? 0) > 0, slots.error ? slots.error.message : `${slots.count ?? 0} khung giờ`);
-      const owners = await db.from('staff').select('email', { count: 'exact' }).eq('role', 'owner').eq('active', true);
-      const bad = (owners.data ?? []).filter((o) => o.email === 'email-chu-nha@gmail.com' || o.email !== o.email.trim().toLowerCase()).length;
-      add('Tài khoản chủ nhà', !owners.error && (owners.count ?? 0) > 0 && bad === 0,
-        owners.error ? owners.error.message : (owners.count ?? 0) === 0 ? 'Chưa có — chạy lại phần insert staff trong setup-all.sql'
-          : bad ? 'Email chủ nhà còn là mẫu "email-chu-nha@gmail.com", có chữ hoa hoặc khoảng trắng' : `${owners.count} chủ nhà đang hoạt động`);
+      const owners = await db.from('staff').select('email, user_id').eq('role', 'owner').eq('active', true);
+      const list = (owners.data ?? []) as { email: string; user_id: string | null }[];
+      const sample = list.filter((o) => o.email === 'email-chu-nha@gmail.com').length;
+      const messy = list.filter((o) => o.email !== o.email.trim().toLowerCase()).length;
+      const real = list.length - sample;
+      const notes = [
+        `${real} chủ nhà thật`,
+        sample ? 'còn dòng email mẫu "email-chu-nha@gmail.com"' : '',
+        messy ? `${messy} email có chữ hoa/khoảng trắng` : '',
+        real ? `${list.filter((o) => o.user_id && o.email !== 'email-chu-nha@gmail.com').length} đã gắn tài khoản Google` : 'chưa có email thật — chạy đoạn SQL thêm chủ nhà',
+      ].filter(Boolean).join(' · ');
+      add('Tài khoản chủ nhà', !owners.error && real > 0 && messy === 0, owners.error ? owners.error.message : notes);
       const ch = await db.from('staff_login_challenges').select('created_at').order('created_at', { ascending: false }).limit(1);
       add('Lần tạo mã gần nhất', true, ch.error ? ch.error.message : ch.data?.[0] ? new Date(ch.data[0].created_at).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : 'Chưa từng tạo mã (chưa tới được bước gửi email)');
     } catch (e) {
