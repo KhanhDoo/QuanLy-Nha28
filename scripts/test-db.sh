@@ -13,5 +13,8 @@ for i in $(seq 1 30); do psql -h "$DIR" -U postgres -c 'select 1' >/dev/null 2>&
 P="psql -h $DIR -U postgres -v ON_ERROR_STOP=1 -q"
 $P -f supabase/tests/auth_stub.sql
 for f in supabase/migrations/*.sql; do $P -f "$f"; done
-$P -f supabase/tests/constraints.sql 2>&1 | sed 's/^psql:[^:]*:[0-9]*: NOTICE:  //'
+for f in supabase/tests/constraints.sql supabase/tests/booking_functions.sql; do $P -f "$f" 2>&1 | sed "s/^psql:[^:]*:[0-9]*: NOTICE:  //"; done
+$P -f supabase/seed-demo.sql
+$P -f supabase/seed-demo.sql   # chạy lại lần 2 không lỗi
+$P -t -c "select 'OK  dữ liệu mẫu: ' || (select count(*) from public.rooms) || ' phòng, ' || (select count(*) from public.availability_slots) || ' khung giờ'"
 echo "Kiểm thử cơ sở dữ liệu: đạt"

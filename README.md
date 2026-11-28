@@ -7,8 +7,8 @@ Thiết kế, quy trình và quy tắc nghiệp vụ (mã BR-xx, QL-xx, D-xx) n�
 
 | Đợt | Nội dung | Trạng thái |
 |---|---|---|
-| 1 | Nền tảng: dự án, cơ sở dữ liệu, đăng nhập Google, mã xác nhận qua email cho quản lý, phân quyền | **Đang làm / xong phần code** |
-| 2 | Phía khách: trang phòng → đăng nhập → chọn giờ → đặt lịch → lịch hẹn của tôi | Chưa |
+| 1 | Nền tảng: dự án, cơ sở dữ liệu, đăng nhập Google, mã xác nhận qua email cho quản lý, phân quyền | Xong phần code |
+| 2 | Phía khách: trang phòng → đăng nhập → chọn giờ → đặt lịch → lịch hẹn của tôi, đổi / huỷ | Xong phần code |
 | 3 | Trang quản lý: Lịch theo tháng, Việc cần làm, Phòng, Lịch rảnh, Khách, Quản trị | Chưa |
 | 4 | Thông báo: email cho khách, Telegram cho quản lý, nhắn tin web ↔ Telegram | Chưa |
 | 5 | Việc tự động định kỳ: nhả giờ, cần gọi nhắc, vắng mặt, nhắc thứ Bảy | Chưa |
@@ -33,7 +33,8 @@ máy chủ của website bằng khoá service role, sau khi đã kiểm tra đă
 
 ## Cài đặt (lần đầu)
 
-1. **Supabase:** tạo project (chọn vùng Singapore) → SQL Editor → chạy file `supabase/migrations/20261128000001_init.sql`.
+1. **Supabase:** tạo project (chọn vùng Singapore) → SQL Editor → chạy lần lượt các file trong `supabase/migrations/`
+   (theo thứ tự tên). Muốn có dữ liệu mẫu để thử thì chạy thêm `supabase/seed-demo.sql` (2 phòng, lịch rảnh 7 ngày tới).
 2. **Google Cloud:** tạo OAuth client (loại Web application). Authorized redirect URI:
    `https://<project>.supabase.co/auth/v1/callback`. Dán Client ID / Secret vào Supabase → Authentication →
    Providers → Google.
@@ -42,13 +43,28 @@ máy chủ của website bằng khoá service role, sau khi đã kiểm tra đă
 4. Sao chép `.env.example` thành `.env.local` và điền giá trị. Tạo `STAFF_CODE_SECRET` bằng
    `openssl rand -base64 48`.
 5. `npm install`, rồi cấp quyền chủ nhà: `npm run seed:owner -- email@gmail.com "Tên chủ nhà"`.
-6. `npm run dev` rồi mở http://localhost:3000/quan-ly.
+6. `npm run dev` rồi mở http://localhost:3000/p/phong-302 (phía khách) hoặc http://localhost:3000/quan-ly (quản lý).
+
+## Phía khách (đợt 2)
+
+| Đường dẫn | Màn hình |
+|---|---|
+| `/p/<mã-phòng>` | Trang phòng: ảnh, tiện ích, chi phí, nút “Chọn giờ xem”; đường dẫn tắt thì báo “Đường dẫn đã tắt” |
+| `/dang-nhap`, `/tai-khoan` | Đăng nhập Google, nhập họ tên + số điện thoại liên hệ |
+| `/p/<mã-phòng>/chon-gio` | Chọn ngày & giờ; bấm giờ là giữ chỗ 15 phút; `?doi=<id>` để đổi lịch |
+| `/dat-lich/<id>` | Xem lại, đếm ngược giữ chỗ, nhập thông tin, “Đặt lịch” |
+| `/dat-lich/<id>/thanh-cong` | Đặt lịch thành công (gửi email xác nhận) |
+| `/lich-hen`, `/lich-hen/<id>` | Lịch hẹn của tôi, chi tiết, đổi lịch, huỷ kèm lý do |
+
+Các thao tác giữ chỗ / chốt / đổi / huỷ là hàm trong cơ sở dữ liệu (`supabase/migrations/…_booking_functions.sql`),
+chạy trọn gói nên không bị đặt trùng hay mất lịch cũ khi nhiều người bấm cùng lúc.
 
 ## Kiểm thử
 
 - `npm test` — logic đăng nhập, phiên, phân quyền.
-- `npm run test:db` — chạy migration trên Postgres tạm thời và kiểm thử ràng buộc: chống đặt trùng khung giờ (BR-06),
-  tối đa 2 lịch (BR-12), một lịch mỗi phòng (BR-39), khung 60 phút (BR-01), RLS trên mọi bảng.
+- `npm run test:db` — chạy migration trên Postgres tạm thời và kiểm thử: chống đặt trùng (BR-06), giữ chỗ 15 phút (BR-09),
+  khung 4 giờ – 7 ngày (BR-10, BR-11), chốt lịch (BR-15, BR-17), đổi lịch (BR-20, BR-24), huỷ muộn (BR-23),
+  khách từng vắng mặt (BR-26), tối đa 2 lịch (BR-12), một lịch mỗi phòng (BR-39), RLS trên mọi bảng, dữ liệu mẫu.
 - `npm run typecheck`, `npm run build`.
 
 ## Cấu trúc

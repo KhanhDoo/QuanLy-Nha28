@@ -1,0 +1,90 @@
+import 'server-only';
+import { createSupabaseAdmin } from '@/lib/supabase/admin';
+import { computeSlotViews, type SlotView } from './slots';
+export type { SlotView, SlotState } from './slots';
+
+export interface Room {
+  id: string;
+  slug: string;
+  name: string;
+  area_m2: number | null;
+  price_vnd: number | null;
+  deposit_months: number | null;
+  electricity_vnd_kwh: number | null;
+  water_vnd_person: number | null;
+  service_fee_vnd: number | null;
+  internet_vnd: number | null;
+  parking_vnd: number | null;
+  amenities: string[];
+  description: string | null;
+  address: string | null;
+  status: 'trong' | 'dang_giu' | 'da_thue' | 'dang_sua';
+  held_until: string | null;
+  link_enabled: boolean;
+  photos: string[];
+}
+
+
+export interface BookingView {
+  id: string;
+  status: 'holding' | 'confirmed' | 'room_held' | 'viewed' | 'no_show' | 'cancelled';
+  starts_at: Date;
+  ends_at: Date;
+  hold_expires_at: Date | null;
+  note: string | null;
+  needs_owner_approval: boolean;
+  reschedule_count: number;
+  cancelled_late: boolean;
+  room: Pick<Room, 'id' | 'slug' | 'name' | 'address' | 'price_vnd' | 'area_m2'>;
+}
+
+const ACTIVE = ['holding', 'confirmed', 'room_held'];
+
+/** Đường dẫn mở được khi bật và phòng chưa cho thuê (BR-14, QL-22). */
+export const roomBookable = (r: Pick<Room, 'link_enabled' | 'status'>) => r.link_enabled && r.status !== 'da_thue' && r.status !== 'dang_sua';
+
+export async function getRoomBySlug(slug: string): Promise<Room | null> {
+  const db = createSupabaseAdmin();
+  const { data } = await db.from('rooms').select('*, room_photos(storage_path, sort)').eq('slug', slug).maybeSingle();
+  if (!data) return null;
+  const photos = ((data.room_photos ?? []) as { storage_path: string; sort: number }[])
+    .sort((a, b) => a.sort - b.sort)
+    .map((p) => db.storage.from('room-photos').getPublicUrl(p.storage_path).data.publicUrl);
+  return { ...(data as Room), photos };
+}
+
+/** Khung giờ khách được thấy: trong khung 4 giờ – 7 ngày, chưa có ai chốt (BR-08); đang có người giữ thì hiện mờ. */
+export async function listSlots(roomId: string, customerId: string | null, now = new Date()): Promise<SlotView[]> {
+  const db = createSupabaseAdmin();
+  const from = new Date(now.getTime() + 4 * 3600_000).toISOString();
+  const to = new Date(now.getTime() + 7 * 86400_000).toISOString();
+  const [{ data: slots }, { data: bookings }] = await Promise.all([
+    db.from('availability_slots').select('id, starts_at, ends_at').eq('room_id', roomId).gte('starts_at', from).lte('starts_at', to).order('starts_at'),
+    db.from('bookings').select('slot_id, customer_id, status, hold_expires_at').eq('room_id', roomId).in('status', ACTIVE).gte('starts_at', from),
+  ]);
+  return computeSlotViews(slots ?? [], bookings ?? [], customerId, now);
+}
+
+const BOOKING_COLS = 'id, status, starts_at, ends_at, hold_expires_at, note, needs_owner_approval, reschedule_count, cancelled_late, room:rooms(id, slug, name, address, price_vnd, area_m2)';
+
+function toBooking(r: Record<string, unknown>): BookingView {
+  return {
+    ...(r as unknown as BookingView),
+    starts_at: new Date(r.starts_at as string),
+    ends_at: new Date(r.ends_at as string),
+    hold_expires_at: r.hold_expires_at ? new Date(r.hold_expires_at as string) : null,
+  };
+}
+
+export async function getBookingForCustomer(id: string, customerId: string): Promise<BookingView | null> {
+  const db = createSupabaseAdmin();
+  const { data } = await db.from('bookings').select(BOOKING_COLS).eq('id', id).eq('customer_id', customerId).maybeSingle();
+  return data ? toBooking(data) : null;
+}
+
+export async function listCustomerBookings(customerId: string): Promise<BookingView[]> {
+  const db = createSupabaseAdmin();
+  const { data } = await db.from('bookings').select(BOOKING_COLS).eq('customer_id', customerId)
+    .neq('status', 'holding').order('starts_at', { ascending: false }).limit(50);
+  return (data ?? []).map(toBooking);
+}

@@ -1,0 +1,50 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { requireCustomer } from '@/lib/auth/customer';
+import { getBookingForCustomer } from '@/lib/booking/queries';
+import { CHANGE_CUTOFF_MS, fmtDay, fmtTime } from '@/lib/booking/time';
+import { Icon } from '@/app/components/icons';
+import { CancelForm } from './cancel-form';
+
+export const metadata: Metadata = { title: 'Chi tiết lịch hẹn' };
+export const dynamic = 'force-dynamic';
+
+export default async function Detail({ params, searchParams }: { params: { id: string }; searchParams: { 'da-huy'?: string; 'da-doi'?: string } }) {
+  const c = await requireCustomer(`/lich-hen/${params.id}`);
+  const b = await getBookingForCustomer(params.id, c.id);
+  if (!b) notFound();
+  const now = new Date();
+  const active = b.status === 'confirmed' || b.status === 'room_held';
+  const canChange = b.status === 'confirmed' && b.starts_at.getTime() - now.getTime() >= CHANGE_CUTOFF_MS && b.reschedule_count < 2;
+  const late = active && b.starts_at.getTime() - now.getTime() < CHANGE_CUTOFF_MS;
+  return (
+    <div className="shell">
+      <div className="topbar">
+        <Link className="round" href="/lich-hen" aria-label="Quay lại"><Icon name="back" size={18} /></Link>
+        <div className="topbar-title">Chi tiết lịch hẹn</div>
+        <span style={{ width: 36 }} />
+      </div>
+      <main className="shell-body">
+        {searchParams['da-doi'] && <p className="ok" role="status">Đã đổi lịch. Lịch mới đã được chốt.</p>}
+        {searchParams['da-huy'] && <p className="ok" role="status">Đã huỷ lịch.{b.cancelled_late ? ' Lịch được ghi là huỷ muộn.' : ''}</p>}
+        <div style={{ background: 'var(--ink)', color: 'var(--ink-inverse)', borderRadius: 16, padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <span className="pill" style={{ alignSelf: 'flex-start' }}>{b.status === 'cancelled' ? 'Đã huỷ' : b.needs_owner_approval ? 'Chờ chủ nhà xác nhận' : b.status === 'viewed' ? 'Đã xem' : 'Đã chốt'}</span>
+          <div style={{ fontSize: 24, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{fmtTime(b.starts_at)} · {fmtDay(b.starts_at)}</div>
+          <div style={{ opacity: 0.8 }}>{b.room.name}{active ? ' · quản lý gọi nhắc trước 1 giờ' : ''}</div>
+        </div>
+        {b.room.address && <div className="row-line"><div><b>Địa chỉ</b><span className="muted">{b.room.address}</span></div></div>}
+        {b.note && <div className="row-line"><div><b>Ghi chú</b><span className="muted">{b.note}</span></div></div>}
+        {active && (
+          <>
+            <p className="note" style={{ margin: 0 }}>Người dẫn chờ tối đa 15 phút. Đổi lịch được trước 2 giờ, còn {2 - b.reschedule_count} lần.</p>
+            {canChange
+              ? <Link className="btn btn-primary" href={`/p/${b.room.slug}/chon-gio?doi=${b.id}`}>Đổi lịch</Link>
+              : <button className="btn" disabled>{b.reschedule_count >= 2 ? 'Đã đổi đủ 2 lần' : 'Còn dưới 2 giờ, không đổi được'}</button>}
+            <CancelForm bookingId={b.id} late={late} />
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
