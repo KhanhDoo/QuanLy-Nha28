@@ -1,13 +1,13 @@
 import 'server-only';
 import { createClient } from '@supabase/supabase-js';
-import { requireEnv } from '@/lib/env';
+import { requireEnv, supabaseUrl } from '@/lib/env';
 
 /**
  * Supabase với khoá service role — chỉ dùng trên máy chủ, sau khi đã kiểm tra đăng nhập và quyền.
  * Khoá này không bao giờ được gửi xuống trình duyệt.
  */
 export function createSupabaseAdmin() {
-  return createClient(requireEnv('NEXT_PUBLIC_SUPABASE_URL'), requireEnv('SUPABASE_SERVICE_ROLE_KEY'), {
+  return createClient(supabaseUrl(), requireEnv('SUPABASE_SERVICE_ROLE_KEY'), {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

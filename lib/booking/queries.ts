@@ -45,7 +45,8 @@ export const roomBookable = (r: Pick<Room, 'link_enabled' | 'status'>) => r.link
 
 export async function getRoomBySlug(slug: string): Promise<Room | null> {
   const db = createSupabaseAdmin();
-  const { data } = await db.from('rooms').select('*, room_photos(storage_path, sort)').eq('slug', slug).maybeSingle();
+  const { data, error } = await db.from('rooms').select('*, room_photos(storage_path, sort)').eq('slug', slug).maybeSingle();
+  if (error) throw new Error(`Không đọc được phòng "${slug}": ${error.message}`); // lỗi kết nối/cấu hình, không phải 404
   if (!data) return null;
   const photos = ((data.room_photos ?? []) as { storage_path: string; sort: number }[])
     .sort((a, b) => a.sort - b.sort)

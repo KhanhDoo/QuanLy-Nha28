@@ -1,10 +1,12 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { normalizeSupabaseUrl } from '@/lib/env';
 
 /** Làm mới phiên đăng nhập Google (cookie Supabase) ở mỗi yêu cầu. Việc kiểm tra quyền làm ở máy chủ. */
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const url = raw ? normalizeSupabaseUrl(raw) : undefined;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return response;
   const supabase = createServerClient(url, key, {
