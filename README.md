@@ -33,8 +33,9 @@ máy chủ của website bằng khoá service role, sau khi đã kiểm tra đă
 
 ## Cài đặt (lần đầu)
 
-1. **Supabase:** tạo project (chọn vùng Singapore) → SQL Editor → chạy lần lượt các file trong `supabase/migrations/`
-   (theo thứ tự tên). Muốn có dữ liệu mẫu để thử thì chạy thêm `supabase/seed-demo.sql` (2 phòng, lịch rảnh 7 ngày tới).
+1. **Supabase:** tạo project (chọn vùng Singapore) → **SQL Editor** → mở file `supabase/setup-all.sql`, sửa email ở dòng
+   cuối thành Gmail của chủ nhà, dán toàn bộ vào rồi bấm **Run**. File này tạo cơ sở dữ liệu, 2 phòng mẫu kèm lịch rảnh
+   7 ngày tới và tài khoản chủ nhà. (Người phát triển: file được ghép bằng `scripts/build-setup.sh`.)
 2. **Google Cloud:** tạo OAuth client (loại Web application). Authorized redirect URI:
    `https://<project>.supabase.co/auth/v1/callback`. Dán Client ID / Secret vào Supabase → Authentication →
    Providers → Google.
@@ -42,7 +43,7 @@ máy chủ của website bằng khoá service role, sau khi đã kiểm tra đă
    `http://localhost:3000/auth/callback` và `https://<ten-mien-demo>/auth/callback`.
 4. Sao chép `.env.example` thành `.env.local` và điền giá trị. Tạo `STAFF_CODE_SECRET` bằng
    `openssl rand -base64 48`.
-5. `npm install`, rồi cấp quyền chủ nhà: `npm run seed:owner -- email@gmail.com "Tên chủ nhà"`.
+5. `npm install`. (Cần thêm chủ nhà khác thì dùng `npm run seed:owner -- email@gmail.com "Tên"`.)
 6. `npm run dev` rồi mở http://localhost:3000/p/phong-302 (phía khách) hoặc http://localhost:3000/quan-ly (quản lý).
 
 ## Phía khách (đợt 2)

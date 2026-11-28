@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Ghép migrations + dữ liệu mẫu + tài khoản chủ nhà thành supabase/setup-all.sql,
+# để dán một lần vào Supabase → SQL Editor. Chạy lại mỗi khi thêm migration.
+set -euo pipefail
+out=supabase/setup-all.sql
+{
+  echo "-- Nhà 28 · CÀI ĐẶT MỘT LẦN: dán toàn bộ file này vào Supabase → SQL Editor → Run."
+  echo "-- Trước khi chạy: sửa email ở cuối file thành Gmail của chủ nhà."
+  echo "-- File được ghép từ supabase/migrations/*.sql và supabase/seed-demo.sql (tạo bằng scripts/build-setup.sh)."
+  echo
+  for f in supabase/migrations/*.sql supabase/seed-demo.sql; do echo "-- ===== $f ====="; cat "$f"; echo; done
+  cat <<'SQL'
+-- ===== Tài khoản chủ nhà đầu tiên =====
+-- SỬA email bên dưới thành Gmail của chủ nhà rồi mới bấm Run.
+insert into public.staff (email, full_name, role, active, can_mark_rented)
+values ('email-chu-nha@gmail.com', 'Chủ nhà', 'owner', true, true)
+on conflict (email) do update set role = 'owner', active = true;
+SQL
+} > "$out"
+echo "Đã tạo $out"
