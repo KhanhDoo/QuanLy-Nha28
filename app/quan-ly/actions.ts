@@ -49,7 +49,13 @@ export async function verifyCode(_prev: VerifyState, form: FormData): Promise<Ve
 export async function resendCode(_prev: VerifyState): Promise<VerifyState> {
   const user = await currentUser();
   if (!user) redirect('/quan-ly/dang-nhap');
-  const r = await startChallenge(staffDeps(), { userId: user.id, email: user.email, emailVerified: !!user.email_confirmed_at });
+  let r: Awaited<ReturnType<typeof startChallenge>>;
+  try {
+    r = await startChallenge(staffDeps(), { userId: user.id, email: user.email, emailVerified: !!user.email_confirmed_at });
+  } catch (e) {
+    console.error('[staff-login] không gửi lại được mã', e);
+    return { error: 'Không gửi được email mã xác nhận. Kiểm tra cấu hình Resend (xem Vercel Logs).' };
+  }
   if (r.ok) return { info: 'Đã gửi mã mới tới email của bạn.' };
   if (r.reason === 'too_many') return { error: 'Đã gửi 3 lần trong 1 giờ. Vui lòng thử lại sau.' };
   if (r.reason === 'locked') return { error: `Đang tạm khoá. Thử lại sau ${r.until ? fmtTime(r.until) : '15 phút'}.` };

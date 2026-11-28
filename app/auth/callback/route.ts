@@ -4,6 +4,7 @@ import { staffDeps } from '@/lib/auth/server';
 import { startChallenge } from '@/lib/auth/staff-login';
 import { safeNextPath } from '@/lib/safe-redirect';
 import { ensureCustomer } from '@/lib/auth/customer';
+import { EmailError } from '@/lib/notify/email';
 
 /** Google trả người dùng về đây sau khi đăng nhập. */
 export async function GET(request: NextRequest) {
@@ -19,7 +20,15 @@ export async function GET(request: NextRequest) {
 
   if (next.startsWith('/quan-ly')) {
     const u = data.user;
-    const r = await startChallenge(staffDeps(), { userId: u.id, email: u.email, emailVerified: !!u.email_confirmed_at });
+    let r: Awaited<ReturnType<typeof startChallenge>>;
+    try {
+      r = await startChallenge(staffDeps(), { userId: u.id, email: u.email, emailVerified: !!u.email_confirmed_at });
+    } catch (e) {
+      console.error('[staff-login] không gửi được mã', e);
+      const msg = e instanceof Error ? e.message : '';
+      const reason = e instanceof EmailError ? 'email' : /STAFF_CODE_SECRET/.test(msg) ? 'cau-hinh' : 'he-thong';
+      return to(`/quan-ly/dang-nhap?loi=${reason}`);
+    }
     if (!r.ok && r.reason === 'not_allowed') {
       await supabase.auth.signOut();
       return to('/quan-ly/khong-co-quyen');

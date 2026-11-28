@@ -5,6 +5,9 @@ export const metadata: Metadata = { title: 'Đăng nhập quản lý' };
 
 const MSG: Record<string, string> = {
   google: 'Không đăng nhập được với Google. Vui lòng thử lại.',
+  email: 'Không gửi được email mã xác nhận. Kiểm tra RESEND_API_KEY và địa chỉ gửi (EMAIL_FROM); với địa chỉ thử onboarding@resend.dev, Resend chỉ gửi tới email của tài khoản Resend.',
+  'cau-hinh': 'Thiếu cấu hình STAFF_CODE_SECRET (cần chuỗi ngẫu nhiên dài ít nhất 32 ký tự).',
+  'he-thong': 'Hệ thống đang lỗi khi tạo mã xác nhận. Xem Vercel Logs để biết chi tiết.',
 };
 
 export default function Page({ searchParams }: { searchParams: { loi?: string; 'het-phien'?: string } }) {

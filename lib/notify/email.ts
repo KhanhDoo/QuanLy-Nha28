@@ -21,7 +21,17 @@ export function createEmailSender(env: NodeJS.ProcessEnv = process.env): EmailSe
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ from, to: [msg.to], subject: msg.subject, text: msg.text, html: msg.html }),
       });
-      if (!res.ok) throw new Error(`Gửi email thất bại (${res.status})`);
+      if (!res.ok) {
+        const body = (await res.text().catch(() => '')).slice(0, 300);
+        throw new EmailError(`Gửi email thất bại (${res.status}): ${body}`, res.status);
+      }
     },
   };
+}
+
+export class EmailError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+    this.name = 'EmailError';
+  }
 }
