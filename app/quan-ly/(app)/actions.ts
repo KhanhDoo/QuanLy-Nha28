@@ -26,7 +26,12 @@ function back(path: string, q: { ok?: string; loi?: string }): never {
   redirect(u.pathname + u.search);
 }
 
-const errCode = (e: { code?: string; message?: string } | null) => (isSchemaMissing(e) ? 'UPGRADE_REQUIRED' : bookingErrorCode(e?.message));
+const errCode = (e: { code?: string; message?: string } | null) => {
+  if (isSchemaMissing(e)) return 'UPGRADE_REQUIRED';
+  const c = bookingErrorCode(e?.message);
+  if (c === 'UNKNOWN') console.error('[quản lý] lỗi không xác định', e); // xem trong Vercel → Logs
+  return c;
+};
 const ret = (f: FormData, fallback: string) => { const r = str(f, 'back'); return r.startsWith('/quan-ly') ? r : fallback; };
 
 async function bookingRoom(id: string): Promise<string | null> {
@@ -150,34 +155,64 @@ function roomFields(f: FormData) {
   };
 }
 
-export async function updateRoom(f: FormData) {
+export type RoomFormState = { error?: string };
+
+/** Kiểm tra số liệu phòng trước khi lưu; trả câu báo lỗi chỉ rõ ô nào sai. */
+function validateRoom(v: ReturnType<typeof roomFields>, f: FormData): string | null {
+  if (!v.name) return 'Vui lòng nhập tên phòng.';
+  const raw = (k: string) => str(f, k);
+  const bad = (k: string, val: unknown) => raw(k) !== '' && val === null;
+  if (bad('price_vnd', v.price_vnd)) return 'Giá thuê chỉ nhập số, ví dụ 3500000.';
+  if (bad('deposit_months', v.deposit_months) || (v.deposit_months !== null && v.deposit_months > 12))
+    return 'Ô “Đặt cọc” nhập SỐ THÁNG (ví dụ 1 hoặc 2), không phải số tiền.';
+  if (bad('area_m2', v.area_m2) || (v.area_m2 !== null && v.area_m2 > 9999)) return 'Diện tích nhập số m², ví dụ 25.';
+  for (const [k, label] of [['electricity_vnd_kwh', 'Điện'], ['water_vnd_person', 'Nước'], ['service_fee_vnd', 'Phí dịch vụ'], ['internet_vnd', 'Internet'], ['parking_vnd', 'Gửi xe']] as const) {
+    if (bad(k, v[k])) return `${label} chỉ nhập số tiền, ví dụ 100000.`;
+  }
+  if ([v.price_vnd, v.electricity_vnd_kwh, v.water_vnd_person, v.service_fee_vnd, v.internet_vnd, v.parking_vnd].some((n) => n !== null && n > 2_000_000_000))
+    return 'Số tiền quá lớn, kiểm tra lại (có thể thừa số 0).';
+  return null;
+}
+
+function dbMessage(e: { code?: string; message?: string }): string {
+  if (e.code === '22003') return 'Có ô nhập số quá lớn. Kiểm tra lại ô “Đặt cọc” (nhập số tháng) và diện tích.';
+  if (e.code === '23505') return 'Mã đường dẫn này đã có phòng khác dùng, hãy đổi mã khác.';
+  if (e.code === '23514') return 'Mã đường dẫn chỉ gồm chữ thường không dấu, số và dấu gạch ngang (2–40 ký tự).';
+  if (isSchemaMissing(e)) return 'Cơ sở dữ liệu chưa được nâng cấp.';
+  console.error('[phòng] lỗi lưu', e);
+  return `Không lưu được: ${e.message ?? 'lỗi không rõ'}`;
+}
+
+export async function updateRoom(_prev: RoomFormState, f: FormData): Promise<RoomFormState> {
   const roomId = str(f, 'room_id'); const path = `/quan-ly/phong/${roomId}`;
   const { ctx, ok } = await gate('admin');
-  if (!ok || !UUID.test(roomId)) back(path, { loi: 'FORBIDDEN' });
+  if (!ok || !UUID.test(roomId)) return { error: 'Bạn không có quyền sửa phòng.' };
   const v = roomFields(f);
-  if (!v.name) back(`${path}/sua`, { loi: 'NAME_REQUIRED' });
+  const invalid = validateRoom(v, f);
+  if (invalid) return { error: invalid };
   const db = createSupabaseAdmin();
   const { error } = await db.from('rooms').update(v).eq('id', roomId);
-  if (error) back(`${path}/sua`, { loi: errCode(error) });
+  if (error) return { error: dbMessage(error) };
   await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'room_update', entity: 'room', entity_id: roomId, detail: { price_vnd: v.price_vnd } });
   revalidatePath('/', 'layout');
   back(path, { ok: 'Đã lưu thông tin phòng' });
 }
 
-const slugify = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+const slugify = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 
-export async function createRoom(f: FormData) {
+export async function createRoom(_prev: RoomFormState, f: FormData): Promise<RoomFormState> {
   const { ctx, ok } = await gate('admin');
-  if (!ok) back('/quan-ly/phong', { loi: 'FORBIDDEN' });
+  if (!ok) return { error: 'Bạn không có quyền thêm phòng.' };
   const v = roomFields(f);
-  if (!v.name) back('/quan-ly/phong/moi', { loi: 'NAME_REQUIRED' });
+  const invalid = validateRoom(v, f);
+  if (invalid) return { error: invalid };
   let slug = slugify(str(f, 'slug') || v.name) || `phong-${Date.now().toString(36)}`;
   if (slug.length < 2) slug = `phong-${slug}`;
   const db = createSupabaseAdmin();
   const { data: dup } = await db.from('rooms').select('id').eq('slug', slug).maybeSingle();
   if (dup) slug = `${slug.slice(0, 34)}-${randomBytes(2).toString('hex')}`;
   const { data, error } = await db.from('rooms').insert({ ...v, slug }).select('id').single();
-  if (error) back('/quan-ly/phong/moi', { loi: errCode(error) });
+  if (error) return { error: dbMessage(error) };
   await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'room_create', entity: 'room', entity_id: data.id, detail: { slug } });
   revalidatePath('/quan-ly', 'layout');
   back(`/quan-ly/phong/${data.id}`, { ok: 'Đã tạo phòng. Thêm lịch rảnh để khách đặt được.' });
