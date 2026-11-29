@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { requireCustomer } from '@/lib/auth/customer';
-import { getBookingForCustomer } from '@/lib/booking/queries';
+import { getActiveBookingForRoom, getBookingForCustomer } from '@/lib/booking/queries';
 import { fmtDay, fmtTime, formatVnd } from '@/lib/booking/time';
 import { bookingErrorMessage } from '@/lib/booking/errors';
 import { Icon } from '@/app/components/icons';
@@ -16,7 +16,11 @@ export default async function Review({ params, searchParams }: { params: { id: s
   const c = await requireCustomer(`/dat-lich/${params.id}`);
   const b = await getBookingForCustomer(params.id, c.id);
   if (!b) notFound();
-  if (b.status === 'confirmed') redirect(`/dat-lich/${b.id}/thanh-cong`);
+  if (b.status !== 'holding') {
+    if (b.status !== 'cancelled') redirect(`/lich-hen/${b.id}`);
+    const other = await getActiveBookingForRoom(c.id, b.room.id);
+    if (other) redirect(other.status === 'holding' ? `/dat-lich/${other.id}` : `/lich-hen/${other.id}`);
+  }
   const expired = b.status !== 'holding' || !b.hold_expires_at || b.hold_expires_at <= new Date() || searchParams.loi === 'HOLD_EXPIRED';
   if (expired) {
     return (

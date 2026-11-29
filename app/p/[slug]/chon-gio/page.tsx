@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireCustomer } from '@/lib/auth/customer';
-import { getBookingForCustomer, getRoomBySlug, listSlots, roomBookable } from '@/lib/booking/queries';
+import { getActiveBookingForRoom, getBookingForCustomer, getRoomBySlug, listSlots, roomBookable } from '@/lib/booking/queries';
+import { redirect } from 'next/navigation';
+import { CHANGE_CUTOFF_MS } from '@/lib/booking/time';
 import { bookableDays, dayChip, dayKey, fmtDay, fmtTime, localHour } from '@/lib/booking/time';
 import { bookingErrorMessage } from '@/lib/booking/errors';
 import { holdSlot, rescheduleBooking } from '@/app/khach-actions';
@@ -17,7 +19,17 @@ export default async function PickTime({ params, searchParams }: { params: { slu
   if (!room) notFound();
   const here = `/p/${room.slug}/chon-gio${searchParams.doi ? `?doi=${searchParams.doi}` : ''}`;
   const customer = await requireCustomer(here);
-  const resched = searchParams.doi ? await getBookingForCustomer(searchParams.doi, customer.id) : null;
+  let resched = searchParams.doi ? await getBookingForCustomer(searchParams.doi, customer.id) : null;
+  if (resched && resched.status !== 'confirmed') resched = null;
+  if (!resched) {
+    // Khách đã có lịch phòng này: không bắt đặt lại. Còn đổi được thì chuyển sang đổi giờ, không thì về chi tiết lịch.
+    const mine = await getActiveBookingForRoom(customer.id, room.id);
+    if (mine && mine.status !== 'holding') {
+      const canChange = mine.status === 'confirmed' && mine.starts_at.getTime() - Date.now() >= CHANGE_CUTOFF_MS && mine.reschedule_count < 2;
+      if (!canChange) redirect(`/lich-hen/${mine.id}`);
+      resched = mine;
+    }
+  }
   if (!roomBookable(room)) notFound();
 
   const now = new Date();

@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getRoomBySlug, roomBookable } from '@/lib/booking/queries';
+import { getActiveBookingForRoom, getRoomBySlug, roomBookable } from '@/lib/booking/queries';
+import { optionalCustomer } from '@/lib/auth/customer';
+import { fmtDay, fmtTime } from '@/lib/booking/time';
 import { formatVnd } from '@/lib/booking/time';
 import { Icon } from '@/app/components/icons';
 
@@ -13,7 +15,9 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function RoomPage({ params }: { params: { slug: string } }) {
   const room = await getRoomBySlug(params.slug);
   if (!room) notFound();
-  if (!roomBookable(room)) {
+  const customer = await optionalCustomer();
+  const mine = customer ? await getActiveBookingForRoom(customer.id, room.id) : null;
+  if (!roomBookable(room) && !mine) {
     return (
       <main className="page" style={{ justifyContent: 'center' }}>
         <h1 className="h1">Đường dẫn đã tắt</h1>
@@ -31,10 +35,24 @@ export default async function RoomPage({ params }: { params: { slug: string } })
   ];
   return (
     <div className="shell">
+      {customer && (
+        <div className="topbar" style={{ position: 'absolute', left: 0, right: 0, background: 'transparent', justifyContent: 'flex-end' }}>
+          <Link className="round" href="/lich-hen" style={{ width: 'auto', padding: '0 14px', fontSize: 14, fontWeight: 600 }}>Lịch hẹn của tôi</Link>
+        </div>
+      )}
       <div className="hero ph">
         {room.photos[0] ? <img src={room.photos[0]} alt={`Ảnh ${room.name}`} /> : 'Ảnh phòng'}
       </div>
       <main className="sheet shell-body" style={{ paddingTop: 24 }}>
+        {mine && (
+          <Link href={mine.status === 'holding' ? `/dat-lich/${mine.id}` : `/lich-hen/${mine.id}`} className="card" style={{ display: 'flex', gap: 12, alignItems: 'center', textDecoration: 'none', color: 'var(--ink)', borderColor: 'var(--success)' }}>
+            <Icon name={mine.status === 'holding' ? 'clock' : 'check'} size={24} />
+            <div style={{ flex: 1 }}>
+              <b>{mine.status === 'holding' ? 'Bạn đang giữ một giờ xem' : mine.needs_owner_approval ? 'Bạn đã đặt lịch (chờ chủ nhà xác nhận)' : 'Bạn đã có lịch xem phòng này'}</b>
+              <div className="small muted">{fmtTime(mine.starts_at)} · {fmtDay(mine.starts_at)}{mine.status === 'holding' ? ' · bấm để hoàn tất đặt lịch' : ' · bấm để xem, đổi hoặc huỷ'}</div>
+            </div>
+          </Link>
+        )}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <h1 className="h1">{room.name}</h1>
           {facts && <p className="muted" style={{ margin: 0 }}>{facts}</p>}
@@ -82,7 +100,9 @@ export default async function RoomPage({ params }: { params: { slug: string } })
           <b style={{ fontSize: 17 }}>{formatVnd(room.price_vnd)}</b> <span className="muted">/ tháng</span>
           {room.deposit_months != null && <div className="small muted">Cọc {room.deposit_months} tháng</div>}
         </div>
-        <Link className="btn btn-primary" href={`/p/${room.slug}/chon-gio`}>Chọn giờ xem</Link>
+        {mine
+          ? <Link className="btn btn-primary" href={mine.status === 'holding' ? `/dat-lich/${mine.id}` : `/lich-hen/${mine.id}`}>{mine.status === 'holding' ? 'Hoàn tất đặt lịch' : 'Xem lịch của bạn'}</Link>
+          : <Link className="btn btn-primary" href={`/p/${room.slug}/chon-gio`}>Chọn giờ xem</Link>}
       </div>
     </div>
   );

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { requireCustomer } from '@/lib/auth/customer';
-import { getBookingForCustomer } from '@/lib/booking/queries';
+import { getActiveBookingForRoom, getBookingForCustomer } from '@/lib/booking/queries';
 import { CHANGE_CUTOFF_MS, fmtDay, fmtTime } from '@/lib/booking/time';
 import { Icon } from '@/app/components/icons';
 import { CancelForm } from './cancel-form';
@@ -14,6 +14,10 @@ export default async function Detail({ params, searchParams }: { params: { id: s
   const c = await requireCustomer(`/lich-hen/${params.id}`);
   const b = await getBookingForCustomer(params.id, c.id);
   if (!b) notFound();
+  if (b.status === 'holding') redirect(`/dat-lich/${b.id}`);
+  // Lịch cũ đã được đổi sang giờ khác: chuyển thẳng tới lịch mới.
+  const current = b.status === 'cancelled' ? await getActiveBookingForRoom(c.id, b.room.id) : null;
+  if (current && b.cancel_reason === 'Đổi lịch') redirect(`/lich-hen/${current.id}`);
   const now = new Date();
   const active = b.status === 'confirmed' || b.status === 'room_held';
   const canChange = b.status === 'confirmed' && b.starts_at.getTime() - now.getTime() >= CHANGE_CUTOFF_MS && b.reschedule_count < 2;
@@ -36,6 +40,9 @@ export default async function Detail({ params, searchParams }: { params: { id: s
         {b.room.address && <div className="row-line"><div><b>Địa chỉ</b><span className="muted">{b.room.address}</span></div></div>}
         {b.note && <div className="row-line"><div><b>Ghi chú</b><span className="muted">{b.note}</span></div></div>}
         <Link className="btn" href={`/p/${b.room.slug}/nhan-tin`}>Nhắn quản lý</Link>
+        {b.status === 'cancelled' && (current
+          ? <Link className="btn btn-primary" href={`/lich-hen/${current.id}`}>Xem lịch hiện tại của bạn ({fmtTime(current.starts_at)} · {fmtDay(current.starts_at)})</Link>
+          : <Link className="btn btn-primary" href={`/p/${b.room.slug}/chon-gio`}>Đặt lại lịch xem phòng này</Link>)}
         {active && (
           <>
             <p className="note" style={{ margin: 0 }}>Người dẫn chờ tối đa 15 phút. Đổi lịch được trước 2 giờ, còn {2 - b.reschedule_count} lần.</p>

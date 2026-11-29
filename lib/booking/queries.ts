@@ -36,6 +36,7 @@ export interface BookingView {
   needs_owner_approval: boolean;
   reschedule_count: number;
   cancelled_late: boolean;
+  cancel_reason: string | null;
   room: Pick<Room, 'id' | 'slug' | 'name' | 'address' | 'price_vnd' | 'area_m2'>;
 }
 
@@ -69,7 +70,7 @@ export async function listSlots(roomId: string, customerId: string | null, now =
   return computeSlotViews(live, bookings ?? [], customerId, now);
 }
 
-const BOOKING_COLS = 'id, status, starts_at, ends_at, hold_expires_at, note, needs_owner_approval, reschedule_count, cancelled_late, room:rooms(id, slug, name, address, price_vnd, area_m2)';
+const BOOKING_COLS = 'id, status, starts_at, ends_at, hold_expires_at, note, needs_owner_approval, reschedule_count, cancelled_late, cancel_reason, room:rooms(id, slug, name, address, price_vnd, area_m2)';
 
 function toBooking(r: Record<string, unknown>): BookingView {
   return {
@@ -86,9 +87,23 @@ export async function getBookingForCustomer(id: string, customerId: string): Pro
   return data ? toBooking(data) : null;
 }
 
+/** Lý do huỷ do hệ thống tự sinh (đổi giờ, chọn giờ khác, hết giữ chỗ) — không hiện trong danh sách của khách. */
+export const SILENT_CANCEL = new Set(['Đổi lịch', 'Chọn giờ khác', 'Hết thời gian giữ chỗ']);
+
 export async function listCustomerBookings(customerId: string): Promise<BookingView[]> {
   const db = createSupabaseAdmin();
   const { data } = await db.from('bookings').select(BOOKING_COLS).eq('customer_id', customerId)
     .neq('status', 'holding').order('starts_at', { ascending: false }).limit(50);
-  return (data ?? []).map(toBooking);
+  return (data ?? []).map(toBooking).filter((b) => !(b.status === 'cancelled' && SILENT_CANCEL.has(b.cancel_reason ?? '')));
+}
+
+/** Lịch còn hiệu lực của khách cho một phòng: đã chốt, hoặc đang giữ chỗ chưa hết 15 phút (BR-39: mỗi phòng một lịch). */
+export async function getActiveBookingForRoom(customerId: string, roomId: string, now = new Date()): Promise<BookingView | null> {
+  const db = createSupabaseAdmin();
+  const { data } = await db.from('bookings').select(BOOKING_COLS).eq('customer_id', customerId).eq('room_id', roomId)
+    .in('status', ['holding', 'confirmed', 'room_held']).order('created_at', { ascending: false }).limit(1).maybeSingle();
+  if (!data) return null;
+  const b = toBooking(data);
+  if (b.status === 'holding' && (!b.hold_expires_at || b.hold_expires_at <= now)) return null;
+  return b;
 }

@@ -1,11 +1,16 @@
 import type { Metadata } from 'next';
 import { customerSignIn } from '@/app/khach-actions';
 import { safeNextPath } from '@/lib/safe-redirect';
+import { redirect } from 'next/navigation';
+import { currentUser } from '@/lib/auth/server';
 
 export const metadata: Metadata = { title: 'Đăng nhập để đặt lịch' };
 
-export default function Page({ searchParams }: { searchParams: { next?: string; loi?: string } }) {
+export const dynamic = 'force-dynamic';
+
+export default async function Page({ searchParams }: { searchParams: { next?: string; loi?: string } }) {
   const next = safeNextPath(searchParams.next, '/lich-hen');
+  if (await currentUser()) redirect(next);
   return (
     <main className="page">
       <h1 className="h1">Đăng nhập để đặt lịch</h1>

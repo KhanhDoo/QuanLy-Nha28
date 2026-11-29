@@ -39,7 +39,7 @@ export default async function MyBookings() {
         ))}
         {past.length > 0 && (
           <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <h2 className="h2">Đã qua</h2>
+            <h2 className="h2">Lịch cũ & đã huỷ</h2>
             {past.map((b) => (
               <Link key={b.id} href={`/lich-hen/${b.id}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, textDecoration: 'none', color: 'var(--ink)', padding: '8px 0', borderTop: '1px solid var(--border-subtle)' }}>
                 <span><b>{b.room.name}</b><span className="small muted"> · {fmtTime(b.starts_at)} {fmtDay(b.starts_at)}</span></span>

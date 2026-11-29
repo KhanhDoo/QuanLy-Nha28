@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { requireCustomer } from '@/lib/auth/customer';
 import { getBookingForCustomer } from '@/lib/booking/queries';
 import { fmtDay, fmtTime } from '@/lib/booking/time';
@@ -11,7 +11,8 @@ export const metadata: Metadata = { title: 'Đã đặt lịch' };
 export default async function Done({ params }: { params: { id: string } }) {
   const c = await requireCustomer(`/dat-lich/${params.id}/thanh-cong`);
   const b = await getBookingForCustomer(params.id, c.id);
-  if (!b || b.status !== 'confirmed') notFound();
+  if (!b) notFound();
+  if (b.status !== 'confirmed') redirect(`/lich-hen/${b.id}`);
   return (
     <div className="shell">
       <main className="shell-body" style={{ paddingTop: 40 }}>
