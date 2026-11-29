@@ -6,6 +6,7 @@ import { getRoomBySlug } from '@/lib/booking/queries';
 import { listMessages } from '@/lib/staff/queries';
 import { fmtDay, fmtTime } from '@/lib/booking/time';
 import { Icon } from '@/app/components/icons';
+import { AutoRefresh } from '@/app/components/auto-refresh';
 import { MessageForm } from './message-form';
 
 export const metadata: Metadata = { title: 'Nhắn quản lý' };
@@ -25,6 +26,7 @@ export default async function CustomerChat({ params }: { params: { slug: string 
         <span style={{ width: 36 }} />
       </div>
       <main className="shell-body">
+        <AutoRefresh every={10} />
         <div className="chat">
           {msgs.length === 0 && <p className="note" style={{ margin: 0 }}>Hỏi về giá, giờ xem, giấy tờ… Quản lý sẽ trả lời tại đây và bạn nhận email khi có trả lời.</p>}
           {msgs.map((m) => (

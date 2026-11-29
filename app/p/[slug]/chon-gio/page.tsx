@@ -73,6 +73,20 @@ export default async function PickTime({ params, searchParams }: { params: { slu
         </div>
         {resched && <p className="note" style={{ margin: 0 }}>Lịch hiện tại: <b>{fmtTime(resched.starts_at)}, {fmtDay(resched.starts_at)}</b>. Lịch cũ giữ nguyên tới khi giờ mới được chốt.</p>}
         {searchParams.loi && <p className="error" role="alert">{bookingErrorMessage(searchParams.loi)}</p>}
+        {(() => {
+          const first = slots.find((x) => x.state === 'free');
+          if (!first || resched) return null;
+          return (
+            <form action={action} className="card" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12 }}>
+              <input type="hidden" name="slug" value={room.slug} />
+              <input type="hidden" name="slot_id" value={first.id} />
+              <input type="hidden" name="ngay" value={dayKey(first.starts_at)} />
+              <Icon name="bolt" size={22} />
+              <div style={{ flex: 1 }}><b>Giờ sớm nhất còn trống</b><div className="small muted">{fmtTime(first.starts_at)} · {fmtDay(first.starts_at)}</div></div>
+              <Submit className="btn btn-primary btn-sm" pending="Đang giữ…">Chọn</Submit>
+            </form>
+          );
+        })()}
         <nav className="days" aria-label="Chọn ngày">
           {days.map((d) => {
             const k = dayKey(d); const c = dayChip(d); const n = counts.get(k) ?? 0;

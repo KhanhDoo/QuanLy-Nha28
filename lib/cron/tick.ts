@@ -4,6 +4,7 @@ import { siteUrl } from '@/lib/env';
 import { dayKey, fmtDay, fmtTime } from '@/lib/booking/time';
 import { createEmailSender } from '@/lib/notify/email';
 import { mails } from '@/lib/notify/templates';
+import { mapsUrl } from '@/lib/booking/links';
 import { notifyStaff } from '@/lib/notify/events';
 import { tgSend, telegramEnabled } from '@/lib/notify/telegram';
 
@@ -57,7 +58,7 @@ export async function runTick(now: Date) {
   for (const b of (toRemind ?? []) as unknown as Row[]) {
     if (b.customer.email) {
       const d = new Date(b.starts_at);
-      const mm = mails.reminder({ room: b.room.name, when: `${fmtTime(d)}, ${fmtDay(d)}`, address: b.room.address, url: `${siteUrl()}/lich-hen/${b.id}` });
+      const mm = mails.reminder({ room: b.room.name, when: `${fmtTime(d)}, ${fmtDay(d)}`, address: b.room.address, url: `${siteUrl()}/lich-hen/${b.id}`, mapUrl: b.room.address ? mapsUrl(b.room.address) : undefined });
       try { await mailer.send({ to: b.customer.email, subject: mm.subject, text: mm.text, html: mm.html }); reminded++; } catch (e) { console.error('[cron] email nhắc', e); }
     }
     await db.from('bookings').update({ customer_reminded_at: now.toISOString() }).eq('id', b.id);

@@ -5,6 +5,7 @@ import { requireCustomer } from '@/lib/auth/customer';
 import { getBookingForCustomer } from '@/lib/booking/queries';
 import { fmtDay, fmtTime } from '@/lib/booking/time';
 import { Icon } from '@/app/components/icons';
+import { BookingExtras } from '@/app/components/booking-extras';
 
 export const metadata: Metadata = { title: 'Đã đặt lịch' };
 
@@ -33,6 +34,7 @@ export default async function Done({ params }: { params: { id: string } }) {
             {b.room.address && <span className="muted" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Icon name="pin" size={18} />{b.room.address}</span>}
           </div>
         </div>
+        <BookingExtras id={b.id} room={b.room.name} start={b.starts_at} end={b.ends_at} address={b.room.address} />
       </main>
       <div className="bar">
         <Link className="btn" style={{ flex: 1 }} href="/lich-hen">Lịch hẹn của tôi</Link>

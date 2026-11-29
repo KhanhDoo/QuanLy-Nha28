@@ -6,6 +6,8 @@ import { optionalCustomer } from '@/lib/auth/customer';
 import { fmtDay, fmtTime } from '@/lib/booking/time';
 import { formatVnd } from '@/lib/booking/time';
 import { Icon } from '@/app/components/icons';
+import { ShareButton } from '@/app/components/share-button';
+import { mapsUrl } from '@/lib/booking/links';
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const r = await getRoomBySlug(params.slug);
@@ -35,13 +37,21 @@ export default async function RoomPage({ params }: { params: { slug: string } })
   ];
   return (
     <div className="shell">
-      {customer && (
-        <div className="topbar" style={{ position: 'absolute', left: 0, right: 0, background: 'transparent', justifyContent: 'flex-end' }}>
-          <Link className="round" href="/lich-hen" style={{ width: 'auto', padding: '0 14px', fontSize: 14, fontWeight: 600 }}>Lịch hẹn của tôi</Link>
+      <div style={{ position: 'relative' }}>
+        <div className="topbar" style={{ position: 'absolute', left: 0, right: 0, background: 'transparent', justifyContent: 'flex-end', gap: 8, zIndex: 2 }}>
+          <ShareButton title={room.name} />
+          {customer && <Link className="round" href="/lich-hen" style={{ width: 'auto', padding: '0 14px', fontSize: 14, fontWeight: 600 }}>Lịch hẹn của tôi</Link>}
         </div>
-      )}
-      <div className="hero ph">
-        {room.photos[0] ? <img src={room.photos[0]} alt={`Ảnh ${room.name}`} /> : 'Ảnh phòng'}
+        {room.photos.length ? (
+          <div className="gallery" aria-label="Ảnh phòng — vuốt để xem thêm">
+            {room.photos.map((u, i) => (
+              <figure key={u}>
+                <img src={u} alt={`Ảnh ${room.name} ${i + 1}`} loading={i ? 'lazy' : 'eager'} fetchPriority={i ? 'auto' : 'high'} />
+                {room.photos.length > 1 && <span className="count">{i + 1} / {room.photos.length}</span>}
+              </figure>
+            ))}
+          </div>
+        ) : <div className="hero ph">Ảnh phòng</div>}
       </div>
       <main className="sheet shell-body" style={{ paddingTop: 24 }}>
         {mine && (
@@ -56,6 +66,7 @@ export default async function RoomPage({ params }: { params: { slug: string } })
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <h1 className="h1">{room.name}</h1>
           {facts && <p className="muted" style={{ margin: 0 }}>{facts}</p>}
+          {room.address && <a className="u small" href={mapsUrl(room.address)} target="_blank" rel="noreferrer" style={{ alignSelf: 'flex-start' }}>Xem bản đồ</a>}
           {room.status === 'dang_giu' && room.held_until && (
             <p className="pill" style={{ color: 'var(--warning)', alignSelf: 'flex-start', margin: 0 }}>Phòng đang được giữ tới {new Date(room.held_until).toLocaleDateString('vi-VN')}</p>
           )}
@@ -81,23 +92,12 @@ export default async function RoomPage({ params }: { params: { slug: string } })
           <h2 className="h2" style={{ marginBottom: 6 }}>Chi phí hằng tháng</h2>
           {costs.map(([k, v]) => <div className="cost" key={k}><span>{k}</span><span>{v}</span></div>)}
         </section>
-        {room.photos.length > 1 && (
-          <>
-            <hr className="hr" />
-            <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <h2 className="h2">Ảnh phòng</h2>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
-                {room.photos.slice(1).map((u) => <img key={u} src={u} alt="" loading="lazy" style={{ width: '100%', aspectRatio: '4/3', objectFit: 'cover', borderRadius: 12 }} />)}
-              </div>
-            </section>
-          </>
-        )}
         <hr className="hr" />
         <Link className="btn" href={`/p/${room.slug}/nhan-tin`}>Nhắn quản lý</Link>
       </main>
       <div className="bar">
         <div style={{ flex: 1, minWidth: 0 }}>
-          <b style={{ fontSize: 17 }}>{formatVnd(room.price_vnd)}</b> <span className="muted">/ tháng</span>
+          <span style={{ whiteSpace: 'nowrap' }}><b style={{ fontSize: 17 }}>{formatVnd(room.price_vnd)}</b> <span className="muted">/ tháng</span></span>
           {room.deposit_months != null && <div className="small muted">Cọc {room.deposit_months} tháng</div>}
         </div>
         {mine

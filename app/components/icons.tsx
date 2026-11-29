@@ -18,6 +18,7 @@ const P: Record<string, React.ReactNode> = {
   user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
   shield: <path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z" />,
   edit: <path d="M4 20h4L19 9l-4-4L4 16v4z" />,
+  search: <><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></>,
 };
 export function Icon({ name, size = 22 }: { name: keyof typeof P | string; size?: number }) {
   return (

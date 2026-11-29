@@ -6,6 +6,7 @@ import { allowed } from '@/lib/staff/scope';
 import { dayKey, fmtDay, fmtTime } from '@/lib/booking/time';
 import { Icon } from '@/app/components/icons';
 import { Flash, Head } from '../_ui/bits';
+import { AutoRefresh } from '@/app/components/auto-refresh';
 
 export const metadata = { title: 'Việc cần làm' };
 export const dynamic = 'force-dynamic';
@@ -33,7 +34,13 @@ export default async function Todo({ searchParams }: { searchParams: { ok?: stri
   const urgent = (groups.get('result')?.length ?? 0) + (groups.get('approve')?.length ?? 0) + (groups.get('call')?.length ?? 0);
   return (
     <main className="staff-body">
-      <Head title="Việc cần làm" action={allowed(ctx, 'manage_bookings') ? <Link className="btn btn-sm" href="/quan-ly/dat-giup"><Icon name="plus" size={16} />Đặt giúp</Link> : undefined} />
+      <AutoRefresh every={60} />
+      <Head title="Việc cần làm" action={
+        <div className="btn-row">
+          <Link className="round" href="/quan-ly/tim" aria-label="Tìm khách"><Icon name="search" size={18} /></Link>
+          {allowed(ctx, 'manage_bookings') && <Link className="btn btn-sm" href="/quan-ly/dat-giup"><Icon name="plus" size={16} />Đặt giúp</Link>}
+        </div>
+      } />
       <Flash {...searchParams} />
       <p className="muted" style={{ margin: 0 }}>
         {urgent ? <><b style={{ color: 'var(--ink)' }}>{urgent} việc</b> cần làm ngay · </> : 'Không có việc gấp · '}
@@ -53,7 +60,8 @@ export default async function Todo({ searchParams }: { searchParams: { ok?: stri
                   return (
                     <div key={b.id} style={{ display: 'contents' }}>
                       {showDay && <div className="item" style={{ background: 'var(--surface-sunken)', fontSize: 13, fontWeight: 700, padding: '6px 14px' }}>{fmtDay(b.starts_at)}</div>}
-                      <Link className="item" href={`/quan-ly/lich-hen/${b.id}`}>
+                      <div className="item" style={{ paddingRight: 8 }}>
+                        <Link href={`/quan-ly/lich-hen/${b.id}`} style={{ display: 'flex', gap: 12, alignItems: 'center', flex: 1, minWidth: 0, color: 'inherit', textDecoration: 'none' }}>
                         <span className="t">{fmtTime(b.starts_at)}</span>
                         <span className="grow">
                           <b>{b.customer.full_name ?? 'Khách'}</b>
@@ -66,8 +74,9 @@ export default async function Todo({ searchParams }: { searchParams: { ok?: stri
                             </div>
                           )}
                         </span>
-                        <Icon name="chev" size={18} />
-                      </Link>
+                        </Link>
+                        {b.customer.phone && <a className="round" href={`tel:${b.customer.phone}`} aria-label={`Gọi ${b.customer.full_name ?? 'khách'}`} style={key === 'call' ? { background: 'var(--ink)', color: 'var(--ink-inverse)', borderColor: 'var(--ink)' } : undefined}><Icon name="phone" size={16} /></a>}
+                      </div>
                     </div>
                   );
                 })}

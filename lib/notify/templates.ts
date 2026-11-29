@@ -3,7 +3,7 @@ export interface Mail { subject: string; text: string; html: string }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-export function layout(opts: { title: string; lines: [string, string][]; intro: string; cta?: { label: string; url: string }; foot?: string }): string {
+export function layout(opts: { title: string; lines: [string, string][]; intro: string; cta?: { label: string; url: string }; links?: { label: string; url: string }[]; foot?: string }): string {
   const rows = opts.lines.map(([k, v]) =>
     `<tr><td style="padding:6px 0;color:#5f636b;width:110px;vertical-align:top">${esc(k)}</td><td style="padding:6px 0;font-weight:600">${esc(v)}</td></tr>`).join('');
   return `<!doctype html><html lang="vi"><body style="margin:0;background:#f6f7f8;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#1a1a1a">
@@ -14,17 +14,21 @@ export function layout(opts: { title: string; lines: [string, string][]; intro: 
 <p style="margin:0 0 12px;color:#5f636b;line-height:1.5">${esc(opts.intro)}</p>
 <table style="width:100%;border-collapse:collapse;font-size:15px">${rows}</table>
 ${opts.cta ? `<a href="${esc(opts.cta.url)}" style="display:block;margin-top:18px;background:#1a1a1a;color:#fff;text-align:center;padding:14px;border-radius:12px;text-decoration:none;font-weight:600">${esc(opts.cta.label)}</a>` : ''}
+${opts.links?.length ? `<p style="margin:14px 0 0;text-align:center;font-size:14px">${opts.links.map((l) => `<a href="${esc(l.url)}" style="color:#2f5bea;font-weight:600;text-decoration:none;margin:0 8px">${esc(l.label)}</a>`).join('·')}</p>` : ''}
 </div>
 ${opts.foot ? `<p style="font-size:13px;color:#80848c;line-height:1.5;margin:16px 4px 0">${esc(opts.foot)}</p>` : ''}
 </div></body></html>`;
 }
 
 function mail(subject: string, o: Parameters<typeof layout>[0]): Mail {
-  const text = [o.title, '', o.intro, '', ...o.lines.map(([k, v]) => `${k}: ${v}`), ...(o.cta ? ['', `${o.cta.label}: ${o.cta.url}`] : []), ...(o.foot ? ['', o.foot] : [])].join('\n');
+  const text = [o.title, '', o.intro, '', ...o.lines.map(([k, v]) => `${k}: ${v}`), ...(o.cta ? ['', `${o.cta.label}: ${o.cta.url}`] : []),
+    ...(o.links ?? []).map((l) => `${l.label}: ${l.url}`), ...(o.foot ? ['', o.foot] : [])].join('\n');
   return { subject, text, html: layout(o) };
 }
 
-export interface BookingInfo { room: string; when: string; address?: string | null; url: string }
+export interface BookingInfo { room: string; when: string; address?: string | null; url: string; calendarUrl?: string; mapUrl?: string }
+
+const extras = (b: BookingInfo) => [...(b.calendarUrl ? [{ label: 'Thêm vào Google Lịch', url: b.calendarUrl }] : []), ...(b.mapUrl ? [{ label: 'Chỉ đường', url: b.mapUrl }] : [])];
 
 const lines = (b: BookingInfo): [string, string][] => [['Phòng', b.room], ['Thời gian', `${b.when} (60 phút)`], ...(b.address ? [['Địa chỉ', b.address] as [string, string]] : [])];
 
@@ -32,11 +36,11 @@ export const mails = {
   confirmed: (b: BookingInfo, needsApproval: boolean) => mail(`Đã đặt lịch xem ${b.room} · ${b.when}`, {
     title: needsApproval ? 'Đã nhận lịch, chờ chủ nhà xác nhận' : 'Lịch xem phòng đã được chốt',
     intro: needsApproval ? 'Chủ nhà sẽ xác nhận lịch này sớm và báo lại cho bạn.' : 'Hẹn gặp bạn đúng giờ. Quản lý sẽ gọi nhắc trước 1 giờ.',
-    lines: lines(b), cta: { label: 'Xem, đổi hoặc huỷ lịch', url: b.url },
+    lines: lines(b), cta: { label: 'Xem, đổi hoặc huỷ lịch', url: b.url }, links: extras(b),
     foot: 'Đổi hoặc huỷ trước giờ xem ít nhất 2 giờ để không bị ghi là huỷ muộn. Người dẫn chờ tối đa 15 phút.',
   }),
   rescheduled: (b: BookingInfo) => mail(`Đã đổi lịch xem ${b.room} · ${b.when}`, {
-    title: 'Đã đổi sang giờ mới', intro: 'Lịch cũ đã được huỷ, lịch mới đã chốt.', lines: lines(b), cta: { label: 'Xem lịch hẹn', url: b.url },
+    title: 'Đã đổi sang giờ mới', intro: 'Lịch cũ đã được huỷ, lịch mới đã chốt.', lines: lines(b), cta: { label: 'Xem lịch hẹn', url: b.url }, links: extras(b),
   }),
   cancelledByCustomer: (b: BookingInfo) => mail(`Đã huỷ lịch xem ${b.room}`, {
     title: 'Bạn đã huỷ lịch xem phòng', intro: 'Nếu muốn xem lại, bạn có thể chọn giờ khác bất cứ lúc nào.', lines: lines(b),
@@ -46,11 +50,11 @@ export const mails = {
     cta: { label: 'Nhắn quản lý', url: b.url },
   }),
   approved: (b: BookingInfo) => mail(`Chủ nhà đã xác nhận lịch xem ${b.room}`, {
-    title: 'Chủ nhà đã xác nhận lịch', intro: 'Hẹn gặp bạn đúng giờ.', lines: lines(b), cta: { label: 'Xem lịch hẹn', url: b.url },
+    title: 'Chủ nhà đã xác nhận lịch', intro: 'Hẹn gặp bạn đúng giờ.', lines: lines(b), cta: { label: 'Xem lịch hẹn', url: b.url }, links: extras(b),
   }),
   reminder: (b: BookingInfo) => mail(`Nhắc lịch: xem ${b.room} lúc ${b.when}`, {
     title: 'Sắp tới giờ xem phòng', intro: 'Bạn có lịch xem phòng sắp tới. Nếu không đến được, hãy đổi hoặc huỷ lịch.', lines: lines(b),
-    cta: { label: 'Xem lịch hẹn', url: b.url },
+    cta: { label: 'Xem lịch hẹn', url: b.url }, links: extras(b),
   }),
   bookedByStaff: (b: BookingInfo) => mail(`Quản lý đã đặt lịch xem ${b.room} giúp bạn`, {
     title: 'Lịch xem phòng đã được đặt', intro: 'Quản lý đã đặt lịch giúp bạn theo cuộc gọi / tin nhắn.', lines: lines(b),

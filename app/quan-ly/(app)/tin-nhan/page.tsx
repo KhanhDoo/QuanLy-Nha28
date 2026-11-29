@@ -5,6 +5,7 @@ import { listThreads } from '@/lib/staff/queries';
 import { fmtDay, fmtTime, dayKey } from '@/lib/booking/time';
 import { telegramEnabled } from '@/lib/notify/telegram';
 import { Icon } from '@/app/components/icons';
+import { AutoRefresh } from '@/app/components/auto-refresh';
 import { Head } from '../../_ui/bits';
 
 export const metadata = { title: 'Tin nhắn' };
@@ -20,6 +21,7 @@ export default async function Threads() {
   const today = dayKey(new Date());
   return (
     <main className="staff-body">
+      <AutoRefresh every={20} />
       <Head title="Tin nhắn" />
       {!me.data?.telegram_chat_id && telegramEnabled() && (
         <p className="note" style={{ margin: 0 }}>Kết nối Telegram ở <Link href="/quan-ly/tai-khoan">Khác → Tài khoản</Link> để nhận và trả lời tin nhắn ngay trên điện thoại.</p>

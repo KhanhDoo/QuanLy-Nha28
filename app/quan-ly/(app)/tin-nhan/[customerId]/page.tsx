@@ -1,3 +1,4 @@
+import { AutoRefresh } from '@/app/components/auto-refresh';
 import { notFound } from 'next/navigation';
 import { requireStaff } from '@/lib/auth/server';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
@@ -28,6 +29,7 @@ export default async function Thread({ params, searchParams }: { params: { custo
   await rq;
   return (
     <main className="staff-body">
+      <AutoRefresh every={10} />
       <Head title={c.full_name ?? 'Khách'} back="/quan-ly/tin-nhan" action={c.phone ? <a className="btn btn-sm" href={`tel:${c.phone}`}>Gọi</a> : undefined} />
       {room.data?.name && <span className="small muted" style={{ marginTop: -10 }}>{room.data.name}{c.phone ? ` · ${c.phone}` : ''}</span>}
       <Flash loi={searchParams.loi} />

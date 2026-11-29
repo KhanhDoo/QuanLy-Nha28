@@ -6,6 +6,7 @@ import { getActiveBookingForRoom, getBookingForCustomer } from '@/lib/booking/qu
 import { CHANGE_CUTOFF_MS, fmtDay, fmtTime } from '@/lib/booking/time';
 import { Icon } from '@/app/components/icons';
 import { CancelForm } from './cancel-form';
+import { BookingExtras } from '@/app/components/booking-extras';
 
 export const metadata: Metadata = { title: 'Chi tiết lịch hẹn' };
 export const dynamic = 'force-dynamic';
@@ -37,6 +38,7 @@ export default async function Detail({ params, searchParams }: { params: { id: s
           <div style={{ fontSize: 24, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{fmtTime(b.starts_at)} · {fmtDay(b.starts_at)}</div>
           <div style={{ opacity: 0.8 }}>{b.room.name}{active ? ' · quản lý gọi nhắc trước 1 giờ' : ''}</div>
         </div>
+        {active && <BookingExtras id={b.id} room={b.room.name} start={b.starts_at} end={b.ends_at} address={b.room.address} />}
         {b.room.address && <div className="row-line"><div><b>Địa chỉ</b><span className="muted">{b.room.address}</span></div></div>}
         {b.note && <div className="row-line"><div><b>Ghi chú</b><span className="muted">{b.note}</span></div></div>}
         <Link className="btn" href={`/p/${b.room.slug}/nhan-tin`}>Nhắn quản lý</Link>

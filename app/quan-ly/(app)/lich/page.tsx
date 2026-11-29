@@ -4,6 +4,7 @@ import { listStaffBookings, listStaffRooms } from '@/lib/staff/queries';
 import { MONTH_NAMES, monthGrid, monthKey, monthRange, parseMonth, shiftMonth } from '@/lib/staff/calendar';
 import { dayKey, fmtDay, fmtTime } from '@/lib/booking/time';
 import { Icon } from '@/app/components/icons';
+import { AutoRefresh } from '@/app/components/auto-refresh';
 import { Head, StatusChip } from '../../_ui/bits';
 
 export const metadata = { title: 'Lịch theo tháng' };
@@ -39,8 +40,10 @@ export default async function Calendar({ searchParams }: { searchParams: { thang
 
   return (
     <main className="staff-body">
+      <AutoRefresh every={60} />
       <Head title={`${MONTH_NAMES[m - 1]}, ${y}`} action={
         <div className="btn-row">
+          <Link className="btn btn-sm" href="/quan-ly/lich">Hôm nay</Link>
           <Link className="round" href={q({ thang: monthKey(prev.y, prev.m), ngay: null })} aria-label="Tháng trước"><Icon name="back" size={18} /></Link>
           <Link className="round" href={q({ thang: monthKey(next.y, next.m), ngay: null })} aria-label="Tháng sau"><Icon name="chev" size={18} /></Link>
         </div>

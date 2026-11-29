@@ -5,6 +5,7 @@ import { fmtDay, fmtTime } from '@/lib/booking/time';
 import { createEmailSender } from './email';
 import { mails, type BookingInfo, type Mail } from './templates';
 import { tgSend, telegramEnabled, threadRef } from './telegram';
+import { googleCalendarUrl, mapsUrl } from '@/lib/booking/links';
 
 interface BookingRow {
   id: string; status: string; starts_at: string; needs_owner_approval: boolean; cancel_reason: string | null; note: string | null;
@@ -21,7 +22,14 @@ async function loadBooking(id: string): Promise<BookingRow | null> {
 }
 
 const when = (iso: string) => { const d = new Date(iso); return `${fmtTime(d)}, ${fmtDay(d)}`; };
-const info = (b: BookingRow): BookingInfo => ({ room: b.room.name, when: when(b.starts_at), address: b.room.address, url: `${siteUrl()}/lich-hen/${b.id}` });
+const info = (b: BookingRow): BookingInfo => {
+  const start = new Date(b.starts_at);
+  return {
+    room: b.room.name, when: when(b.starts_at), address: b.room.address, url: `${siteUrl()}/lich-hen/${b.id}`,
+    calendarUrl: googleCalendarUrl({ title: `Xem ${b.room.name} · Nhà 28`, start, end: new Date(start.getTime() + 3600_000), location: b.room.address, details: `Đổi hoặc huỷ: ${siteUrl()}/lich-hen/${b.id}` }),
+    mapUrl: b.room.address ? mapsUrl(b.room.address) : undefined,
+  };
+};
 
 /** Chat Telegram của chủ nhà và quản lý được giao phòng này (đã kết nối Telegram). */
 export async function staffChatsForRoom(roomId: string | null): Promise<number[]> {
