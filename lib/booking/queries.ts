@@ -61,10 +61,12 @@ export async function listSlots(roomId: string, customerId: string | null, now =
   const from = new Date(now.getTime() + 4 * 3600_000).toISOString();
   const to = new Date(now.getTime() + 7 * 86400_000).toISOString();
   const [{ data: slots }, { data: bookings }] = await Promise.all([
-    db.from('availability_slots').select('id, starts_at, ends_at').eq('room_id', roomId).gte('starts_at', from).lte('starts_at', to).order('starts_at'),
+    db.from('availability_slots').select('*').eq('room_id', roomId).gte('starts_at', from).lte('starts_at', to).order('starts_at'),
     db.from('bookings').select('slot_id, customer_id, status, hold_expires_at').eq('room_id', roomId).in('status', ACTIVE).gte('starts_at', from),
   ]);
-  return computeSlotViews(slots ?? [], bookings ?? [], customerId, now);
+  // Giờ quản lý đã gỡ (active = false) không hiện cho khách.
+  const live = (slots ?? []).filter((s) => (s as { active?: boolean }).active !== false) as { id: string; starts_at: string; ends_at: string }[];
+  return computeSlotViews(live, bookings ?? [], customerId, now);
 }
 
 const BOOKING_COLS = 'id, status, starts_at, ends_at, hold_expires_at, note, needs_owner_approval, reschedule_count, cancelled_late, room:rooms(id, slug, name, address, price_vnd, area_m2)';
