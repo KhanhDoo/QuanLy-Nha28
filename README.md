@@ -13,6 +13,12 @@ Thiết kế, quy trình và quy tắc nghiệp vụ (mã BR-xx, QL-xx, D-xx) n�
 | 4 | Thông báo: email cho khách (mẫu HTML), Telegram cho quản lý, nhắn tin khách ↔ quản lý (web và Telegram) | Xong phần code |
 | 5 | Việc tự động: nhả giữ chỗ, nhắc gọi trước 1 giờ, email nhắc lịch, tự ghi vắng mặt, tóm tắt buổi sáng, nhắc thứ Bảy, xoá dữ liệu quá 12 tháng | Xong phần code |
 
+## Quản lý công việc (GitHub Issues)
+
+- **Epic** (nhóm lớn): #1 Phía khách · #2 Phía quản lý · #3 Thông báo · #4 Vận hành & hạ tầng · #5 Lên bản chính thức.
+- **User story**: mỗi ticket là một nhu cầu viết theo mẫu “Là … tôi muốn … để …” kèm tiêu chí chấp nhận. Story đã đóng = đã làm xong.
+- **Backlog**: các story đang mở (nhãn `backlog`), xếp theo nhãn `ưu tiên: cao / trung bình / thấp`. Làm theo thứ tự: epic #5 trước.
+
 ## Công nghệ
 
 - **Next.js 14** (App Router, TypeScript) — chạy trên Vercel.
