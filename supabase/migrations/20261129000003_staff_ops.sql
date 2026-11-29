@@ -1,0 +1,293 @@
+-- Nhà 28 · Đợt 3–5: thao tác phía quản lý, Telegram, tin nhắn, việc tự động.
+-- Chạy được nhiều lần (idempotent). Mọi hàm chỉ máy chủ (service role) gọi được.
+
+-- ---------------------------------------------------------------- cột mới
+alter table public.availability_slots add column if not exists active boolean not null default true;
+alter table public.staff add column if not exists telegram_chat_id bigint;
+alter table public.staff add column if not exists telegram_link_code text;
+alter table public.staff add column if not exists telegram_link_expires timestamptz;
+alter table public.bookings add column if not exists staff_reminded_at timestamptz;
+alter table public.bookings add column if not exists customer_reminded_at timestamptz;
+alter table public.bookings add column if not exists viewing_note text;
+alter table public.bookings add column if not exists last_call_at timestamptz;
+alter table public.interested_customers add column if not exists note text;
+alter table public.interested_customers add column if not exists closed_at timestamptz;
+alter table public.interested_customers add column if not exists created_by uuid references public.staff (id) on delete set null;
+alter table public.messages add column if not exists read_at timestamptz;
+
+create index if not exists messages_thread on public.messages (customer_id, room_id, created_at);
+create index if not exists audit_log_created on public.audit_log (created_at desc);
+create index if not exists slots_room_start on public.availability_slots (room_id, starts_at);
+
+create table if not exists public.app_meta (
+  key text primary key,
+  value text,
+  updated_at timestamptz not null default now()
+);
+alter table public.app_meta enable row level security;
+
+-- ---------------------------------------------------------------- khung giờ bị gỡ không đặt được
+create or replace function public._assert_slot_bookable(p_slot public.availability_slots, p_now timestamptz)
+returns void language plpgsql as $$
+declare
+  r public.rooms;
+begin
+  select * into r from public.rooms where id = p_slot.room_id;
+  if not found or not r.link_enabled or r.status in ('da_thue', 'dang_sua') then
+    raise exception 'ROOM_UNAVAILABLE';
+  end if;
+  if not p_slot.active then raise exception 'SLOT_NOT_FOUND'; end if;
+  if p_slot.starts_at < p_now + interval '4 hours' or p_slot.starts_at > p_now + interval '7 days' then
+    raise exception 'SLOT_OUT_OF_WINDOW';
+  end if;
+end $$;
+
+create or replace function public._audit(p_staff uuid, p_action text, p_entity text, p_id uuid, p_detail jsonb default '{}')
+returns void language sql as $$
+  insert into public.audit_log (actor_staff_id, action, entity, entity_id, detail)
+  values (p_staff, p_action, p_entity, p_id, coalesce(p_detail, '{}'::jsonb));
+$$;
+
+-- ---------------------------------------------------------------- gọi nhắc (QL-12)
+-- Kết quả: confirmed (khách xác nhận đi), no_answer (không nghe máy), reschedule (khách muốn đổi), cancel (khách huỷ).
+create or replace function public.staff_record_call(p_booking uuid, p_staff uuid, p_result text, p_now timestamptz default now())
+returns public.bookings language plpgsql as $$
+declare
+  b public.bookings;
+begin
+  if p_result not in ('confirmed', 'no_answer', 'reschedule', 'cancel') then raise exception 'BAD_INPUT'; end if;
+  select * into b from public.bookings where id = p_booking for update;
+  if not found then raise exception 'BOOKING_NOT_FOUND'; end if;
+  if b.status not in ('confirmed', 'room_held') then raise exception 'NOT_ACTIVE'; end if;
+  update public.bookings
+     set call_result = p_result,
+         call_attempts = call_attempts + case when p_result = 'no_answer' then 1 else 0 end,
+         last_call_at = p_now,
+         status = case when p_result = 'cancel' then 'cancelled' else status end,
+         cancelled_by = case when p_result = 'cancel' then 'staff' else cancelled_by end,
+         cancel_reason = case when p_result = 'cancel' then 'Khách báo huỷ qua điện thoại' else cancel_reason end,
+         cancelled_late = case when p_result = 'cancel' then (starts_at - p_now < interval '2 hours') else cancelled_late end
+   where id = b.id returning * into b;
+  perform public._audit(p_staff, 'booking_call', 'booking', b.id, jsonb_build_object('result', p_result, 'attempts', b.call_attempts));
+  return b;
+end $$;
+
+-- ---------------------------------------------------------------- ghi kết quả buổi xem (QL-13, BR-26)
+create or replace function public.staff_record_viewing(p_booking uuid, p_staff uuid, p_result text, p_note text, p_now timestamptz default now())
+returns public.bookings language plpgsql as $$
+declare
+  b public.bookings;
+  c public.customers;
+begin
+  if p_result not in ('liked', 'considering', 'not_liked', 'no_show') then raise exception 'BAD_INPUT'; end if;
+  select * into b from public.bookings where id = p_booking for update;
+  if not found then raise exception 'BOOKING_NOT_FOUND'; end if;
+  if b.status not in ('confirmed', 'room_held') then raise exception 'NOT_ACTIVE'; end if;
+  if b.starts_at > p_now + interval '15 minutes' then raise exception 'TOO_EARLY'; end if;
+  update public.bookings
+     set status = case when p_result = 'no_show' then 'no_show' else 'viewed' end,
+         viewing_result = p_result,
+         viewing_note = nullif(trim(coalesce(p_note, '')), '')
+   where id = b.id returning * into b;
+  select * into c from public.customers where id = b.customer_id;
+  if p_result = 'no_show' then
+    update public.customers set no_show_count = no_show_count + 1 where id = b.customer_id;
+  elsif p_result = 'considering' then
+    insert into public.interested_customers (customer_id, full_name, phone, room_id, reason, need, last_contact_at, created_by)
+    values (c.id, c.full_name, c.phone, b.room_id, 'considering', nullif(trim(coalesce(p_note, '')), ''), p_now, p_staff);
+  end if;
+  perform public._audit(p_staff, 'booking_viewing', 'booking', b.id, jsonb_build_object('result', p_result));
+  return b;
+end $$;
+
+-- ---------------------------------------------------------------- quản lý huỷ lịch (QL-14)
+create or replace function public.staff_cancel_booking(p_booking uuid, p_staff uuid, p_reason text, p_now timestamptz default now())
+returns public.bookings language plpgsql as $$
+declare
+  b public.bookings;
+begin
+  select * into b from public.bookings where id = p_booking for update;
+  if not found then raise exception 'BOOKING_NOT_FOUND'; end if;
+  if b.status not in ('holding', 'confirmed', 'room_held') then raise exception 'NOT_CANCELLABLE'; end if;
+  update public.bookings
+     set status = 'cancelled', cancelled_by = 'staff',
+         cancel_reason = coalesce(nullif(trim(p_reason), ''), 'Quản lý huỷ')
+   where id = b.id returning * into b;
+  perform public._audit(p_staff, 'booking_cancel', 'booking', b.id, jsonb_build_object('reason', b.cancel_reason));
+  return b;
+end $$;
+
+-- ---------------------------------------------------------------- chủ nhà duyệt lịch của khách từng vắng mặt (QL-16)
+create or replace function public.staff_approve_booking(p_booking uuid, p_staff uuid)
+returns public.bookings language plpgsql as $$
+declare
+  b public.bookings;
+begin
+  update public.bookings set needs_owner_approval = false
+   where id = p_booking and status in ('confirmed', 'room_held') returning * into b;
+  if not found then raise exception 'BOOKING_NOT_FOUND'; end if;
+  perform public._audit(p_staff, 'booking_approve', 'booking', b.id);
+  return b;
+end $$;
+
+-- ---------------------------------------------------------------- đặt lịch giúp khách (QL-15)
+-- Khách gọi điện / nhắn tin: quản lý nhập họ tên + SĐT. Khách cũ tìm theo SĐT; chưa có thì tạo mới.
+create or replace function public.staff_create_booking(
+  p_staff uuid, p_slot uuid, p_full_name text, p_phone text, p_note text, p_now timestamptz default now()
+) returns uuid language plpgsql as $$
+declare
+  s public.availability_slots;
+  r public.rooms;
+  cid uuid;
+  ns integer;
+  new_id uuid;
+begin
+  if coalesce(trim(p_full_name), '') = '' then raise exception 'NAME_REQUIRED'; end if;
+  if coalesce(p_phone, '') !~ '^(\+84|0)[0-9]{9,10}$' then raise exception 'PHONE_INVALID'; end if;
+  select * into s from public.availability_slots where id = p_slot;
+  if not found or not s.active then raise exception 'SLOT_NOT_FOUND'; end if;
+  select * into r from public.rooms where id = s.room_id;
+  if r.status in ('da_thue', 'dang_sua') then raise exception 'ROOM_UNAVAILABLE'; end if;
+  if s.starts_at <= p_now then raise exception 'SLOT_OUT_OF_WINDOW'; end if;
+  perform public.release_expired_holds(p_now);
+  select id, no_show_count into cid, ns from public.customers where phone = p_phone order by created_at limit 1;
+  if cid is null then
+    insert into public.customers (full_name, phone) values (trim(p_full_name), p_phone) returning id, no_show_count into cid, ns;
+  end if;
+  begin
+    insert into public.bookings (room_id, slot_id, customer_id, starts_at, ends_at, status, source, created_by_staff_id, note, needs_owner_approval)
+    values (s.room_id, s.id, cid, s.starts_at, s.ends_at, 'confirmed', 'staff', p_staff, nullif(trim(coalesce(p_note, '')), ''), ns > 0)
+    returning id into new_id;
+  exception when unique_violation then
+    if exists (select 1 from public.bookings where slot_id = s.id and status in ('holding', 'confirmed', 'room_held')) then
+      raise exception 'SLOT_TAKEN';
+    end if;
+    raise exception 'ALREADY_BOOKED_ROOM';
+  end;
+  perform public._audit(p_staff, 'booking_create_for_customer', 'booking', new_id, jsonb_build_object('phone', p_phone));
+  return new_id;
+end $$;
+
+-- ---------------------------------------------------------------- trạng thái phòng (QL-20..23)
+-- Đánh dấu đã thuê: tắt đường dẫn, huỷ các lịch sắp tới (trả về danh sách lịch bị huỷ để báo khách).
+create or replace function public.staff_set_room_status(
+  p_room uuid, p_staff uuid, p_status text, p_held_until date, p_now timestamptz default now()
+) returns setof public.bookings language plpgsql as $$
+declare
+  old_status text;
+begin
+  if p_status not in ('trong', 'dang_giu', 'da_thue', 'dang_sua') then raise exception 'BAD_INPUT'; end if;
+  if p_status = 'dang_giu' and p_held_until is null then raise exception 'HELD_UNTIL_REQUIRED'; end if;
+  select status into old_status from public.rooms where id = p_room for update;
+  if not found then raise exception 'ROOM_NOT_FOUND'; end if;
+  update public.rooms
+     set status = p_status,
+         held_until = case when p_status = 'dang_giu' then p_held_until else null end,
+         link_enabled = case when p_status = 'da_thue' then false when p_status = 'trong' then true else link_enabled end
+   where id = p_room;
+  perform public._audit(p_staff, 'room_status', 'room', p_room,
+    jsonb_build_object('from', old_status, 'to', p_status, 'held_until', p_held_until));
+  if p_status in ('da_thue', 'dang_sua') then
+    return query
+      update public.bookings
+         set status = 'cancelled', cancelled_by = 'staff',
+             cancel_reason = case when p_status = 'da_thue' then 'Phòng đã cho thuê' else 'Phòng tạm ngừng để sửa chữa' end
+       where room_id = p_room and status in ('holding', 'confirmed', 'room_held') and starts_at > p_now
+      returning *;
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------- lịch rảnh (QL-05)
+-- Thêm nhiều khung giờ một lúc; giờ đã có thì bật lại (nếu đang bị gỡ).
+create or replace function public.staff_add_slots(p_room uuid, p_staff uuid, p_starts timestamptz[], p_now timestamptz default now())
+returns integer language plpgsql as $$
+declare
+  n integer := 0;
+  t timestamptz;
+begin
+  foreach t in array p_starts loop
+    continue when t <= p_now;
+    insert into public.availability_slots (room_id, starts_at, ends_at, created_by)
+    values (p_room, t, t + interval '60 minutes', p_staff)
+    on conflict (room_id, starts_at) do update set active = true where public.availability_slots.active = false;
+    if found then n := n + 1; end if;
+  end loop;
+  if n > 0 then perform public._audit(p_staff, 'slots_add', 'room', p_room, jsonb_build_object('count', n)); end if;
+  return n;
+end $$;
+
+-- Gỡ khung giờ: không gỡ được khi đang có lịch hiệu lực. Có lịch sử thì ẩn, chưa có thì xoá hẳn.
+create or replace function public.staff_remove_slot(p_slot uuid, p_staff uuid)
+returns void language plpgsql as $$
+declare
+  s public.availability_slots;
+begin
+  select * into s from public.availability_slots where id = p_slot for update;
+  if not found then raise exception 'SLOT_NOT_FOUND'; end if;
+  if exists (select 1 from public.bookings where slot_id = s.id and status in ('holding', 'confirmed', 'room_held')) then
+    raise exception 'SLOT_HAS_BOOKING';
+  end if;
+  if exists (select 1 from public.bookings where slot_id = s.id) then
+    update public.availability_slots set active = false where id = s.id;
+  else
+    delete from public.availability_slots where id = s.id;
+  end if;
+  perform public._audit(p_staff, 'slot_remove', 'room', s.room_id, jsonb_build_object('starts_at', s.starts_at));
+end $$;
+
+-- ---------------------------------------------------------------- việc tự động định kỳ (đợt 5)
+-- 1) nhả giữ chỗ quá 15 phút; 2) khách không nghe máy 3 lần → sau giờ xem 15 phút tự ghi vắng mặt;
+-- 3) xoá dữ liệu quá 12 tháng (lịch, tin nhắn, mã đăng nhập, phiên cũ).
+create or replace function public.run_maintenance(p_now timestamptz default now())
+returns jsonb language plpgsql as $$
+declare
+  released integer;
+  noshow integer := 0;
+  purged integer;
+  r record;
+begin
+  released := public.release_expired_holds(p_now);
+  for r in
+    update public.bookings
+       set status = 'no_show', viewing_result = 'no_show', viewing_note = 'Tự động: không nghe máy 3 lần'
+     where status = 'confirmed' and call_attempts >= 3 and call_result = 'no_answer'
+       and starts_at + interval '15 minutes' <= p_now
+    returning customer_id, id
+  loop
+    update public.customers set no_show_count = no_show_count + 1 where id = r.customer_id;
+    perform public._audit(null, 'booking_auto_no_show', 'booking', r.id);
+    noshow := noshow + 1;
+  end loop;
+  delete from public.messages where created_at < p_now - interval '12 months';
+  delete from public.bookings where starts_at < p_now - interval '12 months';
+  get diagnostics purged = row_count;
+  delete from public.availability_slots s where s.starts_at < p_now - interval '12 months'
+     and not exists (select 1 from public.bookings b where b.slot_id = s.id);
+  delete from public.staff_login_challenges where created_at < p_now - interval '7 days';
+  delete from public.staff_sessions where expires_at < p_now - interval '30 days';
+  delete from public.audit_log where created_at < p_now - interval '12 months';
+  return jsonb_build_object('released', released, 'no_show', noshow, 'purged_bookings', purged);
+end $$;
+
+-- ---------------------------------------------------------------- khoá quyền gọi hàm
+do $$
+declare f text;
+begin
+  foreach f in array array[
+    'public._audit(uuid, text, text, uuid, jsonb)',
+    'public.staff_record_call(uuid, uuid, text, timestamptz)',
+    'public.staff_record_viewing(uuid, uuid, text, text, timestamptz)',
+    'public.staff_cancel_booking(uuid, uuid, text, timestamptz)',
+    'public.staff_approve_booking(uuid, uuid)',
+    'public.staff_create_booking(uuid, uuid, text, text, text, timestamptz)',
+    'public.staff_set_room_status(uuid, uuid, text, date, timestamptz)',
+    'public.staff_add_slots(uuid, uuid, timestamptz[], timestamptz)',
+    'public.staff_remove_slot(uuid, uuid)',
+    'public.run_maintenance(timestamptz)'
+  ] loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f);
+  end loop;
+end $$;
+
+insert into public.app_meta (key, value) values ('schema_version', '3')
+on conflict (key) do update set value = excluded.value, updated_at = now();

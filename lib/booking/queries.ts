@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { computeSlotViews, type SlotView } from './slots';
 export type { SlotView, SlotState } from './slots';
@@ -43,7 +44,7 @@ const ACTIVE = ['holding', 'confirmed', 'room_held'];
 /** Đường dẫn mở được khi bật và phòng chưa cho thuê (BR-14, QL-22). */
 export const roomBookable = (r: Pick<Room, 'link_enabled' | 'status'>) => r.link_enabled && r.status !== 'da_thue' && r.status !== 'dang_sua';
 
-export async function getRoomBySlug(slug: string): Promise<Room | null> {
+export const getRoomBySlug = cache(async (slug: string): Promise<Room | null> => {
   const db = createSupabaseAdmin();
   const { data, error } = await db.from('rooms').select('*, room_photos(storage_path, sort)').eq('slug', slug).maybeSingle();
   if (error) throw new Error(`Không đọc được phòng "${slug}": ${error.message}`); // lỗi kết nối/cấu hình, không phải 404
@@ -52,7 +53,7 @@ export async function getRoomBySlug(slug: string): Promise<Room | null> {
     .sort((a, b) => a.sort - b.sort)
     .map((p) => db.storage.from('room-photos').getPublicUrl(p.storage_path).data.publicUrl);
   return { ...(data as Room), photos };
-}
+});
 
 /** Khung giờ khách được thấy: trong khung 4 giờ – 7 ngày, chưa có ai chốt (BR-08); đang có người giữ thì hiện mờ. */
 export async function listSlots(roomId: string, customerId: string | null, now = new Date()): Promise<SlotView[]> {

@@ -9,6 +9,8 @@ export async function middleware(request: NextRequest) {
   const url = raw ? normalizeSupabaseUrl(raw) : undefined;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return response;
+  // Chưa đăng nhập (không có cookie Supabase) thì không cần làm mới phiên: bỏ qua một lượt gọi mạng.
+  if (!request.cookies.getAll().some((c) => c.name.startsWith('sb-'))) return response;
   const supabase = createServerClient(url, key, {
     cookies: {
       getAll: () => request.cookies.getAll(),

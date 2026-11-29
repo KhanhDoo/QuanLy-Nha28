@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
@@ -19,20 +20,21 @@ export function staffDeps(): Deps {
 }
 
 /** Người dùng Google hiện tại (đã được Supabase kiểm chứng với máy chủ, không chỉ đọc cookie). */
-export async function currentUser() {
+// cache(): trong một lần tải trang, layout và page dùng chung kết quả, không gọi Supabase hai lần.
+export const currentUser = cache(async () => {
   const supabase = createSupabaseServer();
   const { data } = await supabase.auth.getUser();
   return data.user ?? null;
-}
+});
 
 /** Bắt buộc đã qua cả 2 bước đăng nhập quản lý; nếu không thì chuyển về trang đăng nhập. */
-export async function requireStaff(): Promise<StaffContext> {
+export const requireStaff = cache(async (): Promise<StaffContext> => {
   const user = await currentUser();
   if (!user) redirect('/quan-ly/dang-nhap');
   const ctx = await validateSession(staffDeps(), { token: cookies().get(STAFF_COOKIE)?.value, userId: user.id });
   if (!ctx) redirect('/quan-ly/dang-nhap?het-phien=1');
   return ctx;
-}
+});
 
 export function setStaffCookie(token: string, expiresAt: Date, remember: boolean) {
   cookies().set(STAFF_COOKIE, token, {

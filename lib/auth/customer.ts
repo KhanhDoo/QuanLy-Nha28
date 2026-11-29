@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import type { User } from '@supabase/supabase-js';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
@@ -14,7 +15,7 @@ export interface Customer {
 }
 
 /** Tạo hồ sơ khách lần đầu đăng nhập Google (D-02). */
-export async function ensureCustomer(user: User): Promise<Customer> {
+export const ensureCustomer = cache(async (user: User): Promise<Customer> => {
   const db = createSupabaseAdmin();
   const { data: found } = await db.from('customers').select('*').eq('user_id', user.id).maybeSingle();
   if (found) return found as Customer;
@@ -28,7 +29,7 @@ export async function ensureCustomer(user: User): Promise<Customer> {
     return again as Customer;
   }
   return data as Customer;
-}
+});
 
 /** Bắt buộc khách đã đăng nhập Google; chưa có số điện thoại thì hỏi trước (D-02). */
 export async function requireCustomer(nextPath: string, opts: { needPhone?: boolean } = { needPhone: true }): Promise<Customer> {
