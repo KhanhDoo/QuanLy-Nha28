@@ -7,6 +7,7 @@ import { bookableDays, dayChip, dayKey, fmtDay, fmtTime, localHour } from '@/lib
 import { bookingErrorMessage } from '@/lib/booking/errors';
 import { holdSlot, rescheduleBooking } from '@/app/khach-actions';
 import { Icon } from '@/app/components/icons';
+import { Submit } from '@/app/components/submit';
 
 export const metadata: Metadata = { title: 'Chọn ngày & giờ' };
 export const dynamic = 'force-dynamic';
@@ -42,7 +43,7 @@ export default async function PickTime({ params, searchParams }: { params: { slu
         <input type="hidden" name="slot_id" value={s.id} />
         <input type="hidden" name="ngay" value={selected} />
         {resched && <input type="hidden" name="booking_id" value={resched.id} />}
-        <button className={`slot${s.state === 'mine' ? ' mine' : ''}`} type="submit">{fmtTime(s.starts_at)}</button>
+        <Submit className={`slot${s.state === 'mine' ? ' mine' : ''}`} pending={fmtTime(s.starts_at)}>{fmtTime(s.starts_at)}</Submit>
       </form>
     );
 

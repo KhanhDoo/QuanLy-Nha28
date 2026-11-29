@@ -1,0 +1,61 @@
+/** Mẫu email gửi khách (đợt 4). Mỗi mẫu có bản chữ thường và bản HTML đơn giản, đọc tốt trên điện thoại. */
+export interface Mail { subject: string; text: string; html: string }
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+export function layout(opts: { title: string; lines: [string, string][]; intro: string; cta?: { label: string; url: string }; foot?: string }): string {
+  const rows = opts.lines.map(([k, v]) =>
+    `<tr><td style="padding:6px 0;color:#5f636b;width:110px;vertical-align:top">${esc(k)}</td><td style="padding:6px 0;font-weight:600">${esc(v)}</td></tr>`).join('');
+  return `<!doctype html><html lang="vi"><body style="margin:0;background:#f6f7f8;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#1a1a1a">
+<div style="max-width:480px;margin:0 auto;padding:24px 16px">
+<div style="font-weight:700;font-size:18px;margin-bottom:16px">Nhà 28</div>
+<div style="background:#fff;border-radius:16px;padding:20px;border:1px solid #e6e7ea">
+<h1 style="font-size:20px;margin:0 0 8px">${esc(opts.title)}</h1>
+<p style="margin:0 0 12px;color:#5f636b;line-height:1.5">${esc(opts.intro)}</p>
+<table style="width:100%;border-collapse:collapse;font-size:15px">${rows}</table>
+${opts.cta ? `<a href="${esc(opts.cta.url)}" style="display:block;margin-top:18px;background:#1a1a1a;color:#fff;text-align:center;padding:14px;border-radius:12px;text-decoration:none;font-weight:600">${esc(opts.cta.label)}</a>` : ''}
+</div>
+${opts.foot ? `<p style="font-size:13px;color:#80848c;line-height:1.5;margin:16px 4px 0">${esc(opts.foot)}</p>` : ''}
+</div></body></html>`;
+}
+
+function mail(subject: string, o: Parameters<typeof layout>[0]): Mail {
+  const text = [o.title, '', o.intro, '', ...o.lines.map(([k, v]) => `${k}: ${v}`), ...(o.cta ? ['', `${o.cta.label}: ${o.cta.url}`] : []), ...(o.foot ? ['', o.foot] : [])].join('\n');
+  return { subject, text, html: layout(o) };
+}
+
+export interface BookingInfo { room: string; when: string; address?: string | null; url: string }
+
+const lines = (b: BookingInfo): [string, string][] => [['Phòng', b.room], ['Thời gian', `${b.when} (60 phút)`], ...(b.address ? [['Địa chỉ', b.address] as [string, string]] : [])];
+
+export const mails = {
+  confirmed: (b: BookingInfo, needsApproval: boolean) => mail(`Đã đặt lịch xem ${b.room} · ${b.when}`, {
+    title: needsApproval ? 'Đã nhận lịch, chờ chủ nhà xác nhận' : 'Lịch xem phòng đã được chốt',
+    intro: needsApproval ? 'Chủ nhà sẽ xác nhận lịch này sớm và báo lại cho bạn.' : 'Hẹn gặp bạn đúng giờ. Quản lý sẽ gọi nhắc trước 1 giờ.',
+    lines: lines(b), cta: { label: 'Xem, đổi hoặc huỷ lịch', url: b.url },
+    foot: 'Đổi hoặc huỷ trước giờ xem ít nhất 2 giờ để không bị ghi là huỷ muộn. Người dẫn chờ tối đa 15 phút.',
+  }),
+  rescheduled: (b: BookingInfo) => mail(`Đã đổi lịch xem ${b.room} · ${b.when}`, {
+    title: 'Đã đổi sang giờ mới', intro: 'Lịch cũ đã được huỷ, lịch mới đã chốt.', lines: lines(b), cta: { label: 'Xem lịch hẹn', url: b.url },
+  }),
+  cancelledByCustomer: (b: BookingInfo) => mail(`Đã huỷ lịch xem ${b.room}`, {
+    title: 'Bạn đã huỷ lịch xem phòng', intro: 'Nếu muốn xem lại, bạn có thể chọn giờ khác bất cứ lúc nào.', lines: lines(b),
+  }),
+  cancelledByStaff: (b: BookingInfo, reason: string) => mail(`Lịch xem ${b.room} đã bị huỷ`, {
+    title: 'Lịch xem phòng đã bị huỷ', intro: `Quản lý đã huỷ lịch này. Lý do: ${reason}. Xin lỗi vì sự bất tiện.`, lines: lines(b),
+    cta: { label: 'Nhắn quản lý', url: b.url },
+  }),
+  approved: (b: BookingInfo) => mail(`Chủ nhà đã xác nhận lịch xem ${b.room}`, {
+    title: 'Chủ nhà đã xác nhận lịch', intro: 'Hẹn gặp bạn đúng giờ.', lines: lines(b), cta: { label: 'Xem lịch hẹn', url: b.url },
+  }),
+  reminder: (b: BookingInfo) => mail(`Nhắc lịch: xem ${b.room} lúc ${b.when}`, {
+    title: 'Sắp tới giờ xem phòng', intro: 'Bạn có lịch xem phòng sắp tới. Nếu không đến được, hãy đổi hoặc huỷ lịch.', lines: lines(b),
+    cta: { label: 'Xem lịch hẹn', url: b.url },
+  }),
+  bookedByStaff: (b: BookingInfo) => mail(`Quản lý đã đặt lịch xem ${b.room} giúp bạn`, {
+    title: 'Lịch xem phòng đã được đặt', intro: 'Quản lý đã đặt lịch giúp bạn theo cuộc gọi / tin nhắn.', lines: lines(b),
+  }),
+  newMessage: (room: string, body: string, url: string) => mail(`Quản lý ${room} vừa trả lời bạn`, {
+    title: 'Bạn có tin nhắn mới', intro: body.slice(0, 500), lines: [['Phòng', room]], cta: { label: 'Mở cuộc trò chuyện', url },
+  }),
+};

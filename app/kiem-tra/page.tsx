@@ -1,6 +1,8 @@
 import { headers } from 'next/headers';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { normalizeSupabaseUrl } from '@/lib/env';
+import { redirect } from 'next/navigation';
+import { requireStaff } from '@/lib/auth/server';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Kiểm tra cấu hình' };
@@ -10,6 +12,14 @@ type Row = { name: string; ok: boolean; note: string };
 /** Trang tự kiểm tra cấu hình khi triển khai. Chỉ hiện đúng/sai, không bao giờ in giá trị khoá. */
 export default async function Page() {
   const env = process.env;
+  // Khi đã có chủ nhà đăng nhập được, trang này chỉ chủ nhà xem; lúc mới cài đặt thì mở để tự kiểm tra.
+  if (env.NEXT_PUBLIC_SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
+    const { count } = await createSupabaseAdmin().from('staff').select('id', { count: 'exact', head: true }).eq('role', 'owner').not('user_id', 'is', null);
+    if ((count ?? 0) > 0) {
+      const ctx = await requireStaff();
+      if (ctx.staff.role !== 'owner') redirect('/quan-ly');
+    }
+  }
   const rows: Row[] = [];
   const add = (name: string, ok: boolean, note = '') => rows.push({ name, ok, note });
 
@@ -55,6 +65,8 @@ export default async function Page() {
         real ? `${list.filter((o) => o.user_id && o.email !== 'email-chu-nha@gmail.com').length} đã gắn tài khoản Google` : 'chưa có email thật — chạy đoạn SQL thêm chủ nhà',
       ].filter(Boolean).join(' · ');
       add('Tài khoản chủ nhà', !owners.error && real > 0 && messy === 0, owners.error ? owners.error.message : notes);
+      const meta = await db.from('app_meta').select('value').eq('key', 'schema_version').maybeSingle();
+      add('Nâng cấp cơ sở dữ liệu (đợt 3–5)', !meta.error && Number(meta.data?.value ?? 0) >= 3, meta.error ? 'Chưa chạy supabase/nang-cap.sql' : `Phiên bản ${meta.data?.value ?? '?'}`);
       const ch = await db.from('staff_login_challenges').select('created_at').order('created_at', { ascending: false }).limit(1);
       add('Lần tạo mã gần nhất', true, ch.error ? ch.error.message : ch.data?.[0] ? new Date(ch.data[0].created_at).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : 'Chưa từng tạo mã (chưa tới được bước gửi email)');
     } catch (e) {
@@ -62,6 +74,8 @@ export default async function Page() {
     }
   }
 
+  add('Telegram (không bắt buộc)', true, env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_BOT_USERNAME && env.TELEGRAM_WEBHOOK_SECRET ? 'Đã đặt đủ 3 biến' : 'Chưa cài — bỏ qua được, chỉ mất thông báo Telegram');
+  add('CRON_SECRET (việc tự động)', !!env.CRON_SECRET, env.CRON_SECRET ? 'Đã đặt' : 'Chưa đặt — việc tự động định kỳ chưa chạy');
   const sha = env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7);
   return (
     <main className="page">

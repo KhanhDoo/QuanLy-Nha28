@@ -63,6 +63,19 @@ export default async function RoomPage({ params }: { params: { slug: string } })
           <h2 className="h2" style={{ marginBottom: 6 }}>Chi phí hằng tháng</h2>
           {costs.map(([k, v]) => <div className="cost" key={k}><span>{k}</span><span>{v}</span></div>)}
         </section>
+        {room.photos.length > 1 && (
+          <>
+            <hr className="hr" />
+            <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <h2 className="h2">Ảnh phòng</h2>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
+                {room.photos.slice(1).map((u) => <img key={u} src={u} alt="" loading="lazy" style={{ width: '100%', aspectRatio: '4/3', objectFit: 'cover', borderRadius: 12 }} />)}
+              </div>
+            </section>
+          </>
+        )}
+        <hr className="hr" />
+        <Link className="btn" href={`/p/${room.slug}/nhan-tin`}>Nhắn quản lý</Link>
       </main>
       <div className="bar">
         <div style={{ flex: 1, minWidth: 0 }}>

@@ -35,6 +35,7 @@ export default async function Detail({ params, searchParams }: { params: { id: s
         </div>
         {b.room.address && <div className="row-line"><div><b>Địa chỉ</b><span className="muted">{b.room.address}</span></div></div>}
         {b.note && <div className="row-line"><div><b>Ghi chú</b><span className="muted">{b.note}</span></div></div>}
+        <Link className="btn" href={`/p/${b.room.slug}/nhan-tin`}>Nhắn quản lý</Link>
         {active && (
           <>
             <p className="note" style={{ margin: 0 }}>Người dẫn chờ tối đa 15 phút. Đổi lịch được trước 2 giờ, còn {2 - b.reschedule_count} lần.</p>

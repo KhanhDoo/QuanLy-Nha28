@@ -1,0 +1,112 @@
+import 'server-only';
+import { createSupabaseAdmin } from '@/lib/supabase/admin';
+import { siteUrl } from '@/lib/env';
+import { fmtDay, fmtTime } from '@/lib/booking/time';
+import { createEmailSender } from './email';
+import { mails, type BookingInfo, type Mail } from './templates';
+import { tgSend, telegramEnabled, threadRef } from './telegram';
+
+interface BookingRow {
+  id: string; status: string; starts_at: string; needs_owner_approval: boolean; cancel_reason: string | null; note: string | null;
+  source: string; call_attempts: number;
+  room: { id: string; name: string; address: string | null; slug: string };
+  customer: { id: string; full_name: string | null; phone: string | null; email: string | null; no_show_count: number };
+}
+
+async function loadBooking(id: string): Promise<BookingRow | null> {
+  const { data } = await createSupabaseAdmin().from('bookings')
+    .select('id,status,starts_at,needs_owner_approval,cancel_reason,note,source,call_attempts,room:rooms(id,name,address,slug),customer:customers(id,full_name,phone,email,no_show_count)')
+    .eq('id', id).maybeSingle();
+  return (data as unknown as BookingRow) ?? null;
+}
+
+const when = (iso: string) => { const d = new Date(iso); return `${fmtTime(d)}, ${fmtDay(d)}`; };
+const info = (b: BookingRow): BookingInfo => ({ room: b.room.name, when: when(b.starts_at), address: b.room.address, url: `${siteUrl()}/lich-hen/${b.id}` });
+
+/** Chat Telegram của chủ nhà và quản lý được giao phòng này (đã kết nối Telegram). */
+export async function staffChatsForRoom(roomId: string | null): Promise<number[]> {
+  const db = createSupabaseAdmin();
+  const { data: staff } = await db.from('staff').select('id, role, telegram_chat_id').eq('active', true).not('telegram_chat_id', 'is', null);
+  if (!staff?.length) return [];
+  const managers = staff.filter((s) => s.role !== 'owner').map((s) => s.id);
+  let assigned = new Set<string>();
+  if (roomId && managers.length) {
+    const { data } = await db.from('staff_rooms').select('staff_id').eq('room_id', roomId).in('staff_id', managers);
+    assigned = new Set((data ?? []).map((r) => r.staff_id as string));
+  }
+  return staff.filter((s) => s.role === 'owner' || assigned.has(s.id)).map((s) => Number(s.telegram_chat_id));
+}
+
+export async function notifyStaff(roomId: string | null, text: string, url?: string, urlLabel = 'Mở trên web') {
+  if (!telegramEnabled()) return;
+  const chats = await staffChatsForRoom(roomId);
+  await Promise.all(chats.map((c) => tgSend(c, text, { url, urlLabel }).catch((e) => console.error('[telegram]', e))));
+}
+
+async function emailCustomer(b: BookingRow, m: Mail) {
+  if (!b.customer.email) return;
+  await createEmailSender().send({ to: b.customer.email, subject: m.subject, text: m.text, html: m.html });
+}
+
+export type BookingEvent = 'confirmed' | 'rescheduled' | 'cancelled_by_customer' | 'cancelled_by_staff' | 'approved' | 'booked_by_staff';
+
+/** Báo cho khách (email) và quản lý (Telegram) khi lịch thay đổi. */
+export async function bookingEvent(bookingId: string, ev: BookingEvent) {
+  const b = await loadBooking(bookingId);
+  if (!b) return;
+  const i = info(b);
+  const who = `${b.customer.full_name ?? 'Khách'}${b.customer.phone ? ` · ${b.customer.phone}` : ''}`;
+  const staffUrl = `${siteUrl()}/quan-ly/lich-hen/${b.id}`;
+  const tasks: Promise<unknown>[] = [];
+  switch (ev) {
+    case 'confirmed':
+      tasks.push(emailCustomer(b, mails.confirmed(i, b.needs_owner_approval)));
+      tasks.push(notifyStaff(b.room.id, `🗓 Lịch mới: ${b.room.name}\n${i.when}\n${who}${b.note ? `\nGhi chú: ${b.note}` : ''}` +
+        (b.needs_owner_approval ? `\n⚠️ Khách từng vắng mặt ${b.customer.no_show_count} lần — cần chủ nhà xác nhận.` : ''), staffUrl));
+      break;
+    case 'booked_by_staff':
+      tasks.push(emailCustomer(b, mails.bookedByStaff(i)));
+      tasks.push(notifyStaff(b.room.id, `🗓 Lịch đặt giúp: ${b.room.name}\n${i.when}\n${who}`, staffUrl));
+      break;
+    case 'rescheduled':
+      tasks.push(emailCustomer(b, mails.rescheduled(i)));
+      tasks.push(notifyStaff(b.room.id, `🔁 Khách đổi lịch: ${b.room.name}\nGiờ mới: ${i.when}\n${who}`, staffUrl));
+      break;
+    case 'cancelled_by_customer':
+      tasks.push(emailCustomer(b, mails.cancelledByCustomer(i)));
+      tasks.push(notifyStaff(b.room.id, `✖️ Khách huỷ lịch: ${b.room.name}\n${i.when}\n${who}\nLý do: ${b.cancel_reason ?? '—'}`, staffUrl));
+      break;
+    case 'cancelled_by_staff':
+      tasks.push(emailCustomer(b, mails.cancelledByStaff(i, b.cancel_reason ?? 'Quản lý huỷ')));
+      break;
+    case 'approved':
+      tasks.push(emailCustomer(b, mails.approved(i)));
+      break;
+  }
+  await Promise.all(tasks.map((t) => t.catch((e) => console.error('[thông báo]', ev, e))));
+}
+
+/** Tin nhắn khách gửi từ web → chuyển vào Telegram của quản lý. Trả lời tin đó trên Telegram là nhắn lại khách. */
+export async function forwardCustomerMessage(customerId: string, roomId: string | null, body: string) {
+  const db = createSupabaseAdmin();
+  const [{ data: c }, { data: r }] = await Promise.all([
+    db.from('customers').select('full_name, phone').eq('id', customerId).maybeSingle(),
+    roomId ? db.from('rooms').select('name').eq('id', roomId).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  const head = `💬 ${c?.full_name ?? 'Khách'}${c?.phone ? ` · ${c.phone}` : ''}${r?.name ? ` · ${r.name}` : ''}`;
+  await notifyStaff(roomId, `${head}\n\n${body}\n\n↩️ Trả lời tin này để nhắn lại khách.\n${threadRef(customerId, roomId)}`,
+    `${siteUrl()}/quan-ly/tin-nhan/${customerId}${roomId ? `?phong=${roomId}` : ''}`, 'Mở cuộc trò chuyện');
+}
+
+/** Quản lý trả lời (web hoặc Telegram) → email báo khách có tin mới. */
+export async function emailCustomerNewMessage(customerId: string, roomId: string | null, body: string) {
+  const db = createSupabaseAdmin();
+  const [{ data: c }, { data: r }] = await Promise.all([
+    db.from('customers').select('email').eq('id', customerId).maybeSingle(),
+    roomId ? db.from('rooms').select('name, slug').eq('id', roomId).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  if (!c?.email) return;
+  const url = r?.slug ? `${siteUrl()}/p/${r.slug}/nhan-tin` : `${siteUrl()}/lich-hen`;
+  const m = mails.newMessage(r?.name ?? 'Nhà 28', body, url);
+  await createEmailSender().send({ to: c.email, subject: m.subject, text: m.text, html: m.html });
+}

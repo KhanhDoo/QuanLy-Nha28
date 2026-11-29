@@ -18,3 +18,13 @@ on conflict (email) do update set role = 'owner', active = true;
 SQL
 } > "$out"
 echo "Đã tạo $out"
+
+# File nâng cấp cho dự án đã cài từ trước: chỉ gồm các migration từ đợt 3 trở đi (chạy nhiều lần không lỗi).
+up=supabase/nang-cap.sql
+{
+  echo "-- Nhà 28 · NÂNG CẤP ĐỢT 3–5: dán toàn bộ file này vào Supabase → SQL Editor → Run."
+  echo "-- Dành cho dự án đã chạy setup-all.sql trước đây. Chạy lại nhiều lần không sao."
+  echo
+  for f in supabase/migrations/2026112900*.sql; do echo "-- ===== $f ====="; cat "$f"; echo; done
+} > "$up"
+echo "Đã tạo $up"

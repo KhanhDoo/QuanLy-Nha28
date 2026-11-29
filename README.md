@@ -9,9 +9,9 @@ Thiết kế, quy trình và quy tắc nghiệp vụ (mã BR-xx, QL-xx, D-xx) n�
 |---|---|---|
 | 1 | Nền tảng: dự án, cơ sở dữ liệu, đăng nhập Google, mã xác nhận qua email cho quản lý, phân quyền | Xong phần code |
 | 2 | Phía khách: trang phòng → đăng nhập → chọn giờ → đặt lịch → lịch hẹn của tôi, đổi / huỷ | Xong phần code |
-| 3 | Trang quản lý: Lịch theo tháng, Việc cần làm, Phòng, Lịch rảnh, Khách, Quản trị | Chưa |
-| 4 | Thông báo: email cho khách, Telegram cho quản lý, nhắn tin web ↔ Telegram | Chưa |
-| 5 | Việc tự động định kỳ: nhả giờ, cần gọi nhắc, vắng mặt, nhắc thứ Bảy | Chưa |
+| 3 | Trang quản lý: Việc cần làm, Lịch theo tháng, chi tiết lịch (gọi nhắc, kết quả xem, duyệt, huỷ), đặt giúp, Phòng (trạng thái, đường dẫn, giá, ảnh), Lịch rảnh, Khách quan tâm, Quản trị (nhân sự & quyền, nhật ký) | Xong phần code |
+| 4 | Thông báo: email cho khách (mẫu HTML), Telegram cho quản lý, nhắn tin khách ↔ quản lý (web và Telegram) | Xong phần code |
+| 5 | Việc tự động: nhả giữ chỗ, nhắc gọi trước 1 giờ, email nhắc lịch, tự ghi vắng mặt, tóm tắt buổi sáng, nhắc thứ Bảy, xoá dữ liệu quá 12 tháng | Xong phần code |
 
 ## Công nghệ
 
@@ -46,6 +46,45 @@ máy chủ của website bằng khoá service role, sau khi đã kiểm tra đă
 5. `npm install`. (Cần thêm chủ nhà khác thì dùng `npm run seed:owner -- email@gmail.com "Tên"`.)
 6. `npm run dev` rồi mở http://localhost:3000/p/phong-302 (phía khách) hoặc http://localhost:3000/quan-ly (quản lý).
 
+## Nâng cấp lên đợt 3–5 (dự án đã cài trước đây)
+
+1. Supabase → **SQL Editor** → **New query** → dán toàn bộ `supabase/nang-cap.sql` → **Run**. Chạy lại nhiều lần không sao.
+2. Mở `/kiem-tra`: dòng "Nâng cấp cơ sở dữ liệu" phải ✓.
+
+### Telegram (không bắt buộc)
+1. Trên Telegram, nhắn **@BotFather** → `/newbot` → đặt tên → nhận **token** và **tên bot**.
+2. Vercel → Settings → Environment Variables, thêm: `TELEGRAM_BOT_TOKEN` (Secret), `TELEGRAM_BOT_USERNAME` (tên bot, không có @),
+   `TELEGRAM_WEBHOOK_SECRET` (chuỗi ngẫu nhiên, Secret). **Redeploy**.
+3. Trang quản lý → Khác → **Cài đặt** → **Kết nối bot với website** (bấm một lần).
+4. Mỗi người: Khác → **Kết nối Telegram** → bấm **Start** trong Telegram. Muốn trả lời khách: giữ tin nhắn của khách → Reply.
+
+### Việc tự động
+1. Vercel → thêm biến `CRON_SECRET` (chuỗi ngẫu nhiên, Secret) → **Redeploy**. Vercel miễn phí tự chạy 1 lần/ngày lúc 08:00.
+2. Để chạy mỗi 5 phút (nhắc gọi đúng giờ), vào Supabase → SQL Editor, thay `<CRON_SECRET>` rồi chạy:
+   ```sql
+   create extension if not exists pg_cron;
+   create extension if not exists pg_net;
+   select cron.schedule('nha28-tick', '*/5 * * * *',
+     $$ select net.http_get(url := 'https://quanly-nha28.vercel.app/api/cron/tick?key=<CRON_SECRET>') $$);
+   ```
+   Kiểm tra ở Khác → Cài đặt → "Lần chạy gần nhất". Tắt: `select cron.unschedule('nha28-tick');`
+
+## Trang quản lý (đợt 3)
+
+| Đường dẫn | Màn hình |
+|---|---|
+| `/quan-ly` | Việc cần làm: cần ghi kết quả, cần chủ nhà xác nhận, cần gọi nhắc, sắp tới (gần → xa) |
+| `/quan-ly/lich` | Lịch theo tháng, lọc theo phòng; bấm ngày xem danh sách |
+| `/quan-ly/lich-hen/[id]` | Chi tiết lịch: gọi / Zalo / nhắn tin, ghi cuộc gọi, ghi kết quả xem, duyệt, huỷ |
+| `/quan-ly/dat-giup` | Đặt lịch giúp khách theo SĐT |
+| `/quan-ly/phong` … | Danh sách phòng, chi tiết (đường dẫn, trạng thái), sửa giá & ảnh, lịch rảnh |
+| `/quan-ly/tin-nhan` | Tin nhắn của khách |
+| `/quan-ly/khach` | Khách quan tâm |
+| `/quan-ly/quan-tri` | Chỉ chủ nhà: nhân sự & quyền, nhật ký, cài đặt |
+
+Quyền: chủ nhà làm được mọi việc. Quản lý chỉ thấy phòng được giao; đặt giúp / huỷ, sửa lịch rảnh, đổi trạng thái phòng
+(đánh dấu đã thuê) là các quyền chủ nhà bật riêng cho từng người, mọi thao tác ghi vào nhật ký.
+
 ## Phía khách (đợt 2)
 
 | Đường dẫn | Màn hình |
@@ -59,6 +98,13 @@ máy chủ của website bằng khoá service role, sau khi đã kiểm tra đă
 
 Các thao tác giữ chỗ / chốt / đổi / huỷ là hàm trong cơ sở dữ liệu (`supabase/migrations/…_booking_functions.sql`),
 chạy trọn gói nên không bị đặt trùng hay mất lịch cũ khi nhiều người bấm cùng lúc.
+
+## Tốc độ
+
+- Hàm máy chủ chạy ở Seoul (`vercel.json` → `icn1`), cạnh cơ sở dữ liệu Supabase, nên mỗi truy vấn chỉ mất vài mili-giây thay vì ~200 ms đi Mỹ.
+- Trong một lượt tải trang, thông tin đăng nhập và phòng chỉ đọc một lần (`cache()`), các truy vấn độc lập chạy song song.
+- Email và Telegram gửi sau khi đã trả trang (`waitUntil`), người dùng không phải chờ.
+- Có khung chờ (skeleton) khi chuyển trang và nút hiện "Đang xử lý…" để tránh bấm hai lần.
 
 ## Kiểm thử
 

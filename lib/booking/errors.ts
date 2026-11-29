@@ -15,6 +15,17 @@ const MESSAGES: Record<string, string> = {
   RESCHEDULE_LIMIT: 'Mỗi lịch chỉ đổi được tối đa 2 lần.',
   SAME_SLOT: 'Bạn đang chọn đúng giờ hiện tại.',
   NOT_CANCELLABLE: 'Lịch này không huỷ được nữa.',
+  NOT_ACTIVE: 'Lịch này không còn hiệu lực.',
+  TOO_EARLY: 'Chưa tới giờ xem nên chưa ghi kết quả được.',
+  BAD_INPUT: 'Dữ liệu chưa hợp lệ.',
+  HELD_UNTIL_REQUIRED: 'Chọn ngày giữ phòng đến.',
+  ROOM_NOT_FOUND: 'Không tìm thấy phòng.',
+  SLOT_HAS_BOOKING: 'Giờ này đang có lịch hẹn, huỷ lịch trước rồi mới gỡ được.',
+  FORBIDDEN: 'Bạn không có quyền làm việc này.',
+  TELEGRAM_NOT_CONFIGURED: 'Chưa cài bot Telegram (thiếu TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_USERNAME hoặc TELEGRAM_WEBHOOK_SECRET trên Vercel).',
+  TELEGRAM_FAILED: 'Telegram từ chối yêu cầu. Kiểm tra lại TELEGRAM_BOT_TOKEN.',
+  SLOT_TIME_RANGE: 'Giờ bắt đầu phải trong khoảng 09:00–19:00 (buổi xem kết thúc trước 20:00).',
+  UPGRADE_REQUIRED: 'Cơ sở dữ liệu chưa được nâng cấp. Chủ nhà cần chạy file SQL nâng cấp (xem README).',
 };
 
 export function bookingErrorCode(message: string | undefined | null): string {

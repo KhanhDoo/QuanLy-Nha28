@@ -1,0 +1,404 @@
+'use server';
+
+import { randomBytes } from 'node:crypto';
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { requireStaff } from '@/lib/auth/server';
+import { createSupabaseAdmin } from '@/lib/supabase/admin';
+import { bookingErrorCode } from '@/lib/booking/errors';
+import { vnDateTime } from '@/lib/staff/calendar';
+import { allowed, isSchemaMissing } from '@/lib/staff/scope';
+import type { Permission } from '@/lib/auth/permissions';
+import { inBackground } from '@/lib/notify/background';
+import { bookingEvent, emailCustomerNewMessage } from '@/lib/notify/events';
+import { tgCall, telegramEnabled } from '@/lib/notify/telegram';
+import { siteUrl } from '@/lib/env';
+
+const str = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
+const UUID = /^[0-9a-f-]{36}$/;
+
+/** Quay lại trang cũ kèm thông báo ngắn (?ok=… hoặc ?loi=MÃ). */
+function back(path: string, q: { ok?: string; loi?: string }): never {
+  const u = new URL(path, 'http://x');
+  u.searchParams.delete('ok'); u.searchParams.delete('loi');
+  if (q.ok) u.searchParams.set('ok', q.ok);
+  if (q.loi) u.searchParams.set('loi', q.loi);
+  redirect(u.pathname + u.search);
+}
+
+const errCode = (e: { code?: string; message?: string } | null) => (isSchemaMissing(e) ? 'UPGRADE_REQUIRED' : bookingErrorCode(e?.message));
+const ret = (f: FormData, fallback: string) => { const r = str(f, 'back'); return r.startsWith('/quan-ly') ? r : fallback; };
+
+async function bookingRoom(id: string): Promise<string | null> {
+  if (!UUID.test(id)) return null;
+  const { data } = await createSupabaseAdmin().from('bookings').select('room_id').eq('id', id).maybeSingle();
+  return (data?.room_id as string) ?? null;
+}
+
+async function gate(perm: Permission, roomId?: string | null) {
+  const ctx = await requireStaff();
+  if (roomId === null || !allowed(ctx, perm, roomId)) return { ctx, ok: false as const };
+  return { ctx, ok: true as const };
+}
+
+// ------------------------------------------------------------------ lịch hẹn
+export async function recordCall(f: FormData) {
+  const id = str(f, 'booking_id'); const path = ret(f, `/quan-ly/lich-hen/${id}`);
+  const { ctx, ok } = await gate('view', await bookingRoom(id));
+  if (!ok) back(path, { loi: 'FORBIDDEN' });
+  const result = str(f, 'result');
+  const { error } = await createSupabaseAdmin().rpc('staff_record_call', { p_booking: id, p_staff: ctx.staff.id, p_result: result });
+  if (error) back(path, { loi: errCode(error) });
+  if (result === 'cancel') inBackground('báo huỷ', () => bookingEvent(id, 'cancelled_by_staff'));
+  revalidatePath('/quan-ly', 'layout');
+  back(path, { ok: result === 'no_answer' ? 'Đã ghi: không nghe máy' : result === 'cancel' ? 'Đã huỷ lịch theo yêu cầu khách' : 'Đã ghi kết quả cuộc gọi' });
+}
+
+export async function recordViewing(f: FormData) {
+  const id = str(f, 'booking_id'); const path = ret(f, `/quan-ly/lich-hen/${id}`);
+  const { ctx, ok } = await gate('view', await bookingRoom(id));
+  if (!ok) back(path, { loi: 'FORBIDDEN' });
+  const { error } = await createSupabaseAdmin().rpc('staff_record_viewing', { p_booking: id, p_staff: ctx.staff.id, p_result: str(f, 'result'), p_note: str(f, 'note').slice(0, 500) });
+  if (error) back(path, { loi: errCode(error) });
+  revalidatePath('/quan-ly', 'layout');
+  back(path, { ok: 'Đã ghi kết quả buổi xem' });
+}
+
+export async function staffCancel(f: FormData) {
+  const id = str(f, 'booking_id'); const path = ret(f, `/quan-ly/lich-hen/${id}`);
+  const { ctx, ok } = await gate('manage_bookings', await bookingRoom(id));
+  if (!ok) back(path, { loi: 'FORBIDDEN' });
+  const { error } = await createSupabaseAdmin().rpc('staff_cancel_booking', { p_booking: id, p_staff: ctx.staff.id, p_reason: str(f, 'reason').slice(0, 300) });
+  if (error) back(path, { loi: errCode(error) });
+  inBackground('báo huỷ', () => bookingEvent(id, 'cancelled_by_staff'));
+  revalidatePath('/quan-ly', 'layout');
+  back(path, { ok: 'Đã huỷ lịch và báo khách qua email' });
+}
+
+export async function approveBooking(f: FormData) {
+  const id = str(f, 'booking_id'); const path = ret(f, `/quan-ly/lich-hen/${id}`);
+  const { ctx, ok } = await gate('approve_no_show', await bookingRoom(id));
+  if (!ok) back(path, { loi: 'FORBIDDEN' });
+  const { error } = await createSupabaseAdmin().rpc('staff_approve_booking', { p_booking: id, p_staff: ctx.staff.id });
+  if (error) back(path, { loi: errCode(error) });
+  inBackground('báo duyệt', () => bookingEvent(id, 'approved'));
+  revalidatePath('/quan-ly', 'layout');
+  back(path, { ok: 'Đã xác nhận lịch' });
+}
+
+export async function createBookingForCustomer(f: FormData) {
+  const slotId = str(f, 'slot_id'); const path = ret(f, '/quan-ly/dat-giup');
+  if (!UUID.test(slotId)) back(path, { loi: 'SLOT_NOT_FOUND' });
+  const { data: slot } = await createSupabaseAdmin().from('availability_slots').select('room_id').eq('id', slotId).maybeSingle();
+  const { ctx, ok } = await gate('manage_bookings', (slot?.room_id as string) ?? null);
+  if (!ok) back(path, { loi: 'FORBIDDEN' });
+  const phone = str(f, 'phone').replace(/[\s.-]/g, '');
+  const { data, error } = await createSupabaseAdmin().rpc('staff_create_booking', {
+    p_staff: ctx.staff.id, p_slot: slotId, p_full_name: str(f, 'full_name'), p_phone: phone, p_note: str(f, 'note').slice(0, 500),
+  });
+  if (error) back(path, { loi: errCode(error) });
+  inBackground('báo đặt giúp', () => bookingEvent(data as string, 'booked_by_staff'));
+  revalidatePath('/quan-ly', 'layout');
+  back(`/quan-ly/lich-hen/${data}`, { ok: 'Đã đặt lịch giúp khách' });
+}
+
+// ------------------------------------------------------------------ phòng
+export async function setRoomStatus(f: FormData) {
+  const roomId = str(f, 'room_id'); const path = ret(f, `/quan-ly/phong/${roomId}`);
+  const { ctx, ok } = await gate('mark_rented', UUID.test(roomId) ? roomId : null);
+  if (!ok) back(path, { loi: 'FORBIDDEN' });
+  const held = str(f, 'held_until');
+  const { data, error } = await createSupabaseAdmin().rpc('staff_set_room_status', {
+    p_room: roomId, p_staff: ctx.staff.id, p_status: str(f, 'status'), p_held_until: /^\d{4}-\d{2}-\d{2}$/.test(held) ? held : null,
+  });
+  if (error) back(path, { loi: errCode(error) });
+  const cancelled = (data ?? []) as { id: string }[];
+  for (const b of cancelled) inBackground('báo huỷ do đổi trạng thái phòng', () => bookingEvent(b.id, 'cancelled_by_staff'));
+  revalidatePath('/quan-ly', 'layout');
+  back(path, { ok: cancelled.length ? `Đã cập nhật. ${cancelled.length} lịch sắp tới đã huỷ và báo khách.` : 'Đã cập nhật trạng thái phòng' });
+}
+
+export async function toggleLink(f: FormData) {
+  const roomId = str(f, 'room_id'); const path = ret(f, `/quan-ly/phong/${roomId}`);
+  const { ctx, ok } = await gate('mark_rented', UUID.test(roomId) ? roomId : null);
+  if (!ok) back(path, { loi: 'FORBIDDEN' });
+  const on = str(f, 'on') === '1';
+  const db = createSupabaseAdmin();
+  await db.from('rooms').update({ link_enabled: on }).eq('id', roomId);
+  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: on ? 'room_link_on' : 'room_link_off', entity: 'room', entity_id: roomId });
+  revalidatePath('/quan-ly', 'layout');
+  back(path, { ok: on ? 'Đã bật đường dẫn đặt lịch' : 'Đã tắt đường dẫn đặt lịch' });
+}
+
+const intOrNull = (s: string) => { const n = Number(s.replace(/[.\s,đ]/g, '')); return s && Number.isFinite(n) && n >= 0 ? Math.round(n) : null; };
+const numOrNull = (s: string) => { const n = Number(s.replace(',', '.')); return s && Number.isFinite(n) && n >= 0 ? n : null; };
+
+function roomFields(f: FormData) {
+  return {
+    name: str(f, 'name').slice(0, 80),
+    address: str(f, 'address').slice(0, 200) || null,
+    area_m2: numOrNull(str(f, 'area_m2')),
+    price_vnd: intOrNull(str(f, 'price_vnd')),
+    deposit_months: numOrNull(str(f, 'deposit_months')),
+    electricity_vnd_kwh: intOrNull(str(f, 'electricity_vnd_kwh')),
+    water_vnd_person: intOrNull(str(f, 'water_vnd_person')),
+    service_fee_vnd: intOrNull(str(f, 'service_fee_vnd')),
+    internet_vnd: intOrNull(str(f, 'internet_vnd')),
+    parking_vnd: intOrNull(str(f, 'parking_vnd')),
+    amenities: str(f, 'amenities').split(/[\n,]/).map((s) => s.trim()).filter(Boolean).slice(0, 20),
+    description: str(f, 'description').slice(0, 2000) || null,
+  };
+}
+
+export async function updateRoom(f: FormData) {
+  const roomId = str(f, 'room_id'); const path = `/quan-ly/phong/${roomId}`;
+  const { ctx, ok } = await gate('admin');
+  if (!ok || !UUID.test(roomId)) back(path, { loi: 'FORBIDDEN' });
+  const v = roomFields(f);
+  if (!v.name) back(`${path}/sua`, { loi: 'NAME_REQUIRED' });
+  const db = createSupabaseAdmin();
+  const { error } = await db.from('rooms').update(v).eq('id', roomId);
+  if (error) back(`${path}/sua`, { loi: errCode(error) });
+  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'room_update', entity: 'room', entity_id: roomId, detail: { price_vnd: v.price_vnd } });
+  revalidatePath('/', 'layout');
+  back(path, { ok: 'Đã lưu thông tin phòng' });
+}
+
+const slugify = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+
+export async function createRoom(f: FormData) {
+  const { ctx, ok } = await gate('admin');
+  if (!ok) back('/quan-ly/phong', { loi: 'FORBIDDEN' });
+  const v = roomFields(f);
+  if (!v.name) back('/quan-ly/phong/moi', { loi: 'NAME_REQUIRED' });
+  let slug = slugify(str(f, 'slug') || v.name) || `phong-${Date.now().toString(36)}`;
+  if (slug.length < 2) slug = `phong-${slug}`;
+  const db = createSupabaseAdmin();
+  const { data: dup } = await db.from('rooms').select('id').eq('slug', slug).maybeSingle();
+  if (dup) slug = `${slug.slice(0, 34)}-${randomBytes(2).toString('hex')}`;
+  const { data, error } = await db.from('rooms').insert({ ...v, slug }).select('id').single();
+  if (error) back('/quan-ly/phong/moi', { loi: errCode(error) });
+  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'room_create', entity: 'room', entity_id: data.id, detail: { slug } });
+  revalidatePath('/quan-ly', 'layout');
+  back(`/quan-ly/phong/${data.id}`, { ok: 'Đã tạo phòng. Thêm lịch rảnh để khách đặt được.' });
+}
+
+const PHOTO_TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+
+export async function uploadPhoto(f: FormData) {
+  const roomId = str(f, 'room_id'); const path = `/quan-ly/phong/${roomId}/sua`;
+  const { ctx, ok } = await gate('admin');
+  if (!ok || !UUID.test(roomId)) back(path, { loi: 'FORBIDDEN' });
+  const files = f.getAll('photos').filter((x): x is File => x instanceof File && x.size > 0);
+  if (!files.length) back(path, { loi: 'BAD_INPUT' });
+  const db = createSupabaseAdmin();
+  const bucket = db.storage.from('room-photos');
+  const { data: last } = await db.from('room_photos').select('sort').eq('room_id', roomId).order('sort', { ascending: false }).limit(1).maybeSingle();
+  let sort = (last?.sort as number | undefined) ?? 0;
+  let n = 0;
+  for (const file of files.slice(0, 8)) {
+    const ext = PHOTO_TYPES[file.type];
+    if (!ext || file.size > 5 * 1024 * 1024) continue;
+    const key = `${roomId}/${Date.now()}-${randomBytes(4).toString('hex')}.${ext}`;
+    let up = await bucket.upload(key, file, { contentType: file.type, cacheControl: '31536000' });
+    if (up.error && /not found/i.test(up.error.message)) {
+      await db.storage.createBucket('room-photos', { public: true, fileSizeLimit: 5 * 1024 * 1024 });
+      up = await bucket.upload(key, file, { contentType: file.type, cacheControl: '31536000' });
+    }
+    if (up.error) { console.error('[ảnh phòng]', up.error); continue; }
+    await db.from('room_photos').insert({ room_id: roomId, storage_path: key, sort: ++sort });
+    n++;
+  }
+  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'room_photos_add', entity: 'room', entity_id: roomId, detail: { count: n } });
+  revalidatePath('/', 'layout');
+  back(path, n ? { ok: `Đã tải lên ${n} ảnh` } : { loi: 'BAD_INPUT' });
+}
+
+export async function deletePhoto(f: FormData) {
+  const roomId = str(f, 'room_id'); const photoId = str(f, 'photo_id'); const path = `/quan-ly/phong/${roomId}/sua`;
+  const { ok } = await gate('admin');
+  if (!ok || !UUID.test(photoId)) back(path, { loi: 'FORBIDDEN' });
+  const db = createSupabaseAdmin();
+  const { data } = await db.from('room_photos').delete().eq('id', photoId).eq('room_id', roomId).select('storage_path').maybeSingle();
+  if (data?.storage_path) await db.storage.from('room-photos').remove([data.storage_path as string]);
+  revalidatePath('/', 'layout');
+  back(path, { ok: 'Đã xoá ảnh' });
+}
+
+// ------------------------------------------------------------------ lịch rảnh
+export async function addSlots(f: FormData) {
+  const roomId = str(f, 'room_id'); const path = ret(f, `/quan-ly/phong/${roomId}/lich-ranh`);
+  const { ctx, ok } = await gate('edit_availability', UUID.test(roomId) ? roomId : null);
+  if (!ok) back(path, { loi: 'FORBIDDEN' });
+  const days = f.getAll('days').map(String);
+  const times = f.getAll('times').map(String);
+  const custom = str(f, 'custom_time');
+  if (/^\d{2}:\d{2}$/.test(custom)) times.push(custom);
+  // Giờ cho phép đặt 09:00–20:00 (buổi xem 60 phút nên giờ bắt đầu muộn nhất 19:00).
+  const okTimes = times.filter((t) => /^\d{2}:\d{2}$/.test(t) && t >= '09:00' && t <= '19:00');
+  if (times.length && !okTimes.length) back(path, { loi: 'SLOT_TIME_RANGE' });
+  times.splice(0, times.length, ...okTimes);
+  const starts = days.flatMap((d) => times.map((t) => vnDateTime(d, t))).filter((x): x is Date => !!x).map((d) => d.toISOString());
+  if (!starts.length) back(path, { loi: 'BAD_INPUT' });
+  const { data, error } = await createSupabaseAdmin().rpc('staff_add_slots', { p_room: roomId, p_staff: ctx.staff.id, p_starts: starts.slice(0, 400) });
+  if (error) back(path, { loi: errCode(error) });
+  revalidatePath('/quan-ly', 'layout');
+  back(path, { ok: `Đã thêm ${data ?? 0} khung giờ` });
+}
+
+export async function removeSlot(f: FormData) {
+  const roomId = str(f, 'room_id'); const path = ret(f, `/quan-ly/phong/${roomId}/lich-ranh`);
+  const { ctx, ok } = await gate('edit_availability', UUID.test(roomId) ? roomId : null);
+  if (!ok) back(path, { loi: 'FORBIDDEN' });
+  const { error } = await createSupabaseAdmin().rpc('staff_remove_slot', { p_slot: str(f, 'slot_id'), p_staff: ctx.staff.id });
+  if (error) back(path, { loi: errCode(error) });
+  revalidatePath('/quan-ly', 'layout');
+  back(path, { ok: 'Đã gỡ khung giờ' });
+}
+
+// ------------------------------------------------------------------ khách quan tâm
+export async function addInterested(f: FormData) {
+  const { ctx } = await gate('view');
+  const roomId = str(f, 'room_id');
+  if (roomId && !allowed(ctx, 'view', roomId)) back('/quan-ly/khach', { loi: 'FORBIDDEN' });
+  const name = str(f, 'full_name'); const phone = str(f, 'phone').replace(/[\s.-]/g, '');
+  if (!name && !phone) back('/quan-ly/khach', { loi: 'NAME_REQUIRED' });
+  const reason = ['not_ready', 'no_room', 'considering'].includes(str(f, 'reason')) ? str(f, 'reason') : 'considering';
+  const { error } = await createSupabaseAdmin().from('interested_customers').insert({
+    full_name: name || null, phone: phone || null, need: str(f, 'need').slice(0, 500) || null, room_id: UUID.test(roomId) ? roomId : null,
+    reason, last_contact_at: new Date().toISOString(), created_by: ctx.staff.id,
+  });
+  if (error) back('/quan-ly/khach', { loi: errCode(error) });
+  revalidatePath('/quan-ly/khach');
+  back('/quan-ly/khach', { ok: 'Đã thêm khách quan tâm' });
+}
+
+export async function updateInterested(f: FormData) {
+  await gate('view');
+  const id = str(f, 'id'); const op = str(f, 'op');
+  if (!UUID.test(id)) back('/quan-ly/khach', { loi: 'BAD_INPUT' });
+  const now = new Date().toISOString();
+  const patch = op === 'contacted' ? { last_contact_at: now, note: str(f, 'note').slice(0, 500) || undefined }
+    : op === 'close' ? { closed_at: now } : op === 'reopen' ? { closed_at: null } : null;
+  if (!patch) back('/quan-ly/khach', { loi: 'BAD_INPUT' });
+  const { error } = await createSupabaseAdmin().from('interested_customers').update(patch).eq('id', id);
+  if (error) back('/quan-ly/khach', { loi: errCode(error) });
+  revalidatePath('/quan-ly/khach');
+  back(ret(f, '/quan-ly/khach'), { ok: op === 'contacted' ? 'Đã ghi lần liên hệ' : op === 'close' ? 'Đã đóng' : 'Đã mở lại' });
+}
+
+// ------------------------------------------------------------------ tin nhắn
+export async function staffReply(f: FormData) {
+  const customerId = str(f, 'customer_id'); const roomId = str(f, 'room_id') || null;
+  const path = `/quan-ly/tin-nhan/${customerId}${roomId ? `?phong=${roomId}` : ''}`;
+  const { ctx } = await gate('view');
+  if (!UUID.test(customerId) || (roomId && (!UUID.test(roomId) || !allowed(ctx, 'view', roomId)))) back(path, { loi: 'FORBIDDEN' });
+  const body = str(f, 'body').slice(0, 2000);
+  if (!body) back(path, { loi: 'BAD_INPUT' });
+  const db = createSupabaseAdmin();
+  const { error } = await db.from('messages').insert({ customer_id: customerId, room_id: roomId, direction: 'staff', body, staff_id: ctx.staff.id });
+  if (error) back(path, { loi: errCode(error) });
+  let rq = db.from('messages').update({ read_at: new Date().toISOString() }).eq('customer_id', customerId).eq('direction', 'customer').is('read_at', null);
+  rq = roomId ? rq.eq('room_id', roomId) : rq.is('room_id', null);
+  await rq;
+  inBackground('email tin nhắn', () => emailCustomerNewMessage(customerId, roomId, body));
+  revalidatePath('/quan-ly/tin-nhan', 'layout');
+  back(path, {});
+}
+
+// ------------------------------------------------------------------ quản trị (chỉ chủ nhà)
+async function ownerOnly(path: string) {
+  const { ctx, ok } = await gate('admin');
+  if (!ok) back(path, { loi: 'FORBIDDEN' });
+  return ctx;
+}
+
+export async function addStaff(f: FormData) {
+  const ctx = await ownerOnly('/quan-ly/quan-tri');
+  const email = str(f, 'email').toLowerCase().replace(/\s/g, '');
+  if (!/^[^@]+@[^@]+\.[a-z]{2,}$/.test(email)) back('/quan-ly/quan-tri', { loi: 'BAD_INPUT' });
+  const db = createSupabaseAdmin();
+  const { data, error } = await db.from('staff').upsert({
+    email, full_name: str(f, 'full_name') || null, role: 'manager', active: true,
+    can_manage_bookings: f.get('can_manage_bookings') === 'on', can_edit_availability: f.get('can_edit_availability') === 'on', can_mark_rented: f.get('can_mark_rented') === 'on',
+  }, { onConflict: 'email' }).select('id').single();
+  if (error) back('/quan-ly/quan-tri', { loi: errCode(error) });
+  const rooms = f.getAll('rooms').map(String).filter((r) => UUID.test(r));
+  if (rooms.length) await db.from('staff_rooms').upsert(rooms.map((room_id) => ({ staff_id: data.id, room_id })));
+  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'staff_add', entity: 'staff', entity_id: data.id, detail: { email } });
+  revalidatePath('/quan-ly/quan-tri', 'layout');
+  back(`/quan-ly/quan-tri/nhan-su/${data.id}`, { ok: 'Đã thêm quản lý. Người này đăng nhập bằng Gmail vừa nhập.' });
+}
+
+export async function updateStaff(f: FormData) {
+  const id = str(f, 'staff_id'); const path = `/quan-ly/quan-tri/nhan-su/${id}`;
+  const ctx = await ownerOnly(path);
+  if (!UUID.test(id)) back('/quan-ly/quan-tri', { loi: 'BAD_INPUT' });
+  const db = createSupabaseAdmin();
+  const { data: target } = await db.from('staff').select('role').eq('id', id).maybeSingle();
+  if (!target) back('/quan-ly/quan-tri', { loi: 'BAD_INPUT' });
+  if (target.role === 'owner') back(path, { loi: 'FORBIDDEN' });
+  const perms = { can_manage_bookings: f.get('can_manage_bookings') === 'on', can_edit_availability: f.get('can_edit_availability') === 'on', can_mark_rented: f.get('can_mark_rented') === 'on' };
+  await db.from('staff').update({ ...perms, full_name: str(f, 'full_name') || null }).eq('id', id);
+  const rooms = f.getAll('rooms').map(String).filter((r) => UUID.test(r));
+  await db.from('staff_rooms').delete().eq('staff_id', id);
+  if (rooms.length) await db.from('staff_rooms').insert(rooms.map((room_id) => ({ staff_id: id, room_id })));
+  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'staff_update', entity: 'staff', entity_id: id, detail: { ...perms, rooms: rooms.length } });
+  revalidatePath('/quan-ly', 'layout');
+  back(path, { ok: 'Đã lưu quyền' });
+}
+
+export async function setStaffActive(f: FormData) {
+  const id = str(f, 'staff_id'); const path = `/quan-ly/quan-tri/nhan-su/${id}`;
+  const ctx = await ownerOnly(path);
+  if (!UUID.test(id) || id === ctx.staff.id) back(path, { loi: 'FORBIDDEN' });
+  const active = str(f, 'active') === '1';
+  const db = createSupabaseAdmin();
+  const { data: target } = await db.from('staff').select('role').eq('id', id).maybeSingle();
+  if (!target || target.role === 'owner') back(path, { loi: 'FORBIDDEN' });
+  await db.from('staff').update({ active }).eq('id', id);
+  if (!active) await db.from('staff_sessions').update({ revoked_at: new Date().toISOString() }).eq('staff_id', id).is('revoked_at', null);
+  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: active ? 'staff_reactivate' : 'staff_revoke', entity: 'staff', entity_id: id });
+  revalidatePath('/quan-ly', 'layout');
+  back(path, { ok: active ? 'Đã cấp lại quyền' : 'Đã thu hồi quyền và đăng xuất mọi thiết bị của người này' });
+}
+
+export async function revokeMySessions() {
+  const ctx = await requireStaff();
+  const db = createSupabaseAdmin();
+  await db.from('staff_sessions').update({ revoked_at: new Date().toISOString() }).eq('staff_id', ctx.staff.id).neq('id', ctx.sessionId).is('revoked_at', null);
+  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'staff_revoke_other_sessions', entity: 'staff', entity_id: ctx.staff.id });
+  back('/quan-ly/tai-khoan', { ok: 'Đã đăng xuất các thiết bị khác' });
+}
+
+// ------------------------------------------------------------------ Telegram
+export async function createTelegramLink() {
+  const ctx = await requireStaff();
+  const code = randomBytes(9).toString('base64url');
+  const { error } = await createSupabaseAdmin().from('staff').update({
+    telegram_link_code: code, telegram_link_expires: new Date(Date.now() + 15 * 60_000).toISOString(),
+  }).eq('id', ctx.staff.id);
+  if (error) back('/quan-ly/tai-khoan', { loi: errCode(error) });
+  const bot = process.env.TELEGRAM_BOT_USERNAME?.replace(/^@/, '');
+  if (!bot) back('/quan-ly/tai-khoan', { loi: 'TELEGRAM_NOT_CONFIGURED' });
+  redirect(`https://t.me/${bot}?start=${code}`);
+}
+
+export async function unlinkTelegram() {
+  const ctx = await requireStaff();
+  await createSupabaseAdmin().from('staff').update({ telegram_chat_id: null, telegram_link_code: null }).eq('id', ctx.staff.id);
+  back('/quan-ly/tai-khoan', { ok: 'Đã ngắt kết nối Telegram' });
+}
+
+export async function setupTelegramWebhook() {
+  await ownerOnly('/quan-ly/quan-tri/cai-dat');
+  const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
+  if (!telegramEnabled() || !secret) back('/quan-ly/quan-tri/cai-dat', { loi: 'TELEGRAM_NOT_CONFIGURED' });
+  try {
+    await tgCall('setWebhook', { url: `${siteUrl()}/api/telegram/webhook`, secret_token: secret, allowed_updates: ['message'], drop_pending_updates: true });
+  } catch (e) {
+    console.error('[telegram] setWebhook', e);
+    back('/quan-ly/quan-tri/cai-dat', { loi: 'TELEGRAM_FAILED' });
+  }
+  back('/quan-ly/quan-tri/cai-dat', { ok: 'Đã kết nối bot Telegram với website' });
+}

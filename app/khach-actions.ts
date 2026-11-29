@@ -7,10 +7,11 @@ import { siteUrl } from '@/lib/env';
 import { requireCustomer } from '@/lib/auth/customer';
 import { safeNextPath } from '@/lib/safe-redirect';
 import { bookingErrorCode, bookingErrorMessage } from '@/lib/booking/errors';
-import { fmtDay, fmtTime } from '@/lib/booking/time';
-import { createEmailSender } from '@/lib/notify/email';
+import { inBackground } from '@/lib/notify/background';
+import { bookingEvent, forwardCustomerMessage } from '@/lib/notify/events';
+import { revalidatePath } from 'next/cache';
 
-export type FormState = { error?: string };
+export type FormState = { error?: string; ok?: boolean };
 
 const PHONE_RE = /^(\+84|0)[0-9]{9,10}$/;
 const normPhone = (s: string) => s.replace(/[\s.-]/g, '');
@@ -72,22 +73,9 @@ export async function confirmBooking(_prev: FormState, form: FormData): Promise<
     if (code === 'HOLD_EXPIRED') redirect(`/dat-lich/${id}?loi=HOLD_EXPIRED`);
     return { error: bookingErrorMessage(code) };
   }
-  const b = data as { starts_at: string; room_id: string };
-  const { data: room } = await db.from('rooms').select('name, address').eq('id', b.room_id).single();
-  if (c.email && room) {
-    const start = new Date(b.starts_at);
-    try {
-      await createEmailSender().send({
-        to: c.email,
-        subject: `Đã đặt lịch xem ${room.name} · ${fmtTime(start)} ${fmtDay(start)}`,
-        text: `Lịch xem phòng của bạn đã được chốt.\n\nPhòng: ${room.name}\nThời gian: ${fmtTime(start)}, ${fmtDay(start)} (60 phút)\n` +
-          `${room.address ? `Địa chỉ: ${room.address}\n` : ''}\nXem, đổi hoặc huỷ lịch: ${siteUrl()}/lich-hen/${id}\n\n` +
-          'Quản lý sẽ gọi nhắc bạn trước 1 giờ. Đổi hoặc huỷ trước 2 giờ để không bị tính vắng mặt.',
-      });
-    } catch (e) {
-      console.error('Không gửi được email xác nhận', e); // lịch vẫn được chốt
-    }
-  }
+  void data;
+  // Email cho khách và Telegram cho quản lý gửi sau khi trả trang, khách không phải chờ.
+  inBackground('báo lịch mới', () => bookingEvent(id, 'confirmed'));
   redirect(`/dat-lich/${id}/thanh-cong`);
 }
 
@@ -98,6 +86,7 @@ export async function cancelBooking(_prev: FormState, form: FormData): Promise<F
   const reason = String(form.get('reason') ?? '') + (form.get('reason_note') ? ` · ${String(form.get('reason_note')).slice(0, 300)}` : '');
   const { error } = await createSupabaseAdmin().rpc('cancel_booking', { p_booking: id, p_customer: c.id, p_reason: reason });
   if (error) return { error: bookingErrorMessage(bookingErrorCode(error.message)) };
+  inBackground('báo huỷ', () => bookingEvent(id, 'cancelled_by_customer'));
   redirect(`/lich-hen/${id}?da-huy=1`);
 }
 
@@ -111,5 +100,25 @@ export async function rescheduleBooking(form: FormData) {
   const c = await requireCustomer(back);
   const { data, error } = await createSupabaseAdmin().rpc('reschedule_booking', { p_booking: id, p_customer: c.id, p_new_slot: slotId });
   if (error) redirect(`${back}&loi=${bookingErrorCode(error.message)}`);
+  inBackground('báo đổi lịch', () => bookingEvent(data as string, 'rescheduled'));
   redirect(`/lich-hen/${data}?da-doi=1`);
+}
+
+/** Khách nhắn quản lý từ trang phòng (QL-26). Tin được chuyển vào Telegram của quản lý. */
+export async function sendCustomerMessage(_prev: FormState, form: FormData): Promise<FormState> {
+  const slug = String(form.get('slug') ?? '');
+  const c = await requireCustomer(`/p/${encodeURIComponent(slug)}/nhan-tin`, { needPhone: false });
+  const body = String(form.get('body') ?? '').trim().slice(0, 2000);
+  if (!body) return { error: 'Vui lòng nhập nội dung.' };
+  const db = createSupabaseAdmin();
+  const { data: room } = await db.from('rooms').select('id').eq('slug', slug).maybeSingle();
+  if (!room) return { error: 'Không tìm thấy phòng.' };
+  const { count } = await db.from('messages').select('id', { count: 'exact', head: true })
+    .eq('customer_id', c.id).eq('direction', 'customer').gte('created_at', new Date(Date.now() - 3600_000).toISOString());
+  if ((count ?? 0) >= 20) return { error: 'Bạn đã gửi nhiều tin trong 1 giờ. Vui lòng chờ quản lý trả lời.' };
+  const { error } = await db.from('messages').insert({ customer_id: c.id, room_id: room.id, direction: 'customer', body });
+  if (error) return { error: 'Chưa gửi được, vui lòng thử lại.' };
+  inBackground('chuyển tin nhắn', () => forwardCustomerMessage(c.id, room.id, body));
+  revalidatePath(`/p/${slug}/nhan-tin`);
+  return { ok: true };
 }
