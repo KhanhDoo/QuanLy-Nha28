@@ -2,6 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { computeSlotViews, type SlotView } from './slots';
+import { dayKey } from './time';
 export type { SlotView, SlotState } from './slots';
 
 export interface Room {
@@ -57,7 +58,7 @@ export const getRoomBySlug = cache(async (slug: string): Promise<Room | null> =>
 });
 
 /** Khung giờ khách được thấy: trong khung 4 giờ – 7 ngày, chưa có ai chốt (BR-08); đang có người giữ thì hiện mờ. */
-export async function listSlots(roomId: string, customerId: string | null, now = new Date()): Promise<SlotView[]> {
+export async function listSlots(roomId: string, customerId: string | null, now = new Date(), heldUntil: string | null = null): Promise<SlotView[]> {
   const db = createSupabaseAdmin();
   const from = new Date(now.getTime() + 4 * 3600_000).toISOString();
   const to = new Date(now.getTime() + 7 * 86400_000).toISOString();
@@ -66,7 +67,8 @@ export async function listSlots(roomId: string, customerId: string | null, now =
     db.from('bookings').select('slot_id, customer_id, status, hold_expires_at').eq('room_id', roomId).in('status', ACTIVE).gte('starts_at', from),
   ]);
   // Giờ quản lý đã gỡ (active = false) không hiện cho khách.
-  const live = (slots ?? []).filter((s) => (s as { active?: boolean }).active !== false) as { id: string; starts_at: string; ends_at: string }[];
+  // Giờ quản lý đã gỡ (active = false) và giờ trong thời gian phòng đang giữ (BR-29) không hiện cho khách.
+  const live = (slots ?? []).filter((s) => (s as { active?: boolean }).active !== false && !(heldUntil && dayKey(new Date(s.starts_at as string)) <= heldUntil)) as { id: string; starts_at: string; ends_at: string }[];
   return computeSlotViews(live, bookings ?? [], customerId, now);
 }
 

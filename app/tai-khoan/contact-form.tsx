@@ -9,7 +9,8 @@ function Submit() {
 }
 
 export function ContactForm({ next, name, phone }: { next: string; name: string; phone: string }) {
-  const [state, action] = useFormState<FormState, FormData>(saveContact, {});
+  const [rawState, action] = useFormState<FormState, FormData>(saveContact, {});
+  const state = rawState ?? {}; // sau redirect cùng trang, Next.js trả undefined
   return (
     <form action={action} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <input type="hidden" name="next" value={next} />

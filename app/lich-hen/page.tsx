@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Lịch hẹn của tôi' };
 export const dynamic = 'force-dynamic';
 
 const LABEL: Record<string, [string, string]> = {
-  confirmed: ['Đã chốt', 'var(--success)'], room_held: ['Phòng đang được giữ', 'var(--warning)'],
+  confirmed: ['Đã chốt', 'var(--success)'], room_held: ['Tạm hoãn · phòng đang được giữ', 'var(--warning)'],
   viewed: ['Đã xem', 'var(--ink-muted)'], no_show: ['Vắng mặt', 'var(--danger)'], cancelled: ['Đã huỷ', 'var(--ink-muted)'],
 };
 

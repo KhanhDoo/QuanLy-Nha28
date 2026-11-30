@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeSlotViews } from '@/lib/booking/slots';
-import { bookableDays, dayKey, fmtDay, fmtTime, formatVnd } from '@/lib/booking/time';
+import { bookableDays, dayKey, fmtDate, fmtDay, fmtIsoDate, fmtTime, formatVnd, parseVnDate } from '@/lib/booking/time';
 import { bookingErrorCode, bookingErrorMessage } from '@/lib/booking/errors';
 
 const now = new Date('2026-12-01T01:00:00Z'); // 08:00 giờ Việt Nam
@@ -39,7 +39,12 @@ describe('Khung giờ khách thấy (BR-08 – BR-11)', () => {
 describe('Hiển thị theo giờ Việt Nam', () => {
   it('định dạng giờ, ngày, tiền', () => {
     expect(fmtTime(new Date('2026-12-01T06:30:00Z'))).toBe('13:30');
-    expect(fmtDay(new Date('2026-12-01T06:30:00Z'))).toBe('Thứ Ba, 01/12');
+    expect(fmtDay(new Date('2026-12-01T06:30:00Z'))).toBe('Thứ Ba, 01/12/2026');
+    expect(fmtDate(new Date('2026-12-31T18:00:00Z'))).toBe('01/01/2027'); // 01:00 VN ngày 01/01
+    expect(fmtIsoDate('2026-12-05')).toBe('05/12/2026');
+    expect(parseVnDate('05/12/2026')).toBe('2026-12-05');
+    expect(parseVnDate('31/02/2026')).toBeNull();
+    expect(parseVnDate('12/2026')).toBeNull();
     expect(dayKey(new Date('2026-11-30T18:00:00Z'))).toBe('2026-12-01'); // 01:00 sáng 1/12 giờ VN
     expect(formatVnd(3500000)).toMatch(/^3\.500\.000 đ$/);
   });

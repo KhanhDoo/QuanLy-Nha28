@@ -25,6 +25,10 @@ const MESSAGES: Record<string, string> = {
   TELEGRAM_NOT_CONFIGURED: 'Chưa cài bot Telegram (thiếu TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_USERNAME hoặc TELEGRAM_WEBHOOK_SECRET trên Vercel).',
   TELEGRAM_FAILED: 'Telegram từ chối yêu cầu. Kiểm tra lại TELEGRAM_BOT_TOKEN.',
   SLOT_TIME_RANGE: 'Giờ bắt đầu phải trong khoảng 09:00–19:00 (buổi xem kết thúc trước 20:00).',
+  ROOM_HELD: 'Phòng đang được giữ cho khách khác trong ngày này. Vui lòng chọn ngày sau thời gian giữ.',
+  HELD_UNTIL_PAST: 'Ngày giữ phòng phải từ hôm nay trở đi.',
+  HELD_UNTIL_INVALID: 'Ngày giữ phòng chưa đúng định dạng dd/mm/yyyy.',
+  PHOTO_INVALID: 'Không tải được ảnh. Chỉ nhận JPG, PNG, WebP, tối đa 5 MB mỗi ảnh.',
   UPGRADE_REQUIRED: 'Cơ sở dữ liệu chưa được nâng cấp. Chủ nhà cần chạy file SQL nâng cấp (xem README).',
 };
 

@@ -1,0 +1,60 @@
+-- Kiểm thử phòng "đang giữ" (BR-29, QL-23) và sắp xếp ảnh.
+\set ON_ERROR_STOP on
+begin;
+create temp table t_now as select timestamptz '2026-12-01 01:00+00' as now;  -- 08:00 VN, 01/12
+
+insert into public.staff (id, email, role) values ('00000000-0000-0000-0000-0000000000f1', 'chu@x.com', 'owner');
+insert into public.rooms (id, slug, name) values ('00000000-0000-0000-0000-0000000000a1', 'p-1', 'Phòng 1');
+insert into public.customers (id, full_name, phone) values ('00000000-0000-0000-0000-0000000000c1', 'An', '0912345678');
+
+create function pg_temp.expect_error(sql text, code text) returns void language plpgsql as $$
+begin
+  execute sql;
+  raise exception 'FAIL: mong đợi lỗi %', code;
+exception when raise_exception then
+  if sqlerrm <> code then raise exception 'FAIL: mong đợi % nhưng nhận %', code, sqlerrm; end if;
+end $$;
+
+do $$ declare
+  n timestamptz := (select now from t_now);
+  st constant uuid := '00000000-0000-0000-0000-0000000000f1';
+  room constant uuid := '00000000-0000-0000-0000-0000000000a1';
+  b_in uuid; b_out uuid; s_hold uuid; cnt integer; p1 uuid; p2 uuid;
+begin
+  perform public.staff_add_slots(room, st, array['2026-12-04 08:00+00','2026-12-06 08:00+00','2026-12-05 03:00+00']::timestamptz[], n);
+  b_in := public.staff_create_booking(st, (select id from public.availability_slots where starts_at = '2026-12-04 08:00+00'), 'An', '0912345678', null, n);
+  b_out := public.staff_create_booking(st, (select id from public.availability_slots where starts_at = '2026-12-06 08:00+00'), 'Bình', '0987654321', null, n);
+
+  -- Giữ phòng tới hết 05/12: lịch 04/12 tạm hoãn, lịch 06/12 giữ nguyên
+  perform pg_temp.expect_error(format('select * from public.staff_set_room_status(%L,%L,%L,%L,%L)', room, st, 'dang_giu', '2026-11-30', n), 'HELD_UNTIL_PAST');
+  select count(*) into cnt from public.staff_set_room_status(room, st, 'dang_giu', '2026-12-05', n) x where x.status = 'room_held';
+  if cnt <> 1 then raise exception 'FAIL: tạm hoãn % lịch, mong đợi 1', cnt; end if;
+  if (select status from public.bookings where id = b_in) <> 'room_held' then raise exception 'FAIL: lịch trong thời gian giữ chưa tạm hoãn'; end if;
+  if (select status from public.bookings where id = b_out) <> 'confirmed' then raise exception 'FAIL: lịch sau thời gian giữ bị đổi'; end if;
+  raise notice 'OK  BR-29 giữ phòng: lịch trong thời gian giữ tạm hoãn, lịch sau đó giữ nguyên';
+
+  -- Khách không đặt được giờ trong thời gian giữ (05/12 10:00 VN)
+  select id into s_hold from public.availability_slots where starts_at = '2026-12-05 03:00+00';
+  perform pg_temp.expect_error(format('select public.hold_slot(%L,%L,%L)', '00000000-0000-0000-0000-0000000000c1', s_hold, n), 'ROOM_HELD');
+  raise notice 'OK  BR-29 khách không đặt được giờ trong thời gian giữ';
+
+  -- Trở lại còn trống: khôi phục
+  select count(*) into cnt from public.staff_set_room_status(room, st, 'trong', null, n) x where x.status = 'confirmed';
+  if cnt <> 1 or (select status from public.bookings where id = b_in) <> 'confirmed' then raise exception 'FAIL: chưa khôi phục lịch'; end if;
+  raise notice 'OK  phòng trống lại: lịch tạm hoãn được khôi phục';
+
+  -- Hết hạn giữ: tự về còn trống
+  perform public.staff_set_room_status(room, st, 'dang_giu', '2026-12-05', n);
+  perform public.run_maintenance('2026-12-06 00:00+00');  -- 07:00 VN ngày 06/12
+  if (select status from public.rooms where id = room) <> 'trong' then raise exception 'FAIL: chưa tự hết giữ'; end if;
+  if (select status from public.bookings where id = b_out) <> 'confirmed' then raise exception 'FAIL: lịch 06/12 bị ảnh hưởng'; end if;
+  raise notice 'OK  hết ngày giữ: phòng tự về còn trống';
+
+  -- Ảnh: đổi thứ tự, ảnh bìa là ảnh đầu
+  insert into public.room_photos (id, room_id, storage_path, sort) values
+    ('00000000-0000-0000-0000-0000000000e1', room, 'a.jpg', 1), ('00000000-0000-0000-0000-0000000000e2', room, 'b.jpg', 2);
+  perform public.staff_reorder_photos(room, st, array['00000000-0000-0000-0000-0000000000e2','00000000-0000-0000-0000-0000000000e1']::uuid[]);
+  if (select storage_path from public.room_photos where room_id = room order by sort limit 1) <> 'b.jpg' then raise exception 'FAIL: đổi ảnh bìa'; end if;
+  raise notice 'OK  đổi thứ tự ảnh / chọn ảnh bìa';
+end $$;
+rollback;

@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { requireCustomer } from '@/lib/auth/customer';
 import { getRoomBySlug } from '@/lib/booking/queries';
 import { listMessages } from '@/lib/staff/queries';
-import { fmtDay, fmtTime } from '@/lib/booking/time';
+import { fmtDay, fmtTime, fmtDate } from '@/lib/booking/time';
 import { Icon } from '@/app/components/icons';
 import { AutoRefresh } from '@/app/components/auto-refresh';
 import { MessageForm } from './message-form';
@@ -32,7 +32,7 @@ export default async function CustomerChat({ params }: { params: { slug: string 
           {msgs.map((m) => (
             <div key={m.id} className={`bubble ${m.direction === 'customer' ? 'me' : 'them'}`}>
               {m.body}
-              <small>{m.direction === 'staff' ? `${m.staff_name ?? 'Quản lý'} · ` : ''}{fmtTime(m.created_at)} · {fmtDay(m.created_at).split(', ')[1]}</small>
+              <small>{m.direction === 'staff' ? `${m.staff_name ?? 'Quản lý'} · ` : ''}{fmtTime(m.created_at)} · {fmtDate(m.created_at)}</small>
             </div>
           ))}
         </div>

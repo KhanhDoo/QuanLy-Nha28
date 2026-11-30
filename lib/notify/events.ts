@@ -1,7 +1,7 @@
 import 'server-only';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { siteUrl } from '@/lib/env';
-import { fmtDay, fmtTime } from '@/lib/booking/time';
+import { fmtDay, fmtIsoDate, fmtTime } from '@/lib/booking/time';
 import { createEmailSender } from './email';
 import { mails, type BookingInfo, type Mail } from './templates';
 import { tgSend, telegramEnabled, threadRef } from './telegram';
@@ -56,7 +56,7 @@ async function emailCustomer(b: BookingRow, m: Mail) {
   await createEmailSender().send({ to: b.customer.email, subject: m.subject, text: m.text, html: m.html });
 }
 
-export type BookingEvent = 'confirmed' | 'rescheduled' | 'cancelled_by_customer' | 'cancelled_by_staff' | 'approved' | 'booked_by_staff';
+export type BookingEvent = 'confirmed' | 'rescheduled' | 'cancelled_by_customer' | 'cancelled_by_staff' | 'approved' | 'booked_by_staff' | 'held' | 'restored';
 
 /** Báo cho khách (email) và quản lý (Telegram) khi lịch thay đổi. */
 export async function bookingEvent(bookingId: string, ev: BookingEvent) {
@@ -89,6 +89,14 @@ export async function bookingEvent(bookingId: string, ev: BookingEvent) {
       break;
     case 'approved':
       tasks.push(emailCustomer(b, mails.approved(i)));
+      break;
+    case 'held': {
+      const { data: r } = await createSupabaseAdmin().from('rooms').select('held_until').eq('id', b.room.id).maybeSingle();
+      tasks.push(emailCustomer(b, mails.held(i, fmtIsoDate(r?.held_until as string | null) || 'ngày chủ nhà đặt')));
+      break;
+    }
+    case 'restored':
+      tasks.push(emailCustomer(b, mails.restored(i)));
       break;
   }
   await Promise.all(tasks.map((t) => t.catch((e) => console.error('[thông báo]', ev, e))));

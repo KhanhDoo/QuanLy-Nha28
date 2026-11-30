@@ -21,7 +21,7 @@ export function Head({ title, back, action }: { title: string; back?: string; ac
 }
 
 const STATUS: Record<string, [string, string]> = {
-  holding: ['Đang giữ chỗ', 'warn'], confirmed: ['Đã chốt', 'brand'], room_held: ['Phòng đang giữ', 'warn'],
+  holding: ['Đang giữ chỗ', 'warn'], confirmed: ['Đã chốt', 'brand'], room_held: ['Tạm hoãn · phòng đang giữ', 'warn'],
   viewed: ['Đã xem', 'ok'], no_show: ['Vắng mặt', 'bad'], cancelled: ['Đã huỷ', ''],
 };
 export function StatusChip({ status }: { status: string }) {

@@ -1,3 +1,4 @@
+import { fmtDateTime } from '@/lib/booking/time';
 import { headers } from 'next/headers';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { normalizeSupabaseUrl } from '@/lib/env';
@@ -68,7 +69,7 @@ export default async function Page() {
       const meta = await db.from('app_meta').select('value').eq('key', 'schema_version').maybeSingle();
       add('Nâng cấp cơ sở dữ liệu (đợt 3–5)', !meta.error && Number(meta.data?.value ?? 0) >= 3, meta.error ? 'Chưa chạy supabase/nang-cap.sql' : `Phiên bản ${meta.data?.value ?? '?'}`);
       const ch = await db.from('staff_login_challenges').select('created_at').order('created_at', { ascending: false }).limit(1);
-      add('Lần tạo mã gần nhất', true, ch.error ? ch.error.message : ch.data?.[0] ? new Date(ch.data[0].created_at).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : 'Chưa từng tạo mã (chưa tới được bước gửi email)');
+      add('Lần tạo mã gần nhất', true, ch.error ? ch.error.message : ch.data?.[0] ? fmtDateTime(new Date(ch.data[0].created_at)) : 'Chưa từng tạo mã (chưa tới được bước gửi email)');
     } catch (e) {
       add('Kết nối cơ sở dữ liệu', false, e instanceof Error ? e.message : 'Lỗi không rõ');
     }

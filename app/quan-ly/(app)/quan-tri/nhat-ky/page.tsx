@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
-import { fmtDay, fmtTime } from '@/lib/booking/time';
+import { fmtDay, fmtTime, fmtDate } from '@/lib/booking/time';
 import { Head } from '../../../_ui/bits';
 
 export const metadata = { title: 'Nhật ký thao tác' };
@@ -52,7 +52,7 @@ export default async function AuditLog({ searchParams }: { searchParams: { loai?
                   <b>{ACTION[r.action] ?? r.action}</b>
                   <div className="sub">{r.staff ? (r.staff.full_name ?? r.staff.email) : 'Hệ thống'}{describe(r.action, r.detail) ? ` · ${describe(r.action, r.detail)}` : ''}</div>
                 </span>
-                <span className="small muted" style={{ whiteSpace: 'nowrap' }}>{fmtTime(d)} {fmtDay(d).split(', ')[1]}</span>
+                <span className="small muted" style={{ whiteSpace: 'nowrap' }}>{fmtTime(d)} {fmtDate(d)}</span>
               </>
             );
             return href ? <Link key={r.id} className="item" href={href}>{body}</Link> : <div key={r.id} className="item">{body}</div>;

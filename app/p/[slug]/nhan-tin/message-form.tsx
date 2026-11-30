@@ -6,7 +6,8 @@ import { sendCustomerMessage, type FormState } from '@/app/khach-actions';
 import { Submit } from '@/app/components/submit';
 
 export function MessageForm({ slug }: { slug: string }) {
-  const [state, action] = useFormState<FormState, FormData>(sendCustomerMessage, {});
+  const [rawState, action] = useFormState<FormState, FormData>(sendCustomerMessage, {});
+  const state = rawState ?? {}; // sau redirect cùng trang, Next.js trả undefined
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => { if (state.ok) ref.current?.reset(); }, [state]);
   return (

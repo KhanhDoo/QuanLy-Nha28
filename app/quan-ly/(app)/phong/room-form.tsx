@@ -4,6 +4,7 @@ import { useFormState } from 'react-dom';
 import type { StaffRoom } from '@/lib/staff/queries';
 import type { RoomFormState } from '../actions';
 import { Submit } from '@/app/components/submit';
+import { PhotoPicker } from '@/app/components/photo-picker';
 
 const F = ({ name, label, v, type = 'text', hint }: { name: string; label: string; v?: string | number | null; type?: string; hint?: string }) => (
   <label className="field">{label}
@@ -14,7 +15,8 @@ const F = ({ name, label, v, type = 'text', hint }: { name: string; label: strin
 
 /** Biểu mẫu thông tin phòng: giá, chi phí, tiện ích (QL-20, chỉ chủ nhà). */
 export function RoomForm({ room, action, isNew }: { room?: StaffRoom; action: (s: RoomFormState, f: FormData) => Promise<RoomFormState>; isNew?: boolean }) {
-  const [state, formAction] = useFormState(action, {});
+  const [rawState, formAction] = useFormState(action, {});
+  const state = rawState ?? {}; // sau redirect cùng trang, Next.js trả undefined
   return (
     <form action={formAction} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {room && <input type="hidden" name="room_id" value={room.id} />}
@@ -37,8 +39,13 @@ export function RoomForm({ room, action, isNew }: { room?: StaffRoom; action: (s
       <label className="field">Mô tả
         <textarea className="input" name="description" rows={4} maxLength={2000} defaultValue={room?.description ?? ''} />
       </label>
+      {isNew && (
+        <div className="field">Ảnh phòng
+          <PhotoPicker />
+        </div>
+      )}
       {state.error && <p className="error" role="alert">{state.error}</p>}
-      <Submit>{isNew ? 'Tạo phòng' : 'Lưu thay đổi'}</Submit>
+      <Submit pending={isNew ? 'Đang tạo phòng và tải ảnh…' : 'Đang lưu…'}>{isNew ? 'Tạo phòng' : 'Lưu thay đổi'}</Submit>
     </form>
   );
 }

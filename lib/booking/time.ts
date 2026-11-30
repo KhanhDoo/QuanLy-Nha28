@@ -14,8 +14,23 @@ function parts(d: Date) {
 
 /** "13:30" */
 export const fmtTime = (d: Date) => { const p = parts(d); return `${p.hh}:${p.mm}`; };
-/** "Thứ Ba, 01/12" */
-export const fmtDay = (d: Date) => { const p = parts(d); return `${WEEKDAY[p.wd]}, ${p.d}/${p.m}`; };
+/** Quy định chung: ngày luôn hiển thị dd/mm/yyyy. "01/12/2026" */
+export const fmtDate = (d: Date) => { const p = parts(d); return `${p.d}/${p.m}/${p.y}`; };
+/** "Thứ Ba, 01/12/2026" */
+export const fmtDay = (d: Date) => { const p = parts(d); return `${WEEKDAY[p.wd]}, ${p.d}/${p.m}/${p.y}`; };
+/** "13:30 01/12/2026" */
+export const fmtDateTime = (d: Date) => `${fmtTime(d)} ${fmtDate(d)}`;
+/** Ngày dạng "2026-12-05" (cột date) → "05/12/2026" */
+export const fmtIsoDate = (iso: string | null | undefined) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
+/** "05/12/2026" → "2026-12-05" (null nếu sai) */
+export function parseVnDate(s: string): string | null {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s.trim());
+  if (!m) return null;
+  const [d, mo, y] = [+m[1], +m[2], +m[3]];
+  const t = new Date(Date.UTC(y, mo - 1, d));
+  if (t.getUTCFullYear() !== y || t.getUTCMonth() !== mo - 1 || t.getUTCDate() !== d) return null;
+  return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
 /** "T3" và "01" cho ô chọn ngày */
 export const dayChip = (d: Date) => { const p = parts(d); return { short: SHORT[p.wd], num: p.d }; };
 /** Khoá ngày theo giờ Việt Nam: "2026-12-01" */

@@ -12,7 +12,8 @@ function Submit() {
 
 /** Huỷ lịch kèm lý do (BR-21). Huỷ trong vòng 2 giờ được ghi là huỷ muộn (BR-23). */
 export function CancelForm({ bookingId, late }: { bookingId: string; late: boolean }) {
-  const [state, action] = useFormState<FormState, FormData>(cancelBooking, {});
+  const [rawState, action] = useFormState<FormState, FormData>(cancelBooking, {});
+  const state = rawState ?? {}; // sau redirect cùng trang, Next.js trả undefined
   return (
     <details className="choose">
       <summary className="btn">Huỷ lịch</summary>

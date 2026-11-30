@@ -66,10 +66,11 @@ export default async function Todo({ searchParams }: { searchParams: { ok?: stri
                         <span className="grow">
                           <b>{b.customer.full_name ?? 'Khách'}</b>
                           <div className="sub">{b.room.name}{key !== 'upcoming' ? ` · ${fmtDay(b.starts_at)}` : ''}{b.customer.phone ? ` · ${b.customer.phone}` : ''}</div>
-                          {(key === 'call' || b.source === 'staff' || (key === 'upcoming' && b.call_result === 'confirmed')) && (
+                          {(key === 'call' || b.source === 'staff' || b.status === 'room_held' || (key === 'upcoming' && b.call_result === 'confirmed')) && (
                             <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4 }}>
                               {key === 'call' && (callDue(b, now) ? <span className="chip warn">Tới giờ gọi</span> : b.call_attempts > 0 ? <span className="chip">Đã gọi {b.call_attempts} lần</span> : <span className="chip">Gọi trước 1 giờ</span>)}
                               {key === 'upcoming' && b.call_result === 'confirmed' && <span className="chip ok">Khách đã xác nhận</span>}
+                              {b.status === 'room_held' && <span className="chip warn">Tạm hoãn · phòng đang giữ</span>}
                               {b.source === 'staff' && <span className="chip">Đặt giúp</span>}
                             </div>
                           )}

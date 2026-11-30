@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { requireStaff } from '@/lib/auth/server';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { listThreads } from '@/lib/staff/queries';
-import { fmtDay, fmtTime, dayKey } from '@/lib/booking/time';
+import { fmtDay, fmtTime, dayKey, fmtDate } from '@/lib/booking/time';
 import { telegramEnabled } from '@/lib/notify/telegram';
 import { Icon } from '@/app/components/icons';
 import { AutoRefresh } from '@/app/components/auto-refresh';
@@ -34,7 +34,7 @@ export default async function Threads() {
                 <b>{t.name ?? 'Khách'}{t.room ? <span className="muted" style={{ fontWeight: 400 }}> · {t.room}</span> : null}</b>
                 <div className="sub" style={{ fontWeight: t.unread ? 700 : 400, color: t.unread ? 'var(--ink)' : undefined }}>{t.from === 'staff' ? 'Bạn: ' : ''}{t.last}</div>
               </span>
-              <span className="small muted">{dayKey(t.last_at) === today ? fmtTime(t.last_at) : fmtDay(t.last_at).split(', ')[1]}</span>
+              <span className="small muted">{dayKey(t.last_at) === today ? fmtTime(t.last_at) : fmtDate(t.last_at)}</span>
               {t.unread > 0 && <span className="badge">{t.unread}</span>}
               <Icon name="chev" size={18} />
             </Link>

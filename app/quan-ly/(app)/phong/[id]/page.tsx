@@ -4,11 +4,12 @@ import { requireStaff } from '@/lib/auth/server';
 import { getStaffRoom, listRoomSlots, listStaffBookings, photoUrl } from '@/lib/staff/queries';
 import { allowed } from '@/lib/staff/scope';
 import { siteUrl } from '@/lib/env';
-import { fmtDay, fmtTime, formatVnd } from '@/lib/booking/time';
+import { fmtDay, fmtTime, formatVnd, fmtIsoDate } from '@/lib/booking/time';
 import { Submit } from '@/app/components/submit';
 import { Icon } from '@/app/components/icons';
-import { Flash, Head, ROOM_STATUS, RoomChip } from '../../../_ui/bits';
-import { setRoomStatus, toggleLink } from '../../actions';
+import { Flash, Head, RoomChip } from '../../../_ui/bits';
+import { toggleLink } from '../../actions';
+import { StatusForm } from './status-form';
 import { CopyLink } from './copy-link';
 
 export const dynamic = 'force-dynamic';
@@ -34,7 +35,7 @@ export default async function RoomDetail({ params, searchParams }: { params: { i
       {photo && <img src={photoUrl(photo.storage_path)} alt="" style={{ width: '100%', height: 180, objectFit: 'cover', borderRadius: 16 }} />}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <RoomChip status={room.status} />
-        {room.status === 'dang_giu' && room.held_until && <span className="small muted">đến {room.held_until.split('-').reverse().join('/')}</span>}
+        {room.status === 'dang_giu' && room.held_until && <span className="small muted">đến {fmtIsoDate(room.held_until)}</span>}
         <span className="chip">{formatVnd(room.price_vnd)}/tháng</span>
         {room.area_m2 && <span className="chip">{room.area_m2} m²</span>}
       </div>
@@ -63,18 +64,7 @@ export default async function RoomDetail({ params, searchParams }: { params: { i
 
       {canStatus && (
         <section className="card">
-          <form action={setRoomStatus} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <input type="hidden" name="room_id" value={room.id} />
-            <b>Trạng thái phòng</b>
-            {Object.entries(ROOM_STATUS).map(([k, [t]]) => (
-              <label key={k} className="radio"><input type="radio" name="status" value={k} defaultChecked={room.status === k} />{t}</label>
-            ))}
-            <label className="field">Giữ phòng đến ngày (khi chọn “Đang giữ”)
-              <input className="input" type="date" name="held_until" defaultValue={room.held_until ?? ''} />
-            </label>
-            <p className="note" style={{ margin: 0 }}>“Đã thuê” và “Đang sửa” sẽ huỷ {upcoming.length} lịch sắp tới và email báo khách. “Đã thuê” tự tắt đường dẫn. Thao tác được ghi vào nhật ký kèm tên người làm.</p>
-            <Submit confirm="Cập nhật trạng thái phòng?">Lưu trạng thái</Submit>
-          </form>
+          <StatusForm roomId={room.id} status={room.status} heldUntil={fmtIsoDate(room.held_until)} upcoming={upcoming.length} />
         </section>
       )}
 

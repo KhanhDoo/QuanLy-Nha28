@@ -1,3 +1,4 @@
+import { fmtDateTime } from '@/lib/booking/time';
 import Link from 'next/link';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { telegramEnabled } from '@/lib/notify/telegram';
@@ -31,7 +32,7 @@ export default async function Settings({ searchParams }: { searchParams: { ok?: 
         <span className="small muted">Nhả giữ chỗ quá hạn, nhắc gọi khách trước 1 giờ, email nhắc lịch cho khách, tự ghi vắng mặt, nhắc cập nhật lịch rảnh thứ Bảy, xoá dữ liệu quá 12 tháng.</span>
         <ul className="small" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.8 }}>
           <li>CRON_SECRET: {env('CRON_SECRET') ? '✓ đã đặt' : '✗ chưa đặt'}</li>
-          <li>Lần chạy gần nhất: {tick?.value ? new Date(tick.value).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : 'chưa chạy lần nào'}</li>
+          <li>Lần chạy gần nhất: {tick?.value ? fmtDateTime(new Date(tick.value)) : 'chưa chạy lần nào'}</li>
         </ul>
         <span className="small muted">Vercel miễn phí chỉ chạy 1 lần/ngày. Để chạy mỗi 5 phút, làm theo mục “Việc tự động” trong README (dùng Supabase pg_cron, miễn phí).</span>
       </section>

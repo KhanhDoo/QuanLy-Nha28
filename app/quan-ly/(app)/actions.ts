@@ -5,7 +5,8 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireStaff } from '@/lib/auth/server';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
-import { bookingErrorCode } from '@/lib/booking/errors';
+import { bookingErrorCode, bookingErrorMessage } from '@/lib/booking/errors';
+import { parseVnDate } from '@/lib/booking/time';
 import { vnDateTime } from '@/lib/staff/calendar';
 import { allowed, isSchemaMissing } from '@/lib/staff/scope';
 import type { Permission } from '@/lib/auth/permissions';
@@ -108,19 +109,32 @@ export async function createBookingForCustomer(f: FormData) {
 }
 
 // ------------------------------------------------------------------ phòng
-export async function setRoomStatus(f: FormData) {
-  const roomId = str(f, 'room_id'); const path = ret(f, `/quan-ly/phong/${roomId}`);
+export type StatusFormState = { error?: string; field?: 'held_until' };
+
+export async function setRoomStatus(_prev: StatusFormState, f: FormData): Promise<StatusFormState> {
+  const roomId = str(f, 'room_id'); const path = `/quan-ly/phong/${roomId}`;
   const { ctx, ok } = await gate('mark_rented', UUID.test(roomId) ? roomId : null);
-  if (!ok) back(path, { loi: 'FORBIDDEN' });
-  const held = str(f, 'held_until');
-  const { data, error } = await createSupabaseAdmin().rpc('staff_set_room_status', {
-    p_room: roomId, p_staff: ctx.staff.id, p_status: str(f, 'status'), p_held_until: /^\d{4}-\d{2}-\d{2}$/.test(held) ? held : null,
-  });
-  if (error) back(path, { loi: errCode(error) });
-  const cancelled = (data ?? []) as { id: string }[];
+  if (!ok) return { error: bookingErrorMessage('FORBIDDEN') };
+  const status = str(f, 'status');
+  let held: string | null = null;
+  if (status === 'dang_giu') {
+    const raw = str(f, 'held_until');
+    if (!raw) return { error: 'Vui lòng nhập ngày giữ phòng đến (dd/mm/yyyy).', field: 'held_until' };
+    held = parseVnDate(raw);
+    if (!held) return { error: bookingErrorMessage('HELD_UNTIL_INVALID'), field: 'held_until' };
+  }
+  const { data, error } = await createSupabaseAdmin().rpc('staff_set_room_status', { p_room: roomId, p_staff: ctx.staff.id, p_status: status, p_held_until: held });
+  if (error) { const c = errCode(error); return { error: bookingErrorMessage(c), field: c.startsWith('HELD_UNTIL') ? 'held_until' : undefined }; }
+  const changed = (data ?? []) as { id: string; status: string }[];
+  const cancelled = changed.filter((b) => b.status === 'cancelled');
+  const held_ = changed.filter((b) => b.status === 'room_held');
+  const restored = changed.filter((b) => b.status === 'confirmed');
   for (const b of cancelled) inBackground('báo huỷ do đổi trạng thái phòng', () => bookingEvent(b.id, 'cancelled_by_staff'));
-  revalidatePath('/quan-ly', 'layout');
-  back(path, { ok: cancelled.length ? `Đã cập nhật. ${cancelled.length} lịch sắp tới đã huỷ và báo khách.` : 'Đã cập nhật trạng thái phòng' });
+  for (const b of held_) inBackground('báo tạm hoãn', () => bookingEvent(b.id, 'held'));
+  for (const b of restored) inBackground('báo khôi phục', () => bookingEvent(b.id, 'restored'));
+  revalidatePath('/', 'layout');
+  const parts = [cancelled.length && `${cancelled.length} lịch đã huỷ`, held_.length && `${held_.length} lịch tạm hoãn`, restored.length && `${restored.length} lịch được khôi phục`].filter(Boolean);
+  back(path, { ok: `Đã cập nhật trạng thái phòng.${parts.length ? ` ${parts.join(', ')} — đã email báo khách.` : ''}` });
 }
 
 export async function toggleLink(f: FormData) {
@@ -213,25 +227,22 @@ export async function createRoom(_prev: RoomFormState, f: FormData): Promise<Roo
   if (dup) slug = `${slug.slice(0, 34)}-${randomBytes(2).toString('hex')}`;
   const { data, error } = await db.from('rooms').insert({ ...v, slug }).select('id').single();
   if (error) return { error: dbMessage(error) };
-  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'room_create', entity: 'room', entity_id: data.id, detail: { slug } });
+  const photos = filesOf(f);
+  const n = photos.length ? await savePhotos(data.id, photos) : 0;
+  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'room_create', entity: 'room', entity_id: data.id, detail: { slug, photos: n } });
   revalidatePath('/quan-ly', 'layout');
-  back(`/quan-ly/phong/${data.id}`, { ok: 'Đã tạo phòng. Thêm lịch rảnh để khách đặt được.' });
+  back(`/quan-ly/phong/${data.id}`, { ok: `Đã tạo phòng${n ? ` với ${n} ảnh` : ''}. Thêm lịch rảnh để khách đặt được.` });
 }
 
 const PHOTO_TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
-export async function uploadPhoto(f: FormData) {
-  const roomId = str(f, 'room_id'); const path = `/quan-ly/phong/${roomId}/sua`;
-  const { ctx, ok } = await gate('admin');
-  if (!ok || !UUID.test(roomId)) back(path, { loi: 'FORBIDDEN' });
-  const files = f.getAll('photos').filter((x): x is File => x instanceof File && x.size > 0);
-  if (!files.length) back(path, { loi: 'BAD_INPUT' });
+async function savePhotos(roomId: string, files: File[]): Promise<number> {
   const db = createSupabaseAdmin();
   const bucket = db.storage.from('room-photos');
   const { data: last } = await db.from('room_photos').select('sort').eq('room_id', roomId).order('sort', { ascending: false }).limit(1).maybeSingle();
   let sort = (last?.sort as number | undefined) ?? 0;
   let n = 0;
-  for (const file of files.slice(0, 8)) {
+  for (const file of files.slice(0, 12)) {
     const ext = PHOTO_TYPES[file.type];
     if (!ext || file.size > 5 * 1024 * 1024) continue;
     const key = `${roomId}/${Date.now()}-${randomBytes(4).toString('hex')}.${ext}`;
@@ -244,9 +255,33 @@ export async function uploadPhoto(f: FormData) {
     await db.from('room_photos').insert({ room_id: roomId, storage_path: key, sort: ++sort });
     n++;
   }
-  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'room_photos_add', entity: 'room', entity_id: roomId, detail: { count: n } });
+  return n;
+}
+
+const filesOf = (f: FormData) => f.getAll('photos').filter((x): x is File => x instanceof File && x.size > 0);
+
+export async function uploadPhoto(f: FormData) {
+  const roomId = str(f, 'room_id'); const path = `/quan-ly/phong/${roomId}/sua`;
+  const { ctx, ok } = await gate('admin');
+  if (!ok || !UUID.test(roomId)) back(path, { loi: 'FORBIDDEN' });
+  const files = filesOf(f);
+  if (!files.length) back(path, { loi: 'BAD_INPUT' });
+  const n = await savePhotos(roomId, files);
+  await createSupabaseAdmin().from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'room_photos_add', entity: 'room', entity_id: roomId, detail: { count: n } });
   revalidatePath('/', 'layout');
-  back(path, n ? { ok: `Đã tải lên ${n} ảnh` } : { loi: 'BAD_INPUT' });
+  back(path, n ? { ok: `Đã tải lên ${n} ảnh` } : { loi: 'PHOTO_INVALID' });
+}
+
+/** Đổi thứ tự ảnh; ảnh đầu tiên là ảnh bìa. */
+export async function reorderPhotos(f: FormData) {
+  const roomId = str(f, 'room_id'); const path = `/quan-ly/phong/${roomId}/sua`;
+  const { ctx, ok } = await gate('admin');
+  if (!ok || !UUID.test(roomId)) back(path, { loi: 'FORBIDDEN' });
+  const ids = str(f, 'order').split(',').filter((x) => UUID.test(x));
+  const { error } = await createSupabaseAdmin().rpc('staff_reorder_photos', { p_room: roomId, p_staff: ctx.staff.id, p_ids: ids });
+  if (error) back(path, { loi: errCode(error) });
+  revalidatePath('/', 'layout');
+  back(path, { ok: str(f, 'msg') || 'Đã đổi thứ tự ảnh' });
 }
 
 export async function deletePhoto(f: FormData) {
@@ -271,11 +306,15 @@ export async function addSlots(f: FormData) {
   if (/^\d{2}:\d{2}$/.test(custom)) times.push(custom);
   // Giờ cho phép đặt 09:00–20:00 (buổi xem 60 phút nên giờ bắt đầu muộn nhất 19:00).
   const okTimes = times.filter((t) => /^\d{2}:\d{2}$/.test(t) && t >= '09:00' && t <= '19:00');
-  if (times.length && !okTimes.length) back(path, { loi: 'SLOT_TIME_RANGE' });
+  if (times.length && !okTimes.length && !f.getAll('slot').length) back(path, { loi: 'SLOT_TIME_RANGE' });
   times.splice(0, times.length, ...okTimes);
-  const starts = days.flatMap((d) => times.map((t) => vnDateTime(d, t))).filter((x): x is Date => !!x).map((d) => d.toISOString());
+  // Cách mới: từng cặp "ngày|giờ" chọn riêng cho mỗi ngày.
+  const pairs = f.getAll('slot').map(String).map((v) => v.split('|')).filter(([d, t]) => /^\d{4}-\d{2}-\d{2}$/.test(d ?? '') && /^\d{2}:\d{2}$/.test(t ?? ''));
+  if (pairs.some(([, t]) => t < '09:00' || t > '19:00')) back(path, { loi: 'SLOT_TIME_RANGE' });
+  const starts = [...days.flatMap((d) => times.map((t) => vnDateTime(d, t))), ...pairs.map(([d, t]) => vnDateTime(d, t))]
+    .filter((x): x is Date => !!x).map((d) => d.toISOString());
   if (!starts.length) back(path, { loi: 'BAD_INPUT' });
-  const { data, error } = await createSupabaseAdmin().rpc('staff_add_slots', { p_room: roomId, p_staff: ctx.staff.id, p_starts: starts.slice(0, 400) });
+  const { data, error } = await createSupabaseAdmin().rpc('staff_add_slots', { p_room: roomId, p_staff: ctx.staff.id, p_starts: starts.slice(0, 800) });
   if (error) back(path, { loi: errCode(error) });
   revalidatePath('/quan-ly', 'layout');
   back(path, { ok: `Đã thêm ${data ?? 0} khung giờ` });

@@ -9,7 +9,8 @@ function Submit() {
 }
 
 export function ConfirmForm({ bookingId, name, phone }: { bookingId: string; name: string; phone: string }) {
-  const [state, action] = useFormState<FormState, FormData>(confirmBooking, {});
+  const [rawState, action] = useFormState<FormState, FormData>(confirmBooking, {});
+  const state = rawState ?? {}; // sau redirect cùng trang, Next.js trả undefined
   return (
     <form action={action} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <h2 className="h2">Thông tin liên hệ</h2>

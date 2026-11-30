@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { requireCustomer } from '@/lib/auth/customer';
 import { getActiveBookingForRoom, getBookingForCustomer, getRoomBySlug, listSlots, roomBookable } from '@/lib/booking/queries';
 import { redirect } from 'next/navigation';
-import { CHANGE_CUTOFF_MS } from '@/lib/booking/time';
+import { CHANGE_CUTOFF_MS, fmtIsoDate } from '@/lib/booking/time';
 import { bookableDays, dayChip, dayKey, fmtDay, fmtTime, localHour } from '@/lib/booking/time';
 import { bookingErrorMessage } from '@/lib/booking/errors';
 import { holdSlot, rescheduleBooking } from '@/app/khach-actions';
@@ -33,7 +33,8 @@ export default async function PickTime({ params, searchParams }: { params: { slu
   if (!roomBookable(room)) notFound();
 
   const now = new Date();
-  const slots = await listSlots(room.id, customer.id, now);
+  const heldUntil = room.status === 'dang_giu' ? room.held_until : null;
+  const slots = await listSlots(room.id, customer.id, now, heldUntil);
   const days = bookableDays(now);
   const counts = new Map<string, number>();
   for (const s of slots) if (s.state !== 'held') counts.set(dayKey(s.starts_at), (counts.get(dayKey(s.starts_at)) ?? 0) + 1);
@@ -72,6 +73,7 @@ export default async function PickTime({ params, searchParams }: { params: { slu
           <div><b>{room.name}</b><div className="small muted">Buổi xem 60 phút · đặt trước ít nhất 4 giờ</div></div>
         </div>
         {resched && <p className="note" style={{ margin: 0 }}>Lịch hiện tại: <b>{fmtTime(resched.starts_at)}, {fmtDay(resched.starts_at)}</b>. Lịch cũ giữ nguyên tới khi giờ mới được chốt.</p>}
+        {heldUntil && <p className="note" style={{ margin: 0, color: 'var(--warning)' }}>Phòng đang được giữ cho khách khác tới hết ngày <b>{fmtIsoDate(heldUntil)}</b>. Bạn có thể chọn giờ xem từ ngày hôm sau.</p>}
         {searchParams.loi && <p className="error" role="alert">{bookingErrorMessage(searchParams.loi)}</p>}
         {(() => {
           const first = slots.find((x) => x.state === 'free');

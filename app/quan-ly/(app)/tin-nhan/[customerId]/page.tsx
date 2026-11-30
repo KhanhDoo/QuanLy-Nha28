@@ -4,7 +4,7 @@ import { requireStaff } from '@/lib/auth/server';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { listMessages } from '@/lib/staff/queries';
 import { allowed } from '@/lib/staff/scope';
-import { fmtDay, fmtTime } from '@/lib/booking/time';
+import { fmtDay, fmtTime, fmtDate } from '@/lib/booking/time';
 import { Submit } from '@/app/components/submit';
 import { Flash, Head } from '../../../_ui/bits';
 import { staffReply } from '../../actions';
@@ -38,7 +38,7 @@ export default async function Thread({ params, searchParams }: { params: { custo
         {msgs.map((m) => (
           <div key={m.id} className={`bubble ${m.direction === 'staff' ? 'me' : 'them'}`}>
             {m.body}
-            <small>{fmtTime(m.created_at)} · {fmtDay(m.created_at).split(', ')[1]}{m.direction === 'staff' && m.staff_name ? ` · ${m.staff_name}` : ''}</small>
+            <small>{fmtTime(m.created_at)} · {fmtDate(m.created_at)}{m.direction === 'staff' && m.staff_name ? ` · ${m.staff_name}` : ''}</small>
           </div>
         ))}
       </div>

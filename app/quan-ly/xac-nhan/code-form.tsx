@@ -13,7 +13,8 @@ function Submit({ children, primary }: { children: React.ReactNode; primary?: bo
 }
 
 export function CodeForm() {
-  const [state, verify] = useFormState<VerifyState, FormData>(verifyCode, {});
+  const [rawState, verify] = useFormState<VerifyState, FormData>(verifyCode, {});
+  const state = rawState ?? {}; // sau redirect cùng trang, Next.js trả undefined
   const [resendState, resend] = useFormState<VerifyState>(resendCode, {});
   const msg = state.error ? { cls: 'error', text: state.error } : resendState.error ? { cls: 'error', text: resendState.error } : resendState.info ? { cls: 'ok', text: resendState.info } : null;
   return (

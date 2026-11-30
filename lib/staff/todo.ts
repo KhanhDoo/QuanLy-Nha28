@@ -17,6 +17,7 @@ export function todoGroup(b: TodoInput, now: Date, isOwner: boolean): TodoGroup 
   if (!ACTIVE.has(b.status)) return null;
   const lead = b.starts_at.getTime() - now.getTime();
   if (lead <= 0) return 'result';
+  if (b.status === 'room_held') return 'upcoming'; // tạm hoãn vì phòng đang giữ: chưa cần gọi nhắc
   if (b.needs_owner_approval && isOwner) return 'approve';
   const callDone = b.call_result === 'confirmed' || (b.call_result === 'no_answer' && b.call_attempts >= 3);
   if (lead <= CALL_WINDOW_MS && !callDone) return 'call';

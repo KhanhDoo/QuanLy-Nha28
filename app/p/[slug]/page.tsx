@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getActiveBookingForRoom, getRoomBySlug, roomBookable } from '@/lib/booking/queries';
 import { optionalCustomer } from '@/lib/auth/customer';
-import { fmtDay, fmtTime } from '@/lib/booking/time';
+import { fmtDay, fmtTime, fmtIsoDate } from '@/lib/booking/time';
 import { formatVnd } from '@/lib/booking/time';
 import { Icon } from '@/app/components/icons';
 import { ShareButton } from '@/app/components/share-button';
@@ -58,7 +58,7 @@ export default async function RoomPage({ params }: { params: { slug: string } })
           <Link href={mine.status === 'holding' ? `/dat-lich/${mine.id}` : `/lich-hen/${mine.id}`} className="card" style={{ display: 'flex', gap: 12, alignItems: 'center', textDecoration: 'none', color: 'var(--ink)', borderColor: 'var(--success)' }}>
             <Icon name={mine.status === 'holding' ? 'clock' : 'check'} size={24} />
             <div style={{ flex: 1 }}>
-              <b>{mine.status === 'holding' ? 'Bạn đang giữ một giờ xem' : mine.needs_owner_approval ? 'Bạn đã đặt lịch (chờ chủ nhà xác nhận)' : 'Bạn đã có lịch xem phòng này'}</b>
+              <b>{mine.status === 'holding' ? 'Bạn đang giữ một giờ xem' : mine.status === 'room_held' ? 'Lịch của bạn đang tạm hoãn (phòng đang được giữ)' : mine.needs_owner_approval ? 'Bạn đã đặt lịch (chờ chủ nhà xác nhận)' : 'Bạn đã có lịch xem phòng này'}</b>
               <div className="small muted">{fmtTime(mine.starts_at)} · {fmtDay(mine.starts_at)}{mine.status === 'holding' ? ' · bấm để hoàn tất đặt lịch' : ' · bấm để xem, đổi hoặc huỷ'}</div>
             </div>
           </Link>
@@ -68,7 +68,7 @@ export default async function RoomPage({ params }: { params: { slug: string } })
           {facts && <p className="muted" style={{ margin: 0 }}>{facts}</p>}
           {room.address && <a className="u small" href={mapsUrl(room.address)} target="_blank" rel="noreferrer" style={{ alignSelf: 'flex-start' }}>Xem bản đồ</a>}
           {room.status === 'dang_giu' && room.held_until && (
-            <p className="pill" style={{ color: 'var(--warning)', alignSelf: 'flex-start', margin: 0 }}>Phòng đang được giữ tới {new Date(room.held_until).toLocaleDateString('vi-VN')}</p>
+            <p className="pill" style={{ color: 'var(--warning)', alignSelf: 'flex-start', margin: 0 }}>Phòng đang được giữ tới {fmtIsoDate(room.held_until)}</p>
           )}
         </div>
         <hr className="hr" />

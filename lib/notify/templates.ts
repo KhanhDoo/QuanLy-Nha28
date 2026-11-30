@@ -59,6 +59,15 @@ export const mails = {
   bookedByStaff: (b: BookingInfo) => mail(`Quản lý đã đặt lịch xem ${b.room} giúp bạn`, {
     title: 'Lịch xem phòng đã được đặt', intro: 'Quản lý đã đặt lịch giúp bạn theo cuộc gọi / tin nhắn.', lines: lines(b),
   }),
+  held: (b: BookingInfo, until: string) => mail(`Lịch xem ${b.room} tạm hoãn`, {
+    title: 'Lịch xem phòng tạm hoãn',
+    intro: `Phòng đang được giữ cho một khách khác tới hết ngày ${until}. Nếu khách đó không thuê, lịch của bạn sẽ tự khôi phục và bạn nhận được email báo. Bạn cũng có thể huỷ lịch hoặc nhắn quản lý để xem phòng khác.`,
+    lines: lines(b), cta: { label: 'Xem lịch hẹn', url: b.url },
+  }),
+  restored: (b: BookingInfo) => mail(`Lịch xem ${b.room} đã được khôi phục`, {
+    title: 'Lịch xem phòng đã được khôi phục', intro: 'Phòng đã trống trở lại. Lịch xem của bạn vẫn giữ đúng giờ cũ.',
+    lines: lines(b), cta: { label: 'Xem lịch hẹn', url: b.url }, links: extras(b),
+  }),
   newMessage: (room: string, body: string, url: string) => mail(`Quản lý ${room} vừa trả lời bạn`, {
     title: 'Bạn có tin nhắn mới', intro: body.slice(0, 500), lines: [['Phòng', room]], cta: { label: 'Mở cuộc trò chuyện', url },
   }),

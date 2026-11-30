@@ -3,16 +3,15 @@ import { notFound } from 'next/navigation';
 import { requireStaff } from '@/lib/auth/server';
 import { getStaffRoom, listRoomSlots } from '@/lib/staff/queries';
 import { allowed } from '@/lib/staff/scope';
-import { dayChip, dayKey, fmtDay, fmtTime } from '@/lib/booking/time';
+import { dayKey, fmtDay, fmtTime } from '@/lib/booking/time';
 import { Submit } from '@/app/components/submit';
 import { Flash, Head } from '../../../../_ui/bits';
-import { addSlots, removeSlot } from '../../../actions';
+import { removeSlot } from '../../../actions';
+import { AvailabilityEditor, type Existing } from './editor';
 
 export const metadata = { title: 'Lịch rảnh' };
 export const dynamic = 'force-dynamic';
 
-const TIMES = Array.from({ length: 21 }, (_, i) => { const m = 9 * 60 + i * 30; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; });
-const DEFAULT_TIMES = new Set(['09:00', '10:30', '13:30', '15:00', '16:30', '18:00']);
 
 /** QL-05: lịch rảnh theo phòng — thêm nhiều giờ cho nhiều ngày một lúc, gỡ giờ chưa có lịch. */
 export default async function Availability({ params, searchParams }: { params: { id: string }; searchParams: { ok?: string; loi?: string } }) {
@@ -21,10 +20,12 @@ export default async function Availability({ params, searchParams }: { params: {
   if (!room) notFound();
   const now = new Date();
   const days = Array.from({ length: 14 }, (_, i) => new Date(now.getTime() + i * 86400_000));
-  const slots = await listRoomSlots(room.id, now, new Date(now.getTime() + 15 * 86400_000));
+  const slots = await listRoomSlots(room.id, now, new Date(now.getTime() + 45 * 86400_000));
   const byDay = new Map<string, typeof slots>();
   for (const s of slots) { const k = dayKey(s.starts_at); byDay.set(k, [...(byDay.get(k) ?? []), s]); }
   const canEdit = allowed(ctx, 'edit_availability', room.id);
+  const existing: Existing = {};
+  for (const sl of slots) (existing[dayKey(sl.starts_at)] ??= []).push({ time: fmtTime(sl.starts_at), busy: !!sl.booking });
   const path = `/quan-ly/phong/${room.id}/lich-ranh`;
   return (
     <main className="staff-body">
@@ -33,28 +34,14 @@ export default async function Availability({ params, searchParams }: { params: {
       <Flash {...searchParams} />
 
       {canEdit && (
-        <details className="card" open={slots.length === 0}>
-          <summary style={{ cursor: 'pointer', fontWeight: 700 }}>+ Thêm giờ rảnh</summary>
-          <form action={addSlots} style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 12 }}>
-            <input type="hidden" name="room_id" value={room.id} /><input type="hidden" name="back" value={path} />
-            <b className="small">1. Chọn ngày</b>
-            <div className="checks">
-              {days.map((d, i) => { const c = dayChip(d); return (
-                <label key={dayKey(d)}><input type="checkbox" name="days" value={dayKey(d)} defaultChecked={i > 0 && i <= 7} />{c.short} {c.num}</label>
-              ); })}
-            </div>
-            <b className="small">2. Chọn giờ bắt đầu</b>
-            <div className="checks">
-              {TIMES.map((t) => <label key={t}><input type="checkbox" name="times" value={t} defaultChecked={DEFAULT_TIMES.has(t)} />{t}</label>)}
-            </div>
-            <label className="field" style={{ maxWidth: 220 }}>Hoặc giờ khác
-              <input className="input" type="time" name="custom_time" min="09:00" max="19:00" step={300} />
-            </label>
-            <Submit>Thêm các giờ đã chọn</Submit>
-            <span className="small muted">Giờ đã có sẵn sẽ được bỏ qua, không bị trùng.</span>
-          </form>
+        <details className="card" open>
+          <summary style={{ cursor: 'pointer', fontWeight: 700 }}>+ Mở giờ rảnh theo ngày</summary>
+          <div style={{ marginTop: 12 }}>
+            <AvailabilityEditor roomId={room.id} today={dayKey(now)} path={path} existing={existing} />
+          </div>
         </details>
       )}
+      <h2 className="section-title">Giờ đã mở 14 ngày tới</h2>
 
       <section className="slot-grid" aria-label="Khung giờ 14 ngày tới">
         {days.map((d) => {

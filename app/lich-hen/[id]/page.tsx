@@ -34,7 +34,7 @@ export default async function Detail({ params, searchParams }: { params: { id: s
         {searchParams['da-doi'] && <p className="ok" role="status">Đã đổi lịch. Lịch mới đã được chốt.</p>}
         {searchParams['da-huy'] && <p className="ok" role="status">Đã huỷ lịch.{b.cancelled_late ? ' Lịch được ghi là huỷ muộn.' : ''}</p>}
         <div style={{ background: 'var(--ink)', color: 'var(--ink-inverse)', borderRadius: 16, padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span className="pill" style={{ alignSelf: 'flex-start' }}>{b.status === 'cancelled' ? 'Đã huỷ' : b.needs_owner_approval ? 'Chờ chủ nhà xác nhận' : b.status === 'viewed' ? 'Đã xem' : 'Đã chốt'}</span>
+          <span className="pill" style={{ alignSelf: 'flex-start' }}>{b.status === 'cancelled' ? 'Đã huỷ' : b.status === 'room_held' ? 'Tạm hoãn · phòng đang được giữ' : b.needs_owner_approval ? 'Chờ chủ nhà xác nhận' : b.status === 'viewed' ? 'Đã xem' : b.status === 'no_show' ? 'Vắng mặt' : 'Đã chốt'}</span>
           <div style={{ fontSize: 24, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{fmtTime(b.starts_at)} · {fmtDay(b.starts_at)}</div>
           <div style={{ opacity: 0.8 }}>{b.room.name}{active ? ' · quản lý gọi nhắc trước 1 giờ' : ''}</div>
         </div>
@@ -45,6 +45,7 @@ export default async function Detail({ params, searchParams }: { params: { id: s
         {b.status === 'cancelled' && (current
           ? <Link className="btn btn-primary" href={`/lich-hen/${current.id}`}>Xem lịch hiện tại của bạn ({fmtTime(current.starts_at)} · {fmtDay(current.starts_at)})</Link>
           : <Link className="btn btn-primary" href={`/p/${b.room.slug}/chon-gio`}>Đặt lại lịch xem phòng này</Link>)}
+        {b.status === 'room_held' && <p className="note" style={{ margin: 0, color: 'var(--warning)' }}>Phòng đang được giữ cho một khách khác. Nếu khách đó không thuê, lịch của bạn tự khôi phục đúng giờ cũ và bạn nhận email báo. Bạn vẫn có thể huỷ lịch hoặc nhắn quản lý.</p>}
         {active && (
           <>
             <p className="note" style={{ margin: 0 }}>Người dẫn chờ tối đa 15 phút. Đổi lịch được trước 2 giờ, còn {2 - b.reschedule_count} lần.</p>
