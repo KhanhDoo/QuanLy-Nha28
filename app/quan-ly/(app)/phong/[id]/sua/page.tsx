@@ -4,8 +4,8 @@ import { getStaffRoom, photoUrl } from '@/lib/staff/queries';
 import { allowed } from '@/lib/staff/scope';
 import { Submit } from '@/app/components/submit';
 import { Flash, Head } from '../../../../_ui/bits';
-import { deletePhoto, reorderPhotos, updateRoom, uploadPhoto } from '../../../actions';
-import { PhotoPicker } from '@/app/components/photo-picker';
+import { deletePhoto, reorderPhotos, updateRoom } from '../../../actions';
+import { PhotoUploader } from '@/app/components/photo-uploader';
 import { RoomForm } from '../../room-form';
 
 export const dynamic = 'force-dynamic';
@@ -54,12 +54,10 @@ export default async function EditRoom({ params, searchParams }: { params: { id:
             })}
           </div>
         ) : <span className="small muted">Chưa có ảnh. Khách sẽ thấy ô “Ảnh phòng” trống.</span>}
-        <form action={uploadPhoto} style={{ display: 'flex', flexDirection: 'column', gap: 8, borderTop: '1px solid var(--border-subtle)', paddingTop: 12 }}>
-          <input type="hidden" name="room_id" value={room.id} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, borderTop: '1px solid var(--border-subtle)', paddingTop: 12 }}>
           <b className="small">Thêm ảnh</b>
-          <PhotoPicker />
-          <Submit className="btn btn-primary btn-sm" pending="Đang tải lên…" style={{ alignSelf: 'flex-start' }}>Tải các ảnh đã chọn</Submit>
-        </form>
+          <PhotoUploader roomId={room.id} />
+        </div>
       </section>
       <RoomForm room={room} action={updateRoom} />
     </main>

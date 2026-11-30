@@ -1,8 +1,11 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useFormState } from 'react-dom';
+import { useRouter } from 'next/navigation';
+import { photoProblem, uploadRoomPhotos } from '@/lib/photo-upload';
 import type { StaffRoom } from '@/lib/staff/queries';
-import type { RoomFormState } from '../actions';
+import { preparePhotoUploads, registerPhotos, type RoomFormState } from '../actions';
 import { Submit } from '@/app/components/submit';
 import { PhotoPicker } from '@/app/components/photo-picker';
 
@@ -16,9 +19,28 @@ const F = ({ name, label, v, type = 'text', hint }: { name: string; label: strin
 /** Biểu mẫu thông tin phòng: giá, chi phí, tiện ích (QL-20, chỉ chủ nhà). */
 export function RoomForm({ room, action, isNew }: { room?: StaffRoom; action: (s: RoomFormState, f: FormData) => Promise<RoomFormState>; isNew?: boolean }) {
   const [rawState, formAction] = useFormState(action, {});
-  const state = rawState ?? {}; // sau redirect cùng trang, Next.js trả undefined
+  const state: RoomFormState = rawState ?? {}; // sau redirect cùng trang, Next.js trả undefined
+  const router = useRouter();
+  const [files, setFiles] = useState<File[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
+  // Phòng vừa tạo xong → tải ảnh thẳng lên kho ảnh rồi mới chuyển trang.
+  useEffect(() => {
+    const id = state.createdId;
+    if (!id) return;
+    (async () => {
+      let msg = 'Đã tạo phòng. Thêm lịch rảnh để khách đặt được.';
+      try {
+        const n = await uploadRoomPhotos(id, files, preparePhotoUploads, registerPhotos, (d, t) => setBusy(`Đang tải ảnh ${d}/${t}…`));
+        msg = `Đã tạo phòng với ${n} ảnh. Thêm lịch rảnh để khách đặt được.`;
+      } catch (e) { msg = `Đã tạo phòng nhưng chưa tải được ảnh (${e instanceof Error ? e.message : 'lỗi'}). Vào Sửa để tải lại.`; }
+      router.push(`/quan-ly/phong/${id}?ok=${encodeURIComponent(msg)}`);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.createdId]);
   return (
-    <form action={formAction} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <form action={formAction} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+      onSubmit={(e) => { if (files.some((f) => photoProblem(f))) e.preventDefault(); }}>
+      {isNew && <input type="hidden" name="defer_redirect" value={files.length ? '1' : '0'} />}
       {room && <input type="hidden" name="room_id" value={room.id} />}
       <F name="name" label="Tên phòng *" v={room?.name} />
       {isNew && <F name="slug" label="Mã đường dẫn" hint="Để trống sẽ tự tạo từ tên phòng, ví dụ “phong-302” → /p/phong-302" />}
@@ -41,11 +63,12 @@ export function RoomForm({ room, action, isNew }: { room?: StaffRoom; action: (s
       </label>
       {isNew && (
         <div className="field">Ảnh phòng
-          <PhotoPicker />
+          <PhotoPicker files={files} onChange={setFiles} disabled={!!busy} />
         </div>
       )}
       {state.error && <p className="error" role="alert">{state.error}</p>}
-      <Submit pending={isNew ? 'Đang tạo phòng và tải ảnh…' : 'Đang lưu…'}>{isNew ? 'Tạo phòng' : 'Lưu thay đổi'}</Submit>
+      {busy ? <button type="button" className="btn btn-primary" disabled><span className="spin" aria-hidden />{busy}</button>
+        : <Submit pending={isNew ? 'Đang tạo phòng…' : 'Đang lưu…'}>{isNew ? (files.length ? `Tạo phòng và tải ${files.length} ảnh` : 'Tạo phòng') : 'Lưu thay đổi'}</Submit>}
     </form>
   );
 }

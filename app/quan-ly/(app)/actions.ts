@@ -169,7 +169,7 @@ function roomFields(f: FormData) {
   };
 }
 
-export type RoomFormState = { error?: string };
+export type RoomFormState = { error?: string; createdId?: string };
 
 /** Kiểm tra số liệu phòng trước khi lưu; trả câu báo lỗi chỉ rõ ô nào sai. */
 function validateRoom(v: ReturnType<typeof roomFields>, f: FormData): string | null {
@@ -227,49 +227,61 @@ export async function createRoom(_prev: RoomFormState, f: FormData): Promise<Roo
   if (dup) slug = `${slug.slice(0, 34)}-${randomBytes(2).toString('hex')}`;
   const { data, error } = await db.from('rooms').insert({ ...v, slug }).select('id').single();
   if (error) return { error: dbMessage(error) };
-  const photos = filesOf(f);
-  const n = photos.length ? await savePhotos(data.id, photos) : 0;
-  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'room_create', entity: 'room', entity_id: data.id, detail: { slug, photos: n } });
+  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'room_create', entity: 'room', entity_id: data.id, detail: { slug } });
   revalidatePath('/quan-ly', 'layout');
-  back(`/quan-ly/phong/${data.id}`, { ok: `Đã tạo phòng${n ? ` với ${n} ảnh` : ''}. Thêm lịch rảnh để khách đặt được.` });
+  // Có ảnh chờ tải: trả mã phòng để trình duyệt tải ảnh thẳng lên kho ảnh rồi mới chuyển trang.
+  if (str(f, 'defer_redirect') === '1') return { createdId: data.id as string };
+  back(`/quan-ly/phong/${data.id}`, { ok: 'Đã tạo phòng. Thêm lịch rảnh để khách đặt được.' });
 }
 
+// ------------------------------------------------------------------ ảnh phòng
+// Ảnh tải THẲNG từ trình duyệt lên Supabase Storage bằng đường dẫn ký sẵn (không qua máy chủ Vercel,
+// vốn giới hạn 4,5 MB mỗi yêu cầu). Trình duyệt đã thu nhỏ ảnh trước khi tải.
 const PHOTO_TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
+const PHOTO_BUCKET = 'room-photos';
 
-async function savePhotos(roomId: string, files: File[]): Promise<number> {
+async function ensurePhotoBucket() {
   const db = createSupabaseAdmin();
-  const bucket = db.storage.from('room-photos');
+  const opts = { public: true, fileSizeLimit: PHOTO_MAX_BYTES, allowedMimeTypes: Object.keys(PHOTO_TYPES) };
+  const { data } = await db.storage.getBucket(PHOTO_BUCKET);
+  if (!data) await db.storage.createBucket(PHOTO_BUCKET, opts);
+  else if (data.file_size_limit !== PHOTO_MAX_BYTES || !data.public) await db.storage.updateBucket(PHOTO_BUCKET, opts);
+}
+
+export async function preparePhotoUploads(roomId: string, items: { type: string; size: number }[]): Promise<{ error?: string; uploads?: { path: string; token: string }[] }> {
+  const { ok } = await gate('admin');
+  if (!ok || !UUID.test(roomId)) return { error: bookingErrorMessage('FORBIDDEN') };
+  if (!items.length || items.length > 12) return { error: 'Chọn từ 1 đến 12 ảnh mỗi lần.' };
+  if (items.some((x) => !PHOTO_TYPES[x.type] || x.size > PHOTO_MAX_BYTES)) return { error: bookingErrorMessage('PHOTO_INVALID') };
+  await ensurePhotoBucket();
+  const bucket = createSupabaseAdmin().storage.from(PHOTO_BUCKET);
+  const uploads: { path: string; token: string }[] = [];
+  for (const x of items) {
+    const path = `${roomId}/${Date.now()}-${randomBytes(4).toString('hex')}.${PHOTO_TYPES[x.type]}`;
+    const { data, error } = await bucket.createSignedUploadUrl(path);
+    if (error || !data) { console.error('[ảnh phòng] ký đường dẫn', error); return { error: 'Kho ảnh chưa sẵn sàng, thử lại sau.' }; }
+    uploads.push({ path, token: data.token });
+  }
+  return { uploads };
+}
+
+/** Ghi nhận các ảnh vừa tải xong (chỉ nhận đường dẫn thuộc đúng phòng và có thật trong kho ảnh). */
+export async function registerPhotos(roomId: string, paths: string[]): Promise<{ error?: string; count?: number }> {
+  const { ctx, ok } = await gate('admin');
+  if (!ok || !UUID.test(roomId)) return { error: bookingErrorMessage('FORBIDDEN') };
+  const want = paths.filter((p) => new RegExp(`^${roomId}/[0-9]+-[0-9a-f]{8}\\.(jpg|png|webp)$`).test(p));
+  if (!want.length) return { count: 0 };
+  const db = createSupabaseAdmin();
+  const { data: listed } = await db.storage.from(PHOTO_BUCKET).list(roomId, { limit: 1000 });
+  const present = new Set((listed ?? []).map((o) => `${roomId}/${o.name}`));
+  const real = want.filter((p) => present.has(p));
   const { data: last } = await db.from('room_photos').select('sort').eq('room_id', roomId).order('sort', { ascending: false }).limit(1).maybeSingle();
   let sort = (last?.sort as number | undefined) ?? 0;
-  let n = 0;
-  for (const file of files.slice(0, 12)) {
-    const ext = PHOTO_TYPES[file.type];
-    if (!ext || file.size > 5 * 1024 * 1024) continue;
-    const key = `${roomId}/${Date.now()}-${randomBytes(4).toString('hex')}.${ext}`;
-    let up = await bucket.upload(key, file, { contentType: file.type, cacheControl: '31536000' });
-    if (up.error && /not found/i.test(up.error.message)) {
-      await db.storage.createBucket('room-photos', { public: true, fileSizeLimit: 5 * 1024 * 1024 });
-      up = await bucket.upload(key, file, { contentType: file.type, cacheControl: '31536000' });
-    }
-    if (up.error) { console.error('[ảnh phòng]', up.error); continue; }
-    await db.from('room_photos').insert({ room_id: roomId, storage_path: key, sort: ++sort });
-    n++;
-  }
-  return n;
-}
-
-const filesOf = (f: FormData) => f.getAll('photos').filter((x): x is File => x instanceof File && x.size > 0);
-
-export async function uploadPhoto(f: FormData) {
-  const roomId = str(f, 'room_id'); const path = `/quan-ly/phong/${roomId}/sua`;
-  const { ctx, ok } = await gate('admin');
-  if (!ok || !UUID.test(roomId)) back(path, { loi: 'FORBIDDEN' });
-  const files = filesOf(f);
-  if (!files.length) back(path, { loi: 'BAD_INPUT' });
-  const n = await savePhotos(roomId, files);
-  await createSupabaseAdmin().from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'room_photos_add', entity: 'room', entity_id: roomId, detail: { count: n } });
+  if (real.length) await db.from('room_photos').insert(real.map((storage_path) => ({ room_id: roomId, storage_path, sort: ++sort })));
+  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'room_photos_add', entity: 'room', entity_id: roomId, detail: { count: real.length } });
   revalidatePath('/', 'layout');
-  back(path, n ? { ok: `Đã tải lên ${n} ảnh` } : { loi: 'PHOTO_INVALID' });
+  return { count: real.length };
 }
 
 /** Đổi thứ tự ảnh; ảnh đầu tiên là ảnh bìa. */

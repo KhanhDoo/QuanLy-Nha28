@@ -28,7 +28,7 @@ const MESSAGES: Record<string, string> = {
   ROOM_HELD: 'Phòng đang được giữ cho khách khác trong ngày này. Vui lòng chọn ngày sau thời gian giữ.',
   HELD_UNTIL_PAST: 'Ngày giữ phòng phải từ hôm nay trở đi.',
   HELD_UNTIL_INVALID: 'Ngày giữ phòng chưa đúng định dạng dd/mm/yyyy.',
-  PHOTO_INVALID: 'Không tải được ảnh. Chỉ nhận JPG, PNG, WebP, tối đa 5 MB mỗi ảnh.',
+  PHOTO_INVALID: 'Không tải được ảnh. Chỉ nhận JPG, PNG, WebP, tối đa 10 MB mỗi ảnh.',
   UPGRADE_REQUIRED: 'Cơ sở dữ liệu chưa được nâng cấp. Chủ nhà cần chạy file SQL nâng cấp (xem README).',
 };
 
