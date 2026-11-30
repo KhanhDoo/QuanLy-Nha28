@@ -202,3 +202,20 @@ details.choose summary::-webkit-details-marker { display: none; }
 .gallery figure { flex: 0 0 100%; margin: 0; scroll-snap-align: start; position: relative; }
 .gallery img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .gallery .count { position: absolute; right: 12px; bottom: 36px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 10px; }
+
+/* Quản lý ảnh: lưới 2 cột (điện thoại) / 3 cột (máy tính), kéo thả, menu chuột phải */
+.gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 720px) { .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tile { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: var(--surface-sunken); cursor: grab; touch-action: pan-y; transition: transform .15s ease; -webkit-touch-callout: none; user-select: none; }
+.tile img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.tile:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.tile.ghost { opacity: .25; outline: 2px dashed var(--border); outline-offset: -2px; }
+.tile.lifted { box-shadow: 0 16px 40px rgba(0,0,0,.28); transform: scale(1.04); cursor: grabbing; }
+.cover-tag { position: absolute; left: 12px; top: 12px; background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+.ctx-menu { position: fixed; z-index: 60; min-width: 210px; background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.18); padding: 6px; display: flex; flex-direction: column; }
+.ctx-menu button { text-align: left; background: none; border: 0; padding: 10px 12px; border-radius: 8px; font: 500 15px var(--font-sans); color: var(--ink); cursor: pointer; }
+.ctx-menu button:hover:not(:disabled) { background: var(--surface-sunken); }
+.ctx-menu button:disabled { color: var(--ink-subtle); cursor: default; }
+.ctx-menu .danger { color: var(--danger); }
+.ctx-menu hr { border: 0; border-top: 1px solid var(--border-subtle); margin: 4px 0; }
+.toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--ink); color: var(--ink-inverse); padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; z-index: 70; box-shadow: 0 6px 20px rgba(0,0,0,.2); }

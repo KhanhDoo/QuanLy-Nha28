@@ -284,27 +284,25 @@ export async function registerPhotos(roomId: string, paths: string[]): Promise<{
   return { count: real.length };
 }
 
-/** Đổi thứ tự ảnh; ảnh đầu tiên là ảnh bìa. */
-export async function reorderPhotos(f: FormData) {
-  const roomId = str(f, 'room_id'); const path = `/quan-ly/phong/${roomId}/sua`;
+/** Lưu thứ tự ảnh (kéo thả / menu); ảnh đầu tiên là ảnh bìa. Trả kết quả để trang Quản lý ảnh không phải tải lại. */
+export async function savePhotoOrder(roomId: string, ids: string[]): Promise<{ error?: string }> {
   const { ctx, ok } = await gate('admin');
-  if (!ok || !UUID.test(roomId)) back(path, { loi: 'FORBIDDEN' });
-  const ids = str(f, 'order').split(',').filter((x) => UUID.test(x));
-  const { error } = await createSupabaseAdmin().rpc('staff_reorder_photos', { p_room: roomId, p_staff: ctx.staff.id, p_ids: ids });
-  if (error) back(path, { loi: errCode(error) });
+  if (!ok || !UUID.test(roomId)) return { error: bookingErrorMessage('FORBIDDEN') };
+  const { error } = await createSupabaseAdmin().rpc('staff_reorder_photos', { p_room: roomId, p_staff: ctx.staff.id, p_ids: ids.filter((x) => UUID.test(x)) });
+  if (error) return { error: bookingErrorMessage(errCode(error)) };
   revalidatePath('/', 'layout');
-  back(path, { ok: str(f, 'msg') || 'Đã đổi thứ tự ảnh' });
+  return {};
 }
 
-export async function deletePhoto(f: FormData) {
-  const roomId = str(f, 'room_id'); const photoId = str(f, 'photo_id'); const path = `/quan-ly/phong/${roomId}/sua`;
-  const { ok } = await gate('admin');
-  if (!ok || !UUID.test(photoId)) back(path, { loi: 'FORBIDDEN' });
+export async function removePhoto(roomId: string, photoId: string): Promise<{ error?: string }> {
+  const { ctx, ok } = await gate('admin');
+  if (!ok || !UUID.test(roomId) || !UUID.test(photoId)) return { error: bookingErrorMessage('FORBIDDEN') };
   const db = createSupabaseAdmin();
   const { data } = await db.from('room_photos').delete().eq('id', photoId).eq('room_id', roomId).select('storage_path').maybeSingle();
   if (data?.storage_path) await db.storage.from('room-photos').remove([data.storage_path as string]);
+  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'room_photo_delete', entity: 'room', entity_id: roomId });
   revalidatePath('/', 'layout');
-  back(path, { ok: 'Đã xoá ảnh' });
+  return {};
 }
 
 // ------------------------------------------------------------------ lịch rảnh
