@@ -122,3 +122,32 @@ export async function sendCustomerMessage(_prev: FormState, form: FormData): Pro
   revalidatePath(`/p/${slug}/nhan-tin`);
   return { ok: true };
 }
+
+/** ♥ Lưu / bỏ lưu phòng. Lưu lần đầu thì ghi khách vào "Khách quan tâm" để quản lý chủ động tư vấn. */
+export async function toggleFavorite(slug: string): Promise<{ saved?: boolean; login?: string; error?: string }> {
+  const { currentUser } = await import('@/lib/auth/server');
+  const { ensureCustomer } = await import('@/lib/auth/customer');
+  const user = await currentUser();
+  if (!user) return { login: `/dang-nhap?next=${encodeURIComponent(`/p/${slug}`)}` };
+  const c = await ensureCustomer(user);
+  const db = createSupabaseAdmin();
+  const { data: room } = await db.from('rooms').select('id').eq('slug', slug).maybeSingle();
+  if (!room) return { error: 'Không tìm thấy phòng.' };
+  const { data: had } = await db.from('customer_favorites').select('room_id').eq('customer_id', c.id).eq('room_id', room.id).maybeSingle();
+  if (had) {
+    await db.from('customer_favorites').delete().eq('customer_id', c.id).eq('room_id', room.id);
+    revalidatePath('/lich-hen');
+    return { saved: false };
+  }
+  const { error } = await db.from('customer_favorites').insert({ customer_id: c.id, room_id: room.id });
+  if (error) return { error: 'Chưa lưu được, vui lòng thử lại.' };
+  const { data: open } = await db.from('interested_customers').select('id').eq('customer_id', c.id).eq('room_id', room.id).is('closed_at', null).maybeSingle();
+  if (!open) {
+    await db.from('interested_customers').insert({
+      customer_id: c.id, full_name: c.full_name, phone: c.phone, room_id: room.id, reason: 'considering',
+      need: 'Khách bấm ♥ lưu phòng trên trang phòng', last_contact_at: null,
+    });
+  }
+  revalidatePath('/lich-hen');
+  return { saved: true };
+}

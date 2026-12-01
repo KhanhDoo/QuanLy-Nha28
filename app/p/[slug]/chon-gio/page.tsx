@@ -69,7 +69,7 @@ export default async function PickTime({ params, searchParams }: { params: { slu
       </div>
       <main className="shell-body">
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div className="ph" style={{ width: 56, height: 56, borderRadius: 12, flexShrink: 0 }} />
+          <div className="ph" style={{ width: 56, height: 56, borderRadius: 12, flexShrink: 0, ...(room.photos[0] ? { backgroundImage: `url(${room.photos[0]})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}) }} />
           <div><b>{room.name}</b><div className="small muted">Buổi xem 60 phút · đặt trước ít nhất 4 giờ</div></div>
         </div>
         {resched && <p className="note" style={{ margin: 0 }}>Lịch hiện tại: <b>{fmtTime(resched.starts_at)}, {fmtDay(resched.starts_at)}</b>. Lịch cũ giữ nguyên tới khi giờ mới được chốt.</p>}

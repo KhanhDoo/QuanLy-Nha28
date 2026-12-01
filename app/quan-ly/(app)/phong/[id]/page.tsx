@@ -32,7 +32,7 @@ export default async function RoomDetail({ params, searchParams }: { params: { i
     <main className="staff-body">
       <Head title={room.name} back="/quan-ly/phong" action={allowed(ctx, 'admin') ? <Link className="btn btn-sm" href={`/quan-ly/phong/${room.id}/sua`}><Icon name="edit" size={16} />Sửa</Link> : undefined} />
       <Flash {...searchParams} />
-      {photo && <img src={photoUrl(photo.storage_path)} alt="" style={{ width: '100%', height: 180, objectFit: 'cover', borderRadius: 16 }} />}
+      {photo && <img src={photoUrl(photo.storage_path)} alt="" style={{ width: '100%', height: 325, objectFit: 'cover', borderRadius: 16 }} />}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <RoomChip status={room.status} />
         {room.status === 'dang_giu' && room.held_until && <span className="small muted">đến {fmtIsoDate(room.held_until)}</span>}

@@ -38,7 +38,7 @@ export interface BookingView {
   reschedule_count: number;
   cancelled_late: boolean;
   cancel_reason: string | null;
-  room: Pick<Room, 'id' | 'slug' | 'name' | 'address' | 'price_vnd' | 'area_m2'>;
+  room: Pick<Room, 'id' | 'slug' | 'name' | 'address' | 'price_vnd' | 'area_m2'> & { cover: string | null };
 }
 
 const ACTIVE = ['holding', 'confirmed', 'room_held'];
@@ -72,11 +72,19 @@ export async function listSlots(roomId: string, customerId: string | null, now =
   return computeSlotViews(live, bookings ?? [], customerId, now);
 }
 
-const BOOKING_COLS = 'id, status, starts_at, ends_at, hold_expires_at, note, needs_owner_approval, reschedule_count, cancelled_late, cancel_reason, room:rooms(id, slug, name, address, price_vnd, area_m2)';
+const BOOKING_COLS = 'id, status, starts_at, ends_at, hold_expires_at, note, needs_owner_approval, reschedule_count, cancelled_late, cancel_reason, room:rooms(id, slug, name, address, price_vnd, area_m2, room_photos(storage_path, sort))';
+
+/** Ảnh bìa = ảnh có thứ tự nhỏ nhất. */
+export function coverUrl(photos: { storage_path: string; sort: number }[] | null | undefined): string | null {
+  const first = [...(photos ?? [])].sort((a, b) => a.sort - b.sort)[0];
+  return first ? createSupabaseAdmin().storage.from('room-photos').getPublicUrl(first.storage_path).data.publicUrl : null;
+}
 
 function toBooking(r: Record<string, unknown>): BookingView {
+  const room = r.room as (BookingView['room'] & { room_photos?: { storage_path: string; sort: number }[] }) | null;
   return {
     ...(r as unknown as BookingView),
+    room: { ...(room as BookingView['room']), cover: coverUrl(room?.room_photos) },
     starts_at: new Date(r.starts_at as string),
     ends_at: new Date(r.ends_at as string),
     hold_expires_at: r.hold_expires_at ? new Date(r.hold_expires_at as string) : null,
@@ -108,4 +116,22 @@ export async function getActiveBookingForRoom(customerId: string, roomId: string
   const b = toBooking(data);
   if (b.status === 'holding' && (!b.hold_expires_at || b.hold_expires_at <= now)) return null;
   return b;
+}
+
+export async function isFavorite(customerId: string, roomId: string): Promise<boolean> {
+  const { data, error } = await createSupabaseAdmin().from('customer_favorites').select('room_id').eq('customer_id', customerId).eq('room_id', roomId).maybeSingle();
+  return !error && !!data;
+}
+
+export interface FavoriteRoom { id: string; slug: string; name: string; price_vnd: number | null; area_m2: number | null; status: Room['status']; link_enabled: boolean; cover: string | null }
+
+export async function listFavorites(customerId: string): Promise<FavoriteRoom[]> {
+  const { data, error } = await createSupabaseAdmin().from('customer_favorites')
+    .select('created_at, room:rooms(id, slug, name, price_vnd, area_m2, status, link_enabled, room_photos(storage_path, sort))')
+    .eq('customer_id', customerId).order('created_at', { ascending: false });
+  if (error) return [];
+  return (data ?? []).map((f) => {
+    const r = f.room as unknown as FavoriteRoom & { room_photos?: { storage_path: string; sort: number }[] };
+    return { ...r, cover: coverUrl(r.room_photos) };
+  }).filter((r) => r.id);
 }

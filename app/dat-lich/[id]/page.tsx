@@ -40,7 +40,7 @@ export default async function Review({ params, searchParams }: { params: { id: s
       </div>
       <main className="shell-body">
         <div className="card" style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-          <div className="ph" style={{ width: 96, height: 80, borderRadius: 12, flexShrink: 0 }} />
+          <div className="ph" style={{ width: 96, height: 80, borderRadius: 12, flexShrink: 0, ...(b.room.cover ? { backgroundImage: `url(${b.room.cover})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}) }} />
           <div><div className="small muted">{b.room.address ?? 'Phòng riêng'}</div><b style={{ fontSize: 16 }}>{b.room.name}</b><div>{formatVnd(b.room.price_vnd)} / tháng</div></div>
         </div>
         <Countdown until={b.hold_expires_at!.toISOString()} expiredHref={`/dat-lich/${b.id}?loi=HOLD_EXPIRED`} />

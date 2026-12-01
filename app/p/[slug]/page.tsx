@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getActiveBookingForRoom, getRoomBySlug, roomBookable } from '@/lib/booking/queries';
+import { getActiveBookingForRoom, getRoomBySlug, isFavorite, roomBookable } from '@/lib/booking/queries';
+import { HeartButton } from '@/app/components/heart-button';
 import { optionalCustomer } from '@/lib/auth/customer';
 import { fmtDay, fmtTime, fmtIsoDate } from '@/lib/booking/time';
 import { formatVnd } from '@/lib/booking/time';
@@ -18,7 +19,7 @@ export default async function RoomPage({ params }: { params: { slug: string } })
   const room = await getRoomBySlug(params.slug);
   if (!room) notFound();
   const customer = await optionalCustomer();
-  const mine = customer ? await getActiveBookingForRoom(customer.id, room.id) : null;
+  const [mine, saved] = customer ? await Promise.all([getActiveBookingForRoom(customer.id, room.id), isFavorite(customer.id, room.id)]) : [null, false];
   if (!roomBookable(room) && !mine) {
     return (
       <main className="page" style={{ justifyContent: 'center' }}>
@@ -40,7 +41,7 @@ export default async function RoomPage({ params }: { params: { slug: string } })
       <div style={{ position: 'relative' }}>
         <div className="topbar" style={{ position: 'absolute', left: 0, right: 0, background: 'transparent', justifyContent: 'flex-end', gap: 8, zIndex: 2 }}>
           <ShareButton title={room.name} />
-          {customer && <Link className="round" href="/lich-hen" style={{ width: 'auto', padding: '0 14px', fontSize: 14, fontWeight: 600 }}>Lịch hẹn của tôi</Link>}
+          <HeartButton slug={room.slug} initial={saved} />
         </div>
         {room.photos.length ? (
           <div className="gallery" aria-label="Ảnh phòng — vuốt để xem thêm">

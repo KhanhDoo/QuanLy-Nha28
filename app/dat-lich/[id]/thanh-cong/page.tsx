@@ -27,7 +27,7 @@ export default async function Done({ params }: { params: { id: string } }) {
           </p>
         </div>
         <div className="card trip">
-          <div className="ph">Ảnh phòng</div>
+          <div className="ph" style={b.room.cover ? { backgroundImage: `url(${b.room.cover})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>{b.room.cover ? null : 'Ảnh phòng'}</div>
           <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 6 }}>
             <b style={{ fontSize: 16 }}>{b.room.name}</b>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Icon name="cal" size={18} />{fmtTime(b.starts_at)} – {fmtTime(b.ends_at)}, {fmtDay(b.starts_at)}</span>
