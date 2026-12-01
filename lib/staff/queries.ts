@@ -20,12 +20,14 @@ export interface StaffBooking {
   cancel_reason: string | null;
   cancelled_late: boolean;
   cancelled_by: string | null;
+  cancel_kind: string | null;
+  followup_done_at: Date | null;
   created_at: Date;
   room: { id: string; name: string; slug: string; address: string | null };
   customer: { id: string; full_name: string | null; phone: string | null; email: string | null; no_show_count: number };
 }
 
-const COLS: string = 'id,status,starts_at,ends_at,needs_owner_approval,call_attempts,call_result,last_call_at,viewing_result,viewing_note,note,source,reschedule_count,cancel_reason,cancelled_late,cancelled_by,created_at,' +
+const COLS: string = 'id,status,starts_at,ends_at,needs_owner_approval,call_attempts,call_result,last_call_at,viewing_result,viewing_note,note,source,reschedule_count,cancel_reason,cancelled_late,cancelled_by,cancel_kind,followup_done_at,created_at,' +
   'room:rooms(id,name,slug,address),customer:customers(id,full_name,phone,email,no_show_count)';
 
 const toBooking = (r: Record<string, unknown>): StaffBooking => ({
@@ -34,6 +36,7 @@ const toBooking = (r: Record<string, unknown>): StaffBooking => ({
   ends_at: new Date(r.ends_at as string),
   created_at: new Date(r.created_at as string),
   last_call_at: r.last_call_at ? new Date(r.last_call_at as string) : null,
+  followup_done_at: r.followup_done_at ? new Date(r.followup_done_at as string) : null,
 });
 
 export async function listStaffBookings(ctx: StaffContext, opts: { from: Date; to: Date; statuses?: string[]; roomId?: string; limit?: number }) {
@@ -152,4 +155,20 @@ export async function listMessages(customerId: string, roomId: string | null): P
   q = roomId ? q.eq('room_id', roomId) : q.is('room_id', null);
   return ((must(await q) ?? []) as unknown as { id: string; direction: 'customer' | 'staff'; body: string; created_at: string; staff: { full_name: string | null } | null }[])
     .map((m) => ({ id: m.id, direction: m.direction, body: m.body, created_at: new Date(m.created_at), staff_name: m.staff?.full_name ?? null }));
+}
+
+/**
+ * Khách cần được báo vì phòng đổi trạng thái: lịch bị huỷ do phòng đã thuê / đang sửa, hoặc đang tạm hoãn vì phòng
+ * đang giữ — chưa ai đánh dấu "đã báo khách". Giữ trong danh sách tới khi quản lý báo xong (kể cả khách không có email).
+ */
+export async function listFollowups(ctx: StaffContext, roomId?: string): Promise<StaffBooking[]> {
+  let q = createSupabaseAdmin().from('bookings').select(COLS).is('followup_done_at', null)
+    .or('cancel_kind.not.is.null,status.eq.room_held').gte('starts_at', new Date(Date.now() - 86400_000).toISOString())
+    .order('starts_at').limit(100);
+  const scope = roomScope(ctx);
+  if (scope) q = q.in('room_id', scope);
+  if (roomId) q = q.eq('room_id', roomId);
+  const { data, error } = await q;
+  if (error) return []; // chưa nâng cấp cơ sở dữ liệu: bỏ qua
+  return (data ?? []).map((r) => toBooking(r as unknown as Record<string, unknown>)).filter((b) => b.status === 'room_held' || b.status === 'cancelled');
 }

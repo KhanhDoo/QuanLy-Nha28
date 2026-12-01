@@ -58,3 +58,26 @@ begin
   raise notice 'OK  đổi thứ tự ảnh / chọn ảnh bìa';
 end $$;
 rollback;
+
+-- Lịch bị huỷ vì phòng đã thuê: còn trong danh sách "cần báo khách" tới khi quản lý đánh dấu đã báo.
+begin;
+insert into public.staff (id, email, role) values ('00000000-0000-0000-0000-0000000000f1', 'chu@x.com', 'owner');
+insert into public.rooms (id, slug, name) values ('00000000-0000-0000-0000-0000000000a1', 'p-1', 'Phòng 1');
+do $$ declare
+  n timestamptz := '2026-12-01 01:00+00';
+  st constant uuid := '00000000-0000-0000-0000-0000000000f1';
+  room constant uuid := '00000000-0000-0000-0000-0000000000a1';
+  b1 uuid; b2 uuid; cnt integer;
+begin
+  perform public.staff_add_slots(room, st, array['2026-12-02 03:00+00','2026-12-03 03:00+00']::timestamptz[], n);
+  b1 := public.staff_create_booking(st, (select id from public.availability_slots where starts_at = '2026-12-02 03:00+00'), 'An', '0912345678', null, n);
+  b2 := public.staff_create_booking(st, (select id from public.availability_slots where starts_at = '2026-12-03 03:00+00'), 'Bình', '0987654321', null, n);
+  select count(*) into cnt from public.staff_set_room_status(room, st, 'da_thue', null, n) x where x.cancel_kind = 'room_rented' and x.followup_done_at is null;
+  if cnt <> 2 then raise exception 'FAIL: % lịch cần báo, mong đợi 2', cnt; end if;
+  perform public.staff_mark_followup(b1, st, n);
+  select count(*) into cnt from public.bookings where room_id = room and cancel_kind is not null and followup_done_at is null;
+  if cnt <> 1 then raise exception 'FAIL: còn % lịch cần báo, mong đợi 1', cnt; end if;
+  if (select followup_by from public.bookings where id = b1) <> st then raise exception 'FAIL: chưa ghi người báo'; end if;
+  raise notice 'OK  phòng đã thuê: lịch bị huỷ vẫn nằm trong "cần báo khách" tới khi đánh dấu đã báo';
+end $$;
+rollback;

@@ -107,7 +107,7 @@ a { color: var(--brand); }
 .slot.held { background: var(--surface-sunken); border-style: dashed; color: var(--ink-subtle); cursor: not-allowed; display: inline-flex; flex-direction: column; justify-content: center; line-height: 1.1; font-size: 14px; }
 .slot.held small { font-size: 10px; }
 .trip { display: block; text-decoration: none; color: var(--ink); overflow: hidden; padding: 0; }
-.trip .ph { height: 150px; position: relative; }
+.trip .ph { height: 215px; position: relative; }
 .tag { position: absolute; left: 12px; top: 12px; height: 28px; padding: 0 12px; border-radius: 14px; background: var(--surface); box-shadow: 0 2px 8px rgba(0,0,0,.15); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; }
 .row-line { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .row-line b { display: block; font-size: 15px; }

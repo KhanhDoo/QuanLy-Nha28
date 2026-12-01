@@ -42,9 +42,12 @@ export default async function Detail({ params, searchParams }: { params: { id: s
         {b.room.address && <div className="row-line"><div><b>Địa chỉ</b><span className="muted">{b.room.address}</span></div></div>}
         {b.note && <div className="row-line"><div><b>Ghi chú</b><span className="muted">{b.note}</span></div></div>}
         <Link className="btn" href={`/p/${b.room.slug}/nhan-tin`}>Nhắn quản lý</Link>
+        {b.status === 'cancelled' && b.cancelled_by === 'staff' && b.cancel_reason && (
+          <p className="note" style={{ margin: 0, color: 'var(--danger)' }}>Lịch bị huỷ: {b.cancel_reason}. Xin lỗi vì sự bất tiện — nhắn quản lý để được giới thiệu phòng khác còn trống.</p>
+        )}
         {b.status === 'cancelled' && (current
           ? <Link className="btn btn-primary" href={`/lich-hen/${current.id}`}>Xem lịch hiện tại của bạn ({fmtTime(current.starts_at)} · {fmtDay(current.starts_at)})</Link>
-          : <Link className="btn btn-primary" href={`/p/${b.room.slug}/chon-gio`}>Đặt lại lịch xem phòng này</Link>)}
+          : !/cho thuê|sửa chữa/.test(b.cancel_reason ?? '') && <Link className="btn btn-primary" href={`/p/${b.room.slug}/chon-gio`}>Đặt lại lịch xem phòng này</Link>)}
         {b.status === 'room_held' && <p className="note" style={{ margin: 0, color: 'var(--warning)' }}>Phòng đang được giữ cho một khách khác. Nếu khách đó không thuê, lịch của bạn tự khôi phục đúng giờ cũ và bạn nhận email báo. Bạn vẫn có thể huỷ lịch hoặc nhắn quản lý.</p>}
         {active && (
           <>

@@ -7,7 +7,7 @@ import { fmtDay, fmtTime } from '@/lib/booking/time';
 import { Submit } from '@/app/components/submit';
 import { Icon } from '@/app/components/icons';
 import { Flash, Head, StatusChip, CALL_RESULT, VIEW_RESULT } from '../../../_ui/bits';
-import { approveBooking, recordCall, recordViewing, staffCancel } from '../../actions';
+import { approveBooking, markFollowup, recordCall, recordViewing, staffCancel } from '../../actions';
 
 export const metadata = { title: 'Chi tiết lịch hẹn' };
 export const dynamic = 'force-dynamic';
@@ -56,6 +56,16 @@ export default async function BookingDetail({ params, searchParams }: { params: 
         {b.viewing_result && <><dt>Kết quả xem</dt><dd>{VIEW_RESULT[b.viewing_result]}{b.viewing_note ? ` · ${b.viewing_note}` : ''}</dd></>}
         {b.cancel_reason && <><dt>Lý do huỷ</dt><dd>{b.cancel_reason}</dd></>}
       </dl>
+
+      {(b.cancel_kind || b.status === 'room_held') && (
+        <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8, borderColor: b.followup_done_at ? undefined : 'var(--danger)' }}>
+          <b>{b.status === 'room_held' ? 'Lịch tạm hoãn vì phòng đang được giữ' : b.cancel_kind === 'room_rented' ? 'Lịch bị huỷ vì phòng đã cho thuê' : 'Lịch bị huỷ vì phòng đang sửa'}</b>
+          <span className="small muted">{b.customer.email ? 'Khách đã nhận email báo.' : 'Khách KHÔNG có email — cần gọi hoặc nhắn Zalo để báo.'} {b.status !== 'room_held' && 'Gợi ý phòng khác còn trống nếu khách vẫn cần.'}</span>
+          {b.followup_done_at
+            ? <span className="chip ok" style={{ alignSelf: 'flex-start' }}>✓ Đã báo khách lúc {fmtTime(b.followup_done_at)} {fmtDay(b.followup_done_at)}</span>
+            : <form action={markFollowup}>{hidden}<Submit className="btn btn-primary btn-sm">✓ Đã báo khách</Submit></form>}
+        </section>
+      )}
 
       {active && b.needs_owner_approval && allowed(ctx, 'approve_no_show', b.room.id) && (
         <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

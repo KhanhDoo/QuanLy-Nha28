@@ -11,7 +11,7 @@ import { vnDateTime } from '@/lib/staff/calendar';
 import { allowed, isSchemaMissing } from '@/lib/staff/scope';
 import type { Permission } from '@/lib/auth/permissions';
 import { inBackground } from '@/lib/notify/background';
-import { bookingEvent, emailCustomerNewMessage } from '@/lib/notify/events';
+import { bookingEvent, emailCustomerNewMessage, notifyAffected } from '@/lib/notify/events';
 import { tgCall, telegramEnabled } from '@/lib/notify/telegram';
 import { siteUrl } from '@/lib/env';
 
@@ -81,6 +81,16 @@ export async function staffCancel(f: FormData) {
   back(path, { ok: 'Đã huỷ lịch và báo khách qua email' });
 }
 
+export async function markFollowup(f: FormData) {
+  const id = str(f, 'booking_id'); const path = ret(f, `/quan-ly/lich-hen/${id}`);
+  const { ctx, ok } = await gate('view', await bookingRoom(id));
+  if (!ok) back(path, { loi: 'FORBIDDEN' });
+  const { error } = await createSupabaseAdmin().rpc('staff_mark_followup', { p_booking: id, p_staff: ctx.staff.id });
+  if (error) back(path, { loi: errCode(error) });
+  revalidatePath('/quan-ly', 'layout');
+  back(path, { ok: 'Đã ghi nhận: đã báo khách' });
+}
+
 export async function approveBooking(f: FormData) {
   const id = str(f, 'booking_id'); const path = ret(f, `/quan-ly/lich-hen/${id}`);
   const { ctx, ok } = await gate('approve_no_show', await bookingRoom(id));
@@ -133,8 +143,10 @@ export async function setRoomStatus(_prev: StatusFormState, f: FormData): Promis
   for (const b of held_) inBackground('báo tạm hoãn', () => bookingEvent(b.id, 'held'));
   for (const b of restored) inBackground('báo khôi phục', () => bookingEvent(b.id, 'restored'));
   revalidatePath('/', 'layout');
-  const parts = [cancelled.length && `${cancelled.length} lịch đã huỷ`, held_.length && `${held_.length} lịch tạm hoãn`, restored.length && `${restored.length} lịch được khôi phục`].filter(Boolean);
-  back(path, { ok: `Đã cập nhật trạng thái phòng.${parts.length ? ` ${parts.join(', ')} — đã email báo khách.` : ''}` });
+  const affected = [...cancelled, ...held_];
+  if (affected.length) inBackground('báo quản lý danh sách khách cần báo', () => notifyAffected(roomId, affected.map((b) => b.id), status));
+  const parts = [cancelled.length && `${cancelled.length} lịch đã huỷ`, held_.length && `${held_.length} lịch tạm hoãn`, restored.length && `${restored.length} lịch được khôi phục (đã email khách)`].filter(Boolean);
+  back(path, { ok: `Đã cập nhật trạng thái phòng.${parts.length ? ` ${parts.join(', ')}.` : ''}${affected.length ? ' Xem danh sách “Khách cần báo” bên dưới để gọi cho khách.' : ''}` });
 }
 
 export async function toggleLink(f: FormData) {

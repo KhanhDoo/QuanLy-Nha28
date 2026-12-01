@@ -59,7 +59,7 @@ export default async function MyBookings() {
             {past.map((b) => (
               <Link key={b.id} href={`/lich-hen/${b.id}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, textDecoration: 'none', color: 'var(--ink)', padding: '8px 0', borderTop: '1px solid var(--border-subtle)' }}>
                 <span><b>{b.room.name}</b><span className="small muted"> · {fmtTime(b.starts_at)} {fmtDay(b.starts_at)}</span></span>
-                <span className="small" style={{ color: LABEL[b.status]?.[1] }}>{LABEL[b.status]?.[0] ?? b.status}</span>
+                <span className="small" style={{ color: LABEL[b.status]?.[1], textAlign: 'right' }}>{LABEL[b.status]?.[0] ?? b.status}{b.status === 'cancelled' && b.cancelled_by !== 'customer' && b.cancel_reason ? <><br />{b.cancel_reason}</> : null}</span>
               </Link>
             ))}
           </section>

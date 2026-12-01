@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { requireStaff } from '@/lib/auth/server';
-import { listStaffBookings, type StaffBooking } from '@/lib/staff/queries';
+import { listFollowups, listStaffBookings, type StaffBooking } from '@/lib/staff/queries';
+import { FollowupList } from '../_ui/followups';
 import { todoGroup, callDue, type TodoGroup } from '@/lib/staff/todo';
 import { allowed } from '@/lib/staff/scope';
 import { dayKey, fmtDay, fmtTime } from '@/lib/booking/time';
@@ -23,15 +24,16 @@ export default async function Todo({ searchParams }: { searchParams: { ok?: stri
   const ctx = await requireStaff();
   const now = new Date();
   const isOwner = ctx.staff.role === 'owner';
-  const bookings = await listStaffBookings(ctx, {
-    from: new Date(now.getTime() - 3 * 86400_000), to: new Date(now.getTime() + 14 * 86400_000), statuses: ['confirmed', 'room_held'],
-  });
+  const [bookings, followups] = await Promise.all([
+    listStaffBookings(ctx, { from: new Date(now.getTime() - 3 * 86400_000), to: new Date(now.getTime() + 14 * 86400_000), statuses: ['confirmed', 'room_held'] }),
+    listFollowups(ctx),
+  ]);
   const groups = new Map<TodoGroup, StaffBooking[]>();
   for (const b of bookings) {
     const g = todoGroup(b, now, isOwner);
     if (g) groups.set(g, [...(groups.get(g) ?? []), b]);
   }
-  const urgent = (groups.get('result')?.length ?? 0) + (groups.get('approve')?.length ?? 0) + (groups.get('call')?.length ?? 0);
+  const urgent = followups.length + (groups.get('result')?.length ?? 0) + (groups.get('approve')?.length ?? 0) + (groups.get('call')?.length ?? 0);
   return (
     <main className="staff-body">
       <AutoRefresh every={60} />
@@ -46,6 +48,7 @@ export default async function Todo({ searchParams }: { searchParams: { ok?: stri
         {urgent ? <><b style={{ color: 'var(--ink)' }}>{urgent} việc</b> cần làm ngay · </> : 'Không có việc gấp · '}
         {bookings.length} lịch trong 14 ngày tới
       </p>
+      <FollowupList items={followups} back="/quan-ly" />
       {GROUPS.map(({ key, title, hint }) => {
         const list = groups.get(key) ?? [];
         if (!list.length && key !== 'upcoming') return null;

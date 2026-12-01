@@ -126,3 +126,16 @@ export async function emailCustomerNewMessage(customerId: string, roomId: string
   const m = mails.newMessage(r?.name ?? 'Nhà 28', body, url);
   await createEmailSender().send({ to: c.email, subject: m.subject, text: m.text, html: m.html });
 }
+
+/** Đổi trạng thái phòng làm huỷ / tạm hoãn lịch: Telegram cho quản lý danh sách khách cần báo (ai có / không có email). */
+export async function notifyAffected(roomId: string, bookingIds: string[], status: string) {
+  const db = createSupabaseAdmin();
+  const [{ data: room }, { data: rows }] = await Promise.all([
+    db.from('rooms').select('name').eq('id', roomId).maybeSingle(),
+    db.from('bookings').select('starts_at, customer:customers(full_name, phone, email)').in('id', bookingIds).order('starts_at'),
+  ]);
+  const what = status === 'da_thue' ? 'đã cho thuê — lịch bị huỷ' : status === 'dang_sua' ? 'tạm ngừng sửa chữa — lịch bị huỷ' : 'đang được giữ — lịch tạm hoãn';
+  const lines = ((rows ?? []) as unknown as { starts_at: string; customer: { full_name: string | null; phone: string | null; email: string | null } }[])
+    .map((b) => `• ${when(b.starts_at)} — ${b.customer.full_name ?? 'Khách'}${b.customer.phone ? ` · ${b.customer.phone}` : ''}${b.customer.email ? ' (đã email)' : ' ⚠️ không có email, cần gọi'}`);
+  await notifyStaff(roomId, `📣 ${room?.name ?? 'Phòng'} ${what}. Cần báo ${lines.length} khách:\n${lines.join('\n')}`, `${siteUrl()}/quan-ly`, 'Mở Việc cần làm');
+}

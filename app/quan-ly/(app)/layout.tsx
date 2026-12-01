@@ -3,6 +3,7 @@ import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { roomScope } from '@/lib/staff/scope';
 import { StaffNav } from './nav';
 import { todoGroup } from '@/lib/staff/todo';
+import { listFollowups } from '@/lib/staff/queries';
 
 /** Mọi trang bên trong đều yêu cầu đã qua 2 bước đăng nhập quản lý. */
 export default async function StaffLayout({ children }: { children: React.ReactNode }) {
@@ -15,11 +16,11 @@ export default async function StaffLayout({ children }: { children: React.ReactN
   let urgentQ = db.from('bookings').select('starts_at, needs_owner_approval, call_result, call_attempts').in('status', ['confirmed', 'room_held'])
     .gte('starts_at', new Date(now - 3 * 86400_000).toISOString()).lte('starts_at', new Date(now + 14 * 86400_000).toISOString());
   if (scope) urgentQ = urgentQ.in('room_id', scope);
-  const [meta, unread, active] = await Promise.all([db.from('app_meta').select('value').eq('key', 'schema_version').maybeSingle(), unreadQ, urgentQ]);
+  const [meta, unread, active, follow] = await Promise.all([db.from('app_meta').select('value').eq('key', 'schema_version').maybeSingle(), unreadQ, urgentQ, listFollowups(ctx)]);
   const urgent = (active.data ?? []).filter((b) => {
     const g = todoGroup({ status: 'confirmed', starts_at: new Date(b.starts_at as string), needs_owner_approval: !!b.needs_owner_approval, call_attempts: (b.call_attempts as number) ?? 0, call_result: (b.call_result as string) ?? null }, new Date(now), ctx.staff.role === 'owner');
     return g && g !== 'upcoming';
-  }).length;
+  }).length + follow.length;
   const upgraded = !meta.error && Number(meta.data?.value ?? 0) >= 3;
   return (
     <div className="staff">

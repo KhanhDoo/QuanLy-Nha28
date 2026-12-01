@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireStaff } from '@/lib/auth/server';
-import { getStaffRoom, listRoomSlots, listStaffBookings, photoUrl } from '@/lib/staff/queries';
+import { getStaffRoom, listFollowups, listRoomSlots, listStaffBookings, photoUrl } from '@/lib/staff/queries';
+import { FollowupList } from '../../../_ui/followups';
 import { allowed } from '@/lib/staff/scope';
 import { siteUrl } from '@/lib/env';
 import { fmtDay, fmtTime, formatVnd, fmtIsoDate } from '@/lib/booking/time';
@@ -20,9 +21,10 @@ export default async function RoomDetail({ params, searchParams }: { params: { i
   if (!room) notFound();
   const now = new Date();
   const week = new Date(now.getTime() + 7 * 86400_000);
-  const [slots, upcoming] = await Promise.all([
+  const [slots, upcoming, followups] = await Promise.all([
     listRoomSlots(room.id, now, week),
     listStaffBookings(ctx, { from: now, to: new Date(now.getTime() + 30 * 86400_000), statuses: ['confirmed', 'room_held'], roomId: room.id }),
+    listFollowups(ctx, room.id),
   ]);
   const free = slots.filter((s) => !s.booking && s.starts_at.getTime() - now.getTime() >= 4 * 3600_000).length;
   const link = `${siteUrl()}/p/${room.slug}`;
@@ -32,6 +34,7 @@ export default async function RoomDetail({ params, searchParams }: { params: { i
     <main className="staff-body">
       <Head title={room.name} back="/quan-ly/phong" action={allowed(ctx, 'admin') ? <Link className="btn btn-sm" href={`/quan-ly/phong/${room.id}/sua`}><Icon name="edit" size={16} />Sửa</Link> : undefined} />
       <Flash {...searchParams} />
+      <FollowupList items={followups} back={`/quan-ly/phong/${room.id}`} showRoom={false} />
       {photo && <img src={photoUrl(photo.storage_path)} alt="" style={{ width: '100%', height: 325, objectFit: 'cover', borderRadius: 16 }} />}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <RoomChip status={room.status} />
