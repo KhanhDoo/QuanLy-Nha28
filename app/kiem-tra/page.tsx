@@ -32,6 +32,8 @@ export default async function Page() {
   add('SUPABASE_SERVICE_ROLE_KEY', (env.SUPABASE_SERVICE_ROLE_KEY ?? '').length > 30, env.SUPABASE_SERVICE_ROLE_KEY ? 'Đã đặt' : 'Chưa đặt');
   const secretLen = (env.STAFF_CODE_SECRET ?? '').length;
   add('STAFF_CODE_SECRET', secretLen >= 32, secretLen ? `Dài ${secretLen} ký tự (cần ≥ 32)` : 'Chưa đặt');
+  const gm = !!(env.GMAIL_USER && env.GMAIL_APP_PASSWORD);
+  add('Kênh gửi email', true, gm ? `Gmail (${env.GMAIL_USER!.replace(/(.{2}).*(@.*)/, '$1…$2')}) — gửi được tới mọi địa chỉ` : env.RESEND_API_KEY ? 'Resend' : 'Chưa có — email chỉ in ra log');
   const rk = env.RESEND_API_KEY ?? '';
   add('RESEND_API_KEY', rk.startsWith('re_'), !rk ? 'Chưa đặt — email chỉ in ra log, không gửi thật' : rk.startsWith('re_') ? 'Đúng dạng re_…' : 'Không bắt đầu bằng re_ — dán sai khoá?');
   if (rk.startsWith('re_')) add('Resend nhận khoá', ...(await checkResendKey(rk)));
