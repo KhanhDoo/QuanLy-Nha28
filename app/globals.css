@@ -250,3 +250,7 @@ details.choose summary::-webkit-details-marker { display: none; }
 .room-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--ink); color: var(--ink-inverse); font-size: 12px; font-weight: 700; }
 .call-btn { width: 44px; height: 44px; border-radius: 22px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: var(--success); color: #fff; text-decoration: none; }
 .call-btn:active { transform: scale(.94); }
+.otp-boxes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; max-width: 420px; }
+.otp-box { height: 60px; width: 100%; text-align: center; font: 700 26px var(--font-sans); font-variant-numeric: tabular-nums; border: 1.5px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--ink); caret-color: var(--brand); }
+.otp-box:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--brand-soft); }
+.otp-box.bad { border-color: var(--danger); }

@@ -28,7 +28,7 @@ export default async function Page({ searchParams }: { searchParams: { loi?: str
       {searchParams.loi && MSG[searchParams.loi] && <p className="error">{MSG[searchParams.loi]}</p>}
       <CodeForm />
       <p className="note">
-        Thiết bị mới luôn phải nhập mã. Nhập sai 5 lần sẽ khoá 15 phút. Chủ nhà có thể thu hồi quyền và đăng xuất mọi thiết
+        Thiết bị mới phải nhập mã; sau đó thiết bị được ghi nhớ 30 ngày. Nhập sai 5 lần sẽ khoá 15 phút. Chủ nhà có thể thu hồi quyền và đăng xuất mọi thiết
         bị của bạn.
       </p>
     </main>
