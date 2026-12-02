@@ -31,8 +31,11 @@ export const currentUser = cache(async () => {
 export const requireStaff = cache(async (): Promise<StaffContext> => {
   const user = await currentUser();
   if (!user) redirect('/quan-ly/dang-nhap');
-  const ctx = await validateSession(staffDeps(), { token: cookies().get(STAFF_COOKIE)?.value, userId: user.id });
-  if (!ctx) redirect('/quan-ly/dang-nhap?het-phien=1');
+  const token = cookies().get(STAFF_COOKIE)?.value;
+  const ctx = await validateSession(staffDeps(), { token, userId: user.id });
+  // Chỉ báo "phiên đã hết" khi máy này từng đăng nhập quản lý (có cookie phiên) mà phiên không còn hiệu lực.
+  // Mới đăng nhập Google (ví dụ lúc đặt lịch như khách) mà chưa nhập mã quản lý thì chỉ đưa về trang đăng nhập.
+  if (!ctx) redirect(token ? '/quan-ly/dang-nhap?het-phien=1' : '/quan-ly/dang-nhap');
   return ctx;
 });
 
