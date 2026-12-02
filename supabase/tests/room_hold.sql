@@ -81,3 +81,32 @@ begin
   raise notice 'OK  phòng đã thuê: lịch bị huỷ vẫn nằm trong "cần báo khách" tới khi đánh dấu đã báo';
 end $$;
 rollback;
+
+-- BR-26: khách vắng mặt → lịch đổi sau đó và lịch đã đặt từ trước đều phải chờ chủ nhà duyệt.
+begin;
+insert into public.staff (id, email, role) values ('00000000-0000-0000-0000-0000000000f1', 'chu@x.com', 'owner');
+insert into public.rooms (id, slug, name) values ('00000000-0000-0000-0000-0000000000a1', 'p-1', 'Phòng 1'), ('00000000-0000-0000-0000-0000000000a2', 'p-2', 'Phòng 2');
+insert into public.customers (id, full_name, phone) values ('00000000-0000-0000-0000-0000000000c1', 'An', '0912345678');
+do $$ declare
+  n timestamptz := '2026-12-01 01:00+00';
+  st constant uuid := '00000000-0000-0000-0000-0000000000f1';
+  cu constant uuid := '00000000-0000-0000-0000-0000000000c1';
+  b_view uuid; b_later uuid; b_new uuid; s_new uuid;
+begin
+  perform public.staff_add_slots('00000000-0000-0000-0000-0000000000a1', st, array['2026-12-01 06:00+00']::timestamptz[], n);
+  perform public.staff_add_slots('00000000-0000-0000-0000-0000000000a2', st, array['2026-12-04 03:00+00','2026-12-05 03:00+00']::timestamptz[], n);
+  b_view := public.staff_create_booking(st, (select id from public.availability_slots where starts_at = '2026-12-01 06:00+00'), 'An', '0912345678', null, n);
+  b_later := public.staff_create_booking(st, (select id from public.availability_slots where starts_at = '2026-12-04 03:00+00'), 'An', '0912345678', null, n);
+  if (select needs_owner_approval from public.bookings where id = b_later) then raise exception 'FAIL: chưa vắng mà đã chờ duyệt'; end if;
+  -- Khách vắng buổi xem 01/12 → lịch 04/12 (đặt từ trước) chuyển sang chờ duyệt
+  perform public.staff_record_viewing(b_view, st, 'no_show', null, '2026-12-01 07:00+00');
+  if not (select needs_owner_approval from public.bookings where id = b_later) then raise exception 'FAIL: lịch đặt từ trước chưa chuyển sang chờ duyệt'; end if;
+  raise notice 'OK  BR-26 khách vừa vắng mặt: lịch đã đặt từ trước chuyển sang chờ chủ nhà duyệt';
+  -- Chủ nhà duyệt lịch 04/12, khách đổi sang 05/12 → vẫn phải chờ duyệt lại
+  perform public.staff_approve_booking(b_later, st);
+  select id into s_new from public.availability_slots where starts_at = '2026-12-05 03:00+00';
+  b_new := public.reschedule_booking(b_later, cu, s_new, '2026-12-01 08:00+00');
+  if not (select needs_owner_approval from public.bookings where id = b_new) then raise exception 'FAIL: đổi lịch làm mất chờ duyệt'; end if;
+  raise notice 'OK  BR-26 khách từng vắng mặt đổi lịch: lịch mới vẫn chờ chủ nhà duyệt';
+end $$;
+rollback;

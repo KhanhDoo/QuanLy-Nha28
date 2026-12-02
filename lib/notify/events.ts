@@ -77,8 +77,9 @@ export async function bookingEvent(bookingId: string, ev: BookingEvent) {
       tasks.push(notifyStaff(b.room.id, `🗓 Lịch đặt giúp: ${b.room.name}\n${i.when}\n${who}`, staffUrl));
       break;
     case 'rescheduled':
-      tasks.push(emailCustomer(b, mails.rescheduled(i)));
-      tasks.push(notifyStaff(b.room.id, `🔁 Khách đổi lịch: ${b.room.name}\nGiờ mới: ${i.when}\n${who}`, staffUrl));
+      tasks.push(emailCustomer(b, mails.rescheduled(i, b.needs_owner_approval)));
+      tasks.push(notifyStaff(b.room.id, `🔁 Khách đổi lịch: ${b.room.name}\nGiờ mới: ${i.when}\n${who}` +
+        (b.needs_owner_approval ? `\n⚠️ Khách từng vắng mặt ${b.customer.no_show_count} lần — cần chủ nhà xác nhận.` : ''), staffUrl));
       break;
     case 'cancelled_by_customer':
       tasks.push(emailCustomer(b, mails.cancelledByCustomer(i)));

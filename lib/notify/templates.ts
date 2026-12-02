@@ -39,8 +39,9 @@ export const mails = {
     lines: lines(b), cta: { label: 'Xem, đổi hoặc huỷ lịch', url: b.url }, links: extras(b),
     foot: 'Đổi hoặc huỷ trước giờ xem ít nhất 2 giờ để không bị ghi là huỷ muộn. Người dẫn chờ tối đa 15 phút.',
   }),
-  rescheduled: (b: BookingInfo) => mail(`Đã đổi lịch xem ${b.room} · ${b.when}`, {
-    title: 'Đã đổi sang giờ mới', intro: 'Lịch cũ đã được huỷ, lịch mới đã chốt.', lines: lines(b), cta: { label: 'Xem lịch hẹn', url: b.url }, links: extras(b),
+  rescheduled: (b: BookingInfo, needsApproval = false) => mail(`Đã đổi lịch xem ${b.room} · ${b.when}`, {
+    title: needsApproval ? 'Đã đổi giờ, chờ chủ nhà xác nhận' : 'Đã đổi sang giờ mới',
+    intro: needsApproval ? 'Lịch cũ đã được huỷ. Lịch mới cần chủ nhà xác nhận; bạn sẽ nhận email khi được xác nhận.' : 'Lịch cũ đã được huỷ, lịch mới đã chốt.', lines: lines(b), cta: { label: 'Xem lịch hẹn', url: b.url }, links: extras(b),
   }),
   cancelledByCustomer: (b: BookingInfo) => mail(`Đã huỷ lịch xem ${b.room}`, {
     title: 'Bạn đã huỷ lịch xem phòng', intro: 'Nếu muốn xem lại, bạn có thể chọn giờ khác bất cứ lúc nào.', lines: lines(b),

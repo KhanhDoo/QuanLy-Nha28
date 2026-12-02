@@ -13,7 +13,7 @@ for i in $(seq 1 30); do psql -h "$DIR" -U postgres -c 'select 1' >/dev/null 2>&
 P="psql -h $DIR -U postgres -v ON_ERROR_STOP=1 -q"
 $P -f supabase/tests/auth_stub.sql
 for f in supabase/migrations/*.sql; do $P -f "$f"; done
-for f in supabase/migrations/2026112900*.sql supabase/migrations/2026113000*.sql supabase/migrations/2026120100*.sql; do $P -f "$f"; done   # bản nâng cấp chạy lại không lỗi
+for f in supabase/migrations/2026112900*.sql supabase/migrations/2026113000*.sql supabase/migrations/2026120100*.sql supabase/migrations/2026120200*.sql; do $P -f "$f"; done   # bản nâng cấp chạy lại không lỗi
 for f in supabase/tests/constraints.sql supabase/tests/booking_functions.sql supabase/tests/staff_functions.sql supabase/tests/room_hold.sql; do $P -f "$f" 2>&1 | sed "s/^psql:[^:]*:[0-9]*: NOTICE:  //"; done
 $P -f supabase/seed-demo.sql
 $P -f supabase/seed-demo.sql   # chạy lại lần 2 không lỗi
