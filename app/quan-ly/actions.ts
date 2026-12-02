@@ -19,7 +19,7 @@ export async function signInWithGoogle() {
   redirect(data.url);
 }
 
-export type VerifyState = { error?: string; info?: string };
+export type VerifyState = { error?: string; info?: string; at?: number };
 
 const fmtTime = (d: Date) => d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
 
@@ -54,12 +54,13 @@ export async function resendCode(_prev: VerifyState): Promise<VerifyState> {
     r = await startChallenge(staffDeps(), { userId: user.id, email: user.email, emailVerified: !!user.email_confirmed_at });
   } catch (e) {
     console.error('[staff-login] không gửi lại được mã', e);
-    return { error: 'Không gửi được email mã xác nhận. Kiểm tra cấu hình Resend (xem Vercel Logs).' };
+    return { error: 'Không gửi được email mã xác nhận. Vui lòng thử lại sau ít phút.', at: Date.now() };
   }
-  if (r.ok) return { info: 'Đã gửi mã mới tới email của bạn.' };
-  if (r.reason === 'too_many') return { error: 'Đã gửi 3 lần trong 1 giờ. Vui lòng thử lại sau.' };
-  if (r.reason === 'locked') return { error: `Đang tạm khoá. Thử lại sau ${r.until ? fmtTime(r.until) : '15 phút'}.` };
-  return { error: 'Email này chưa được cấp quyền.' };
+  const masked = (user.email ?? '').replace(/^(.{2})[^@]*(@.*)$/, '$1•••$2');
+  if (r.ok) return { info: `✓ Đã gửi mã MỚI tới ${masked} lúc ${fmtTime(new Date())}. Mã cũ không dùng được nữa — kiểm tra cả mục Spam.`, at: Date.now() };
+  if (r.reason === 'too_many') return { error: 'Đã gửi mã 3 lần trong 1 giờ nên chưa gửi thêm. Dùng mã trong email gần nhất, hoặc thử lại sau.', at: Date.now() };
+  if (r.reason === 'locked') return { error: `Chưa gửi mã mới: tài khoản đang tạm khoá vì nhập sai 5 lần. Thử lại sau ${r.until ? fmtTime(r.until) : '15 phút'}.`, at: Date.now() };
+  return { error: 'Email này chưa được cấp quyền.', at: Date.now() };
 }
 
 /** Đăng xuất thiết bị này: thu hồi phiên trên máy chủ và xoá cookie. */
