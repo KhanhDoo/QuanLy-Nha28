@@ -40,23 +40,24 @@ export async function POST(req: NextRequest) {
       await tgSend(chatId, 'Mã kết nối không đúng hoặc đã hết hạn. Vào trang quản lý → Khác → Kết nối Telegram để lấy mã mới.');
       return NextResponse.json({ ok: true });
     }
-    await db.from('staff').update({ telegram_chat_id: null }).eq('telegram_chat_id', chatId); // một chat chỉ gắn một người
+    // Một tài khoản Telegram có thể gắn nhiều tài khoản quản lý (ví dụ chủ nhà kiêm quản lý); thông báo không bị gửi trùng.
     await db.from('staff').update({ telegram_chat_id: chatId, telegram_link_code: null, telegram_link_expires: null }).eq('id', s.id);
     await db.from('audit_log').insert({ actor_staff_id: s.id, action: 'telegram_linked', entity: 'staff', entity_id: s.id });
     await tgSend(chatId, `✅ Đã kết nối${s.full_name ? `, ${s.full_name}` : ''}! Bạn sẽ nhận báo lịch mới, lịch huỷ, nhắc gọi khách và tin nhắn của khách tại đây.\n\nMuốn trả lời khách: bấm giữ tin nhắn → Reply.`);
     return NextResponse.json({ ok: true });
   }
 
-  const { data: staff } = await db.from('staff').select('id, active').eq('telegram_chat_id', chatId).maybeSingle();
+  // Nhiều tài khoản cùng gắn chat này: ưu tiên chủ nhà, rồi tài khoản đang có quyền.
+  const { data: linked } = await db.from('staff').select('id, active, role').eq('telegram_chat_id', chatId).eq('active', true);
+  const staff = (linked ?? []).sort((a, b) => (a.role === 'owner' ? -1 : 0) - (b.role === 'owner' ? -1 : 0))[0];
   if (!staff?.active) { await tgSend(chatId, 'Chat này chưa gắn với tài khoản quản lý nào.'); return NextResponse.json({ ok: true }); }
 
   const ref = parseThreadRef(msg.reply_to_message?.text);
   if (!ref) { await tgSend(chatId, 'Để nhắn lại khách, hãy bấm giữ tin nhắn của khách → Reply rồi gõ nội dung.'); return NextResponse.json({ ok: true }); }
 
   if (ref.roomId) {
-    const { data: me } = await db.from('staff').select('role').eq('id', staff.id).single();
-    if (me?.role !== 'owner') {
-      const { data: link } = await db.from('staff_rooms').select('room_id').eq('staff_id', staff.id).eq('room_id', ref.roomId).maybeSingle();
+    if (staff.role !== 'owner') {
+      const { data: link } = await db.from('staff_rooms').select('room_id').in('staff_id', (linked ?? []).map((x) => x.id)).eq('room_id', ref.roomId).limit(1).maybeSingle();
       if (!link) { await tgSend(chatId, 'Bạn không được giao phòng này.'); return NextResponse.json({ ok: true }); }
     }
   }

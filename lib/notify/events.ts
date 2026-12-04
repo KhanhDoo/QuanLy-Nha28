@@ -34,7 +34,7 @@ const info = (b: BookingRow): BookingInfo => {
 
 /** Chat Telegram của chủ nhà và quản lý được giao phòng này (đã kết nối Telegram). */
 export async function staffChatsForRoom(roomId: string | null): Promise<number[]> {
-  return (await staffForRoom(roomId)).filter((s) => s.telegram_chat_id).map((s) => Number(s.telegram_chat_id));
+  return [...new Set((await staffForRoom(roomId)).filter((s) => s.telegram_chat_id).map((s) => Number(s.telegram_chat_id)))];
 }
 
 interface StaffTarget { id: string; role: string; email: string; telegram_chat_id: number | null }
@@ -69,8 +69,14 @@ export async function notifyStaff(roomId: string | null, text: string, url?: str
     await mailer.send({ to: t.email, subject: `Nhà 28 · ${text.split('\n')[0].replace(/^[^\p{L}\d]+/u, '').slice(0, 80)}`, text: body })
       .catch((e) => console.error('[thông báo] email thay thế lỗi', e));
   };
-  await Promise.all(targets.map(async (t) => {
+  // Một tài khoản Telegram gắn nhiều tài khoản (chủ nhà kiêm quản lý): chỉ gửi một lần.
+  const seen = new Set<number>();
+  const unique = targets.filter((t) => { if (!t.telegram_chat_id) return true; const c = Number(t.telegram_chat_id); if (seen.has(c)) return false; seen.add(c); return true; });
+  const seenEmail = new Set<string>();
+  await Promise.all(unique.map(async (t) => {
     if (!telegramEnabled()) return; // chưa cài bot: không gửi email hàng loạt cho mọi việc nhỏ
+    if (!t.telegram_chat_id && seenEmail.has(t.email)) return;
+    seenEmail.add(t.email);
     if (!t.telegram_chat_id) return emailFallback(t, 'Bạn chưa kết nối Telegram — vào trang quản lý → Khác → Kết nối Telegram để nhận thông báo nhanh hơn.');
     try {
       await tgSend(Number(t.telegram_chat_id), text, { url, urlLabel });
@@ -78,7 +84,7 @@ export async function notifyStaff(roomId: string | null, text: string, url?: str
       const msg = e instanceof Error ? e.message : String(e);
       console.error('[telegram]', t.id, msg);
       if (PERMANENT.test(msg)) {
-        await db.from('staff').update({ telegram_chat_id: null }).eq('id', t.id);
+        await db.from('staff').update({ telegram_chat_id: null }).eq('telegram_chat_id', Number(t.telegram_chat_id)); // gỡ mọi tài khoản gắn chat hỏng
         await db.from('audit_log').insert({ actor_staff_id: null, action: 'telegram_lost', entity: 'staff', entity_id: t.id, detail: { reason: msg.slice(0, 200) } });
       }
       await emailFallback(t, 'Telegram không gửi được (có thể bạn đã chặn hoặc xoá cuộc trò chuyện với bot). Vào trang quản lý → Khác → Kết nối Telegram để kết nối lại.');
