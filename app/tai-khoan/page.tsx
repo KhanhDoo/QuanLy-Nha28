@@ -11,8 +11,8 @@ export default async function Page({ searchParams }: { searchParams: { next?: st
   return (
     <main className="page">
       <h1 className="h1">Thông tin liên hệ</h1>
-      <p className="muted" style={{ margin: 0 }}>Đã đăng nhập: <b style={{ color: 'var(--ink)' }}>{c.email}</b></p>
-      <ContactForm next={next} name={c.full_name ?? ''} phone={c.phone ?? ''} />
+      <p className="muted" style={{ margin: 0 }}>Đã đăng nhập: <b style={{ color: 'var(--ink)' }}>{c.phone_verified ? c.phone : c.email}</b>{c.phone_verified && ' ✓ đã xác minh'}</p>
+      <ContactForm next={next} name={c.full_name ?? ''} phone={c.phone ?? ''} phoneLocked={!!c.phone_verified} />
     </main>
   );
 }

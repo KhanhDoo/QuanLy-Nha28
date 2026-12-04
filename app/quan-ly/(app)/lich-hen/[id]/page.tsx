@@ -48,7 +48,7 @@ export default async function BookingDetail({ params, searchParams }: { params: 
       )}
 
       <dl className="kv">
-        <dt>Điện thoại</dt><dd>{b.customer.phone ?? '—'}</dd>
+        <dt>Điện thoại</dt><dd>{b.customer.phone ?? '—'}{b.customer.phone_verified && <span className="chip ok" style={{ marginLeft: 8 }}>✓ đã xác minh</span>}</dd>
         <dt>Email</dt><dd>{b.customer.email ?? '—'}</dd>
         <dt>Ghi chú</dt><dd>{b.note ?? '—'}</dd>
         <dt>Vắng mặt</dt><dd>{b.customer.no_show_count ? <span style={{ color: 'var(--danger)' }}>{b.customer.no_show_count} lần</span> : 'Chưa lần nào'}</dd>

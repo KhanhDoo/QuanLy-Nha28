@@ -24,11 +24,11 @@ export interface StaffBooking {
   followup_done_at: Date | null;
   created_at: Date;
   room: { id: string; name: string; slug: string; address: string | null };
-  customer: { id: string; full_name: string | null; phone: string | null; email: string | null; no_show_count: number };
+  customer: { id: string; full_name: string | null; phone: string | null; email: string | null; no_show_count: number; phone_verified?: boolean };
 }
 
 const COLS: string = 'id,status,starts_at,ends_at,needs_owner_approval,call_attempts,call_result,last_call_at,viewing_result,viewing_note,note,source,reschedule_count,cancel_reason,cancelled_late,cancelled_by,cancel_kind,followup_done_at,created_at,' +
-  'room:rooms(id,name,slug,address),customer:customers(id,full_name,phone,email,no_show_count)';
+  'room:rooms(id,name,slug,address),customer:customers(id,full_name,phone,email,no_show_count,phone_verified)';
 
 const toBooking = (r: Record<string, unknown>): StaffBooking => ({
   ...(r as unknown as StaffBooking),

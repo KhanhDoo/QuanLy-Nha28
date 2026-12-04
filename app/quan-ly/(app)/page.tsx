@@ -50,7 +50,7 @@ export default async function Todo({ searchParams }: { searchParams: { ok?: stri
           <b>{b.customer.full_name ?? 'Khách'}</b>
           <span className="meta">
             <span className="room-pill">{b.room.name}</span>
-            {b.customer.phone && <span>{b.customer.phone}</span>}
+            {b.customer.phone && <span>{b.customer.phone}{b.customer.phone_verified ? ' ✓' : ''}</span>}
           </span>
           {(g === 'call' || g !== 'upcoming' || b.source === 'staff' || b.status === 'room_held' || b.call_result === 'confirmed') && (
             <span style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>

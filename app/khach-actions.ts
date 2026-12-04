@@ -41,7 +41,7 @@ export async function saveContact(_prev: FormState, form: FormData): Promise<For
   const phone = normPhone(String(form.get('phone') ?? ''));
   if (!name) return { error: bookingErrorMessage('NAME_REQUIRED') };
   if (!PHONE_RE.test(phone)) return { error: bookingErrorMessage('PHONE_INVALID') };
-  await createSupabaseAdmin().from('customers').update({ full_name: name, phone }).eq('id', c.id);
+  await createSupabaseAdmin().from('customers').update(c.phone_verified ? { full_name: name } : { full_name: name, phone }).eq('id', c.id);
   redirect(next);
 }
 
