@@ -76,7 +76,6 @@ export default async function RoomPage({ params }: { params: { slug: string } })
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           <div className="feat"><Icon name="bolt" size={24} /><div><b>Đặt lịch xem ngay</b><span className="muted">Chọn giờ trống là chốt luôn, không cần chờ duyệt.</span></div></div>
           <div className="feat"><Icon name="clock" size={24} /><div><b>Mỗi buổi xem 60 phút</b><span className="muted">Quản lý gọi nhắc bạn trước 1 giờ.</span></div></div>
-          <div className="feat"><Icon name="users" size={24} /><div><b>Đi một mình hoặc cùng 1 người</b><span className="muted">Không cần khai báo trước.</span></div></div>
         </div>
         {room.description && <><hr className="hr" /><p style={{ margin: 0, whiteSpace: 'pre-line' }}>{room.description}</p></>}
         {room.amenities.length > 0 && (
