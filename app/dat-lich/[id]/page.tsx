@@ -50,7 +50,7 @@ export default async function Review({ params, searchParams }: { params: { id: s
           {b.room.address && <div className="row-line"><div><b>Địa chỉ</b><span className="muted">{b.room.address}</span></div></div>}
         </section>
         <hr className="hr" />
-        <ConfirmForm bookingId={b.id} name={c.full_name ?? ''} phone={c.phone ?? ''} />
+        <ConfirmForm bookingId={b.id} name={c.full_name ?? ''} phone={c.phone ?? ''} phoneLocked={!!c.phone_verified} />
       </main>
     </div>
   );

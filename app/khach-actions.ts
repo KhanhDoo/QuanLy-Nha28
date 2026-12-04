@@ -65,7 +65,8 @@ export async function confirmBooking(_prev: FormState, form: FormData): Promise<
   const { data, error } = await db.rpc('confirm_booking', {
     p_booking: id, p_customer: c.id,
     p_full_name: String(form.get('full_name') ?? ''),
-    p_phone: normPhone(String(form.get('phone') ?? '')),
+    // Số đã xác minh (Telegram / SMS) không đổi được: luôn dùng số trong hồ sơ, bỏ qua số gửi từ trình duyệt.
+    p_phone: c.phone_verified && c.phone ? c.phone : normPhone(String(form.get('phone') ?? '')),
     p_note: String(form.get('note') ?? ''),
   });
   if (error) {

@@ -67,7 +67,6 @@ export default async function RoomPage({ params }: { params: { slug: string } })
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <h1 className="h1">{room.name}</h1>
           {facts && <p className="muted" style={{ margin: 0 }}>{facts}</p>}
-          {placeUrl(room) && <a className="u small" href={placeUrl(room)!} target="_blank" rel="noreferrer" style={{ alignSelf: 'flex-start' }}>Mở Google Maps</a>}
           {room.status === 'dang_giu' && room.held_until && (
             <p className="pill" style={{ color: 'var(--warning)', alignSelf: 'flex-start', margin: 0 }}>Phòng đang được giữ tới {fmtIsoDate(room.held_until)}</p>
           )}
