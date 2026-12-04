@@ -468,16 +468,24 @@ export async function revokeMySessions() {
 }
 
 // ------------------------------------------------------------------ Telegram
-export async function createTelegramLink() {
+/** Tạo mã kết nối (15 phút) và trả đường dẫn Telegram để trình duyệt mở ở tab mới. */
+export async function createTelegramLink(): Promise<{ url?: string; error?: string }> {
   const ctx = await requireStaff();
+  const bot = process.env.TELEGRAM_BOT_USERNAME?.replace(/^@/, '');
+  if (!bot) return { error: bookingErrorMessage('TELEGRAM_NOT_CONFIGURED') };
   const code = randomBytes(9).toString('base64url');
   const { error } = await createSupabaseAdmin().from('staff').update({
     telegram_link_code: code, telegram_link_expires: new Date(Date.now() + 15 * 60_000).toISOString(),
   }).eq('id', ctx.staff.id);
-  if (error) back('/quan-ly/tai-khoan', { loi: errCode(error) });
-  const bot = process.env.TELEGRAM_BOT_USERNAME?.replace(/^@/, '');
-  if (!bot) back('/quan-ly/tai-khoan', { loi: 'TELEGRAM_NOT_CONFIGURED' });
-  redirect(`https://t.me/${bot}?start=${code}`);
+  if (error) return { error: bookingErrorMessage(errCode(error)) };
+  return { url: `https://t.me/${bot}?start=${code}` };
+}
+
+/** Trang Khác hỏi định kỳ xem đã bấm Start trong Telegram chưa. */
+export async function telegramLinked(): Promise<boolean> {
+  const ctx = await requireStaff();
+  const { data } = await createSupabaseAdmin().from('staff').select('telegram_chat_id').eq('id', ctx.staff.id).maybeSingle();
+  return !!data?.telegram_chat_id;
 }
 
 export async function unlinkTelegram() {

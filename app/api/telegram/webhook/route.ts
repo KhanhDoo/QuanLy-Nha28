@@ -4,6 +4,7 @@ import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { inBackground } from '@/lib/notify/background';
 import { emailCustomerNewMessage } from '@/lib/notify/events';
 import { parseThreadRef, tgSend } from '@/lib/notify/telegram';
+import { siteUrl } from '@/lib/env';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,7 +44,8 @@ export async function POST(req: NextRequest) {
     // Một tài khoản Telegram có thể gắn nhiều tài khoản quản lý (ví dụ chủ nhà kiêm quản lý); thông báo không bị gửi trùng.
     await db.from('staff').update({ telegram_chat_id: chatId, telegram_link_code: null, telegram_link_expires: null }).eq('id', s.id);
     await db.from('audit_log').insert({ actor_staff_id: s.id, action: 'telegram_linked', entity: 'staff', entity_id: s.id });
-    await tgSend(chatId, `✅ Đã kết nối${s.full_name ? `, ${s.full_name}` : ''}! Bạn sẽ nhận báo lịch mới, lịch huỷ, nhắc gọi khách và tin nhắn của khách tại đây.\n\nMuốn trả lời khách: bấm giữ tin nhắn → Reply.`);
+    await tgSend(chatId, `✅ Đã kết nối${s.full_name ? `, ${s.full_name}` : ''}! Bạn sẽ nhận báo lịch mới, lịch huỷ, nhắc gọi khách và tin nhắn của khách tại đây.\n\nMuốn trả lời khách: bấm giữ tin nhắn → Reply.`,
+      { url: `${siteUrl()}/quan-ly/tai-khoan?ok=${encodeURIComponent('Đã kết nối Telegram')}`, urlLabel: '↩ Quay lại trang quản lý' });
     return NextResponse.json({ ok: true });
   }
 

@@ -6,7 +6,8 @@ import { telegramEnabled } from '@/lib/notify/telegram';
 import { Submit } from '@/app/components/submit';
 import { Icon } from '@/app/components/icons';
 import { Flash, Head } from '../../_ui/bits';
-import { createTelegramLink, revokeMySessions, unlinkTelegram } from '../actions';
+import { revokeMySessions, unlinkTelegram } from '../actions';
+import { TelegramConnect } from './telegram-connect';
 import { signOut } from '../../actions';
 
 export const metadata = { title: 'Khác' };
@@ -45,10 +46,7 @@ export default async function More({ searchParams }: { searchParams: { ok?: stri
           : me?.telegram_chat_id ? (
             <form action={unlinkTelegram}><Submit className="btn btn-sm">Ngắt kết nối</Submit></form>
           ) : (
-            <form action={createTelegramLink}>
-              <Submit className="btn btn-primary btn-sm">Kết nối Telegram</Submit>
-              <span className="small muted" style={{ display: 'block', marginTop: 6 }}>Mở Telegram → bấm <b>Start</b> trong vòng 15 phút.</span>
-            </form>
+            <TelegramConnect />
           )}
       </section>
 
