@@ -1,7 +1,9 @@
 import { requireStaff } from '@/lib/auth/server';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { roomScope } from '@/lib/staff/scope';
+import Link from 'next/link';
 import { StaffNav } from './nav';
+import { telegramEnabled } from '@/lib/notify/telegram';
 import { todoGroup } from '@/lib/staff/todo';
 import { listFollowups } from '@/lib/staff/queries';
 
@@ -16,7 +18,9 @@ export default async function StaffLayout({ children }: { children: React.ReactN
   let urgentQ = db.from('bookings').select('starts_at, needs_owner_approval, call_result, call_attempts').in('status', ['confirmed', 'room_held'])
     .gte('starts_at', new Date(now - 3 * 86400_000).toISOString()).lte('starts_at', new Date(now + 14 * 86400_000).toISOString());
   if (scope) urgentQ = urgentQ.in('room_id', scope);
-  const [meta, unread, active, follow] = await Promise.all([db.from('app_meta').select('value').eq('key', 'schema_version').maybeSingle(), unreadQ, urgentQ, listFollowups(ctx)]);
+  const [meta, unread, active, follow, me] = await Promise.all([db.from('app_meta').select('value').eq('key', 'schema_version').maybeSingle(), unreadQ, urgentQ, listFollowups(ctx),
+    db.from('staff').select('telegram_chat_id').eq('id', ctx.staff.id).maybeSingle()]);
+  const tgMissing = telegramEnabled() && !me.error && !me.data?.telegram_chat_id;
   const urgent = (active.data ?? []).filter((b) => {
     const g = todoGroup({ status: 'confirmed', starts_at: new Date(b.starts_at as string), needs_owner_approval: !!b.needs_owner_approval, call_attempts: (b.call_attempts as number) ?? 0, call_result: (b.call_result as string) ?? null }, new Date(now), ctx.staff.role === 'owner');
     return g && g !== 'upcoming';
@@ -24,6 +28,11 @@ export default async function StaffLayout({ children }: { children: React.ReactN
   const upgraded = !meta.error && Number(meta.data?.value ?? 0) >= 3;
   return (
     <div className="staff">
+      {upgraded && tgMissing && (
+        <Link href="/quan-ly/tai-khoan" className="tg-warn">
+          <b>Telegram chưa kết nối</b> — bạn đang nhận thông báo qua email (chậm hơn). Bấm để kết nối lại.
+        </Link>
+      )}
       {upgraded ? children : (
         <main className="staff-body">
           <h1 className="h1">Cần nâng cấp cơ sở dữ liệu</h1>

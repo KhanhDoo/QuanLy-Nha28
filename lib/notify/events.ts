@@ -34,8 +34,15 @@ const info = (b: BookingRow): BookingInfo => {
 
 /** Chat Telegram của chủ nhà và quản lý được giao phòng này (đã kết nối Telegram). */
 export async function staffChatsForRoom(roomId: string | null): Promise<number[]> {
+  return (await staffForRoom(roomId)).filter((s) => s.telegram_chat_id).map((s) => Number(s.telegram_chat_id));
+}
+
+interface StaffTarget { id: string; role: string; email: string; telegram_chat_id: number | null }
+
+/** Chủ nhà + quản lý được giao phòng (đang có quyền). */
+async function staffForRoom(roomId: string | null): Promise<StaffTarget[]> {
   const db = createSupabaseAdmin();
-  const { data: staff } = await db.from('staff').select('id, role, telegram_chat_id').eq('active', true).not('telegram_chat_id', 'is', null);
+  const { data: staff } = await db.from('staff').select('id, role, email, telegram_chat_id').eq('active', true);
   if (!staff?.length) return [];
   const managers = staff.filter((s) => s.role !== 'owner').map((s) => s.id);
   let assigned = new Set<string>();
@@ -43,13 +50,40 @@ export async function staffChatsForRoom(roomId: string | null): Promise<number[]
     const { data } = await db.from('staff_rooms').select('staff_id').eq('room_id', roomId).in('staff_id', managers);
     assigned = new Set((data ?? []).map((r) => r.staff_id as string));
   }
-  return staff.filter((s) => s.role === 'owner' || assigned.has(s.id)).map((s) => Number(s.telegram_chat_id));
+  return (staff as StaffTarget[]).filter((s) => s.role === 'owner' || assigned.has(s.id));
 }
 
+/** Lỗi Telegram vĩnh viễn: người nhận đã chặn bot / xoá cuộc trò chuyện / tài khoản bị xoá. */
+const PERMANENT = /blocked by the user|chat not found|user is deactivated|bot was kicked|Forbidden/i;
+
+/**
+ * Báo quản lý qua Telegram. Không ai bị bỏ lỡ: người chưa kết nối Telegram, hoặc Telegram từ chối gửi
+ * (đã chặn bot…), sẽ nhận EMAIL cùng nội dung; kết nối hỏng được tự ngắt để trang quản lý cảnh báo.
+ */
 export async function notifyStaff(roomId: string | null, text: string, url?: string, urlLabel = 'Mở trên web') {
-  if (!telegramEnabled()) return;
-  const chats = await staffChatsForRoom(roomId);
-  await Promise.all(chats.map((c) => tgSend(c, text, { url, urlLabel }).catch((e) => console.error('[telegram]', e))));
+  const targets = await staffForRoom(roomId);
+  const db = createSupabaseAdmin();
+  const mailer = createEmailSender();
+  const emailFallback = async (t: StaffTarget, why: string) => {
+    const body = `${text}\n\n${url ? `${urlLabel}: ${url}\n\n` : ''}(${why})`;
+    await mailer.send({ to: t.email, subject: `Nhà 28 · ${text.split('\n')[0].replace(/^[^\p{L}\d]+/u, '').slice(0, 80)}`, text: body })
+      .catch((e) => console.error('[thông báo] email thay thế lỗi', e));
+  };
+  await Promise.all(targets.map(async (t) => {
+    if (!telegramEnabled()) return; // chưa cài bot: không gửi email hàng loạt cho mọi việc nhỏ
+    if (!t.telegram_chat_id) return emailFallback(t, 'Bạn chưa kết nối Telegram — vào trang quản lý → Khác → Kết nối Telegram để nhận thông báo nhanh hơn.');
+    try {
+      await tgSend(Number(t.telegram_chat_id), text, { url, urlLabel });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      console.error('[telegram]', t.id, msg);
+      if (PERMANENT.test(msg)) {
+        await db.from('staff').update({ telegram_chat_id: null }).eq('id', t.id);
+        await db.from('audit_log').insert({ actor_staff_id: null, action: 'telegram_lost', entity: 'staff', entity_id: t.id, detail: { reason: msg.slice(0, 200) } });
+      }
+      await emailFallback(t, 'Telegram không gửi được (có thể bạn đã chặn hoặc xoá cuộc trò chuyện với bot). Vào trang quản lý → Khác → Kết nối Telegram để kết nối lại.');
+    }
+  }));
 }
 
 async function emailCustomer(b: BookingRow, m: Mail) {
