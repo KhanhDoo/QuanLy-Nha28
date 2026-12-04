@@ -33,9 +33,11 @@ const extras = (b: BookingInfo) => [...(b.calendarUrl ? [{ label: 'Thêm vào Go
 const lines = (b: BookingInfo): [string, string][] => [['Phòng', b.room], ['Thời gian', `${b.when} (60 phút)`], ...(b.address ? [['Địa chỉ', b.address] as [string, string]] : [])];
 
 export const mails = {
-  confirmed: (b: BookingInfo, needsApproval: boolean) => mail(`Đã đặt lịch xem ${b.room} · ${b.when}`, {
-    title: needsApproval ? 'Đã nhận lịch, chờ chủ nhà xác nhận' : 'Lịch xem phòng đã được chốt',
-    intro: needsApproval ? 'Chủ nhà sẽ xác nhận lịch này sớm và báo lại cho bạn.' : 'Hẹn gặp bạn đúng giờ. Quản lý sẽ gọi nhắc trước 1 giờ.',
+  confirmed: (b: BookingInfo, needsApproval: boolean, deadline?: string) => mail(needsApproval ? `Đã gửi yêu cầu xem ${b.room} · chờ chủ nhà xác nhận` : `Đã đặt lịch xem ${b.room} · ${b.when}`, {
+    title: needsApproval ? 'Đã gửi yêu cầu xem phòng' : 'Lịch xem phòng đã được chốt',
+    intro: needsApproval
+      ? `Lịch này cần chủ nhà xác nhận. Chủ nhà sẽ phản hồi trước ${deadline ?? 'trong vòng 2 giờ'} (trong khung 08:00–21:00). Nếu chưa được xác nhận trước giờ đó, yêu cầu tự huỷ để bạn chọn giờ khác.`
+      : 'Hẹn gặp bạn đúng giờ. Quản lý sẽ gọi nhắc trước 1 giờ.',
     lines: lines(b), cta: { label: 'Xem, đổi hoặc huỷ lịch', url: b.url }, links: extras(b),
     foot: 'Đổi hoặc huỷ trước giờ xem ít nhất 2 giờ để không bị ghi là huỷ muộn. Người dẫn chờ tối đa 15 phút.',
   }),
@@ -49,6 +51,10 @@ export const mails = {
   cancelledByStaff: (b: BookingInfo, reason: string) => mail(`Lịch xem ${b.room} đã bị huỷ`, {
     title: 'Lịch xem phòng đã bị huỷ', intro: `Quản lý đã huỷ lịch này. Lý do: ${reason}. Xin lỗi vì sự bất tiện.`, lines: lines(b),
     cta: { label: 'Nhắn quản lý', url: b.url },
+  }),
+  approvalTimeout: (b: BookingInfo) => mail(`Yêu cầu xem ${b.room} đã hết hạn chờ xác nhận`, {
+    title: 'Chủ nhà chưa kịp xác nhận', intro: 'Rất tiếc, chủ nhà chưa xác nhận kịp yêu cầu xem phòng của bạn nên yêu cầu đã tự huỷ. Bạn có thể chọn giờ khác hoặc nhắn quản lý.',
+    lines: lines(b), cta: { label: 'Chọn giờ khác', url: b.url },
   }),
   approved: (b: BookingInfo) => mail(`Chủ nhà đã xác nhận lịch xem ${b.room}`, {
     title: 'Chủ nhà đã xác nhận lịch', intro: 'Hẹn gặp bạn đúng giờ.', lines: lines(b), cta: { label: 'Xem lịch hẹn', url: b.url }, links: extras(b),

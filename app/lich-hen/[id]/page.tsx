@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { requireCustomer } from '@/lib/auth/customer';
 import { getActiveBookingForRoom, getBookingForCustomer } from '@/lib/booking/queries';
-import { CHANGE_CUTOFF_MS, fmtDay, fmtTime } from '@/lib/booking/time';
+import { CHANGE_CUTOFF_MS, fmtDateTime, fmtDay, fmtTime } from '@/lib/booking/time';
+import { approvalDeadline } from '@/lib/booking/approval';
 import { Icon } from '@/app/components/icons';
 import { CancelForm } from './cancel-form';
 import { BookingExtras } from '@/app/components/booking-extras';
@@ -38,7 +39,7 @@ export default async function Detail({ params, searchParams }: { params: { id: s
           <div style={{ fontSize: 24, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{fmtTime(b.starts_at)} · {fmtDay(b.starts_at)}</div>
           <div style={{ opacity: 0.8 }}>{b.room.name}{active ? ' · quản lý gọi nhắc trước 1 giờ' : ''}</div>
         </div>
-        {active && <BookingExtras id={b.id} room={b.room.name} start={b.starts_at} end={b.ends_at} address={b.room.address} />}
+        {active && !b.needs_owner_approval && <BookingExtras id={b.id} room={b.room.name} start={b.starts_at} end={b.ends_at} address={b.room.address} />}
         {b.room.address && <div className="row-line"><div><b>Địa chỉ</b><span className="muted">{b.room.address}</span></div></div>}
         {b.note && <div className="row-line"><div><b>Ghi chú</b><span className="muted">{b.note}</span></div></div>}
         <Link className="btn" href={`/p/${b.room.slug}/nhan-tin`}>Nhắn quản lý</Link>
@@ -48,6 +49,9 @@ export default async function Detail({ params, searchParams }: { params: { id: s
         {b.status === 'cancelled' && (current
           ? <Link className="btn btn-primary" href={`/lich-hen/${current.id}`}>Xem lịch hiện tại của bạn ({fmtTime(current.starts_at)} · {fmtDay(current.starts_at)})</Link>
           : !/cho thuê|sửa chữa/.test(b.cancel_reason ?? '') && <Link className="btn btn-primary" href={`/p/${b.room.slug}/chon-gio`}>Đặt lại lịch xem phòng này</Link>)}
+        {active && b.needs_owner_approval && b.created_at && (
+          <p className="note" style={{ margin: 0, color: 'var(--warning)' }}>Đang chờ chủ nhà xác nhận — chủ nhà sẽ phản hồi <b>trước {fmtDateTime(approvalDeadline(new Date(b.created_at), b.starts_at))}</b>. Nếu chưa được xác nhận trước giờ đó, yêu cầu tự huỷ để bạn chọn giờ khác.</p>
+        )}
         {b.status === 'room_held' && <p className="note" style={{ margin: 0, color: 'var(--warning)' }}>Phòng đang được giữ cho một khách khác. Nếu khách đó không thuê, lịch của bạn tự khôi phục đúng giờ cũ và bạn nhận email báo. Bạn vẫn có thể huỷ lịch hoặc nhắn quản lý.</p>}
         {active && (
           <>

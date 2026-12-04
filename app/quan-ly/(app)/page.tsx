@@ -4,7 +4,8 @@ import { listFollowups, listStaffBookings, type StaffBooking } from '@/lib/staff
 import { FollowupList } from '../_ui/followups';
 import { todoGroup, callDue, type TodoGroup } from '@/lib/staff/todo';
 import { allowed } from '@/lib/staff/scope';
-import { dayKey, fmtDay, fmtTime } from '@/lib/booking/time';
+import { dayKey, fmtDate, fmtDay, fmtTime } from '@/lib/booking/time';
+import { approvalDeadline } from '@/lib/booking/approval';
 import { Icon } from '@/app/components/icons';
 import { Flash, Head } from '../_ui/bits';
 import { AutoRefresh } from '@/app/components/auto-refresh';
@@ -14,7 +15,7 @@ export const dynamic = 'force-dynamic';
 
 const GROUPS: { key: TodoGroup; title: string; hint: string }[] = [
   { key: 'result', title: 'Cần ghi kết quả', hint: 'Đã tới giờ xem — ghi khách đã xem hay vắng mặt.' },
-  { key: 'approve', title: 'Cần chủ nhà xác nhận', hint: 'Khách từng vắng mặt đặt lịch mới.' },
+  { key: 'approve', title: 'Cần chủ nhà xác nhận', hint: 'Khách từng vắng mặt — xác nhận trong 2 giờ (08:00–21:00), quá hạn lịch tự huỷ.' },
   { key: 'call', title: 'Cần gọi nhắc', hint: 'Gọi khách trước giờ xem 1 giờ.' },
   { key: 'upcoming', title: 'Sắp tới', hint: '' },
 ];
@@ -54,7 +55,7 @@ export default async function Todo({ searchParams }: { searchParams: { ok?: stri
           {(g === 'call' || g !== 'upcoming' || b.source === 'staff' || b.status === 'room_held' || b.call_result === 'confirmed') && (
             <span style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
               {g === 'result' && <span className="chip bad">Đã tới giờ · ghi kết quả</span>}
-              {g === 'approve' && <span className="chip warn">Khách từng vắng · cần duyệt</span>}
+              {g === 'approve' && (() => { const dl = approvalDeadline(b.created_at, b.starts_at); return <span className={`chip ${dl < now ? 'bad' : 'warn'}`}>{dl < now ? 'Quá hạn duyệt' : `Duyệt trước ${fmtTime(dl)} ${dayKey(dl) === today ? '' : fmtDate(dl)}`}</span>; })()}
               {g === 'call' && (callDue(b, now) ? <span className="chip bad">Tới giờ gọi nhắc</span> : b.call_attempts > 0 ? <span className="chip warn">Đã gọi {b.call_attempts} lần</span> : <span className="chip brand">Gọi trước 1 giờ</span>)}
               {g === 'upcoming' && b.call_result === 'confirmed' && <span className="chip ok">Khách đã xác nhận</span>}
               {b.status === 'room_held' && <span className="chip warn">Tạm hoãn · phòng đang giữ</span>}

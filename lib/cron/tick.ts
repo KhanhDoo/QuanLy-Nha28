@@ -5,7 +5,8 @@ import { dayKey, fmtDay, fmtTime } from '@/lib/booking/time';
 import { createEmailSender } from '@/lib/notify/email';
 import { mails } from '@/lib/notify/templates';
 import { mapsUrl } from '@/lib/booking/links';
-import { notifyStaff } from '@/lib/notify/events';
+import { bookingEvent, notifyStaff } from '@/lib/notify/events';
+import { approvalDeadline } from '@/lib/booking/approval';
 import { tgSend, telegramEnabled } from '@/lib/notify/telegram';
 
 const VN = 7 * 3600_000;
@@ -64,6 +65,24 @@ export async function runTick(now: Date) {
     await db.from('bookings').update({ customer_reminded_at: now.toISOString() }).eq('id', b.id);
   }
   out.customer_reminders = reminded;
+
+  // 3b) Lịch chờ chủ nhà xác nhận (BR-26): nhắc trước hạn 1 giờ; quá hạn thì tự huỷ và báo khách.
+  const { data: pending, error: pendErr } = await db.from('bookings').select('id, created_at, starts_at, approval_reminded_at, room:rooms(id, name), customer:customers(full_name, phone)')
+    .eq('needs_owner_approval', true).in('status', ['confirmed', 'room_held']).gt('starts_at', now.toISOString()).limit(100);
+  let timedOut = 0, approvalReminders = 0;
+  for (const b of (pendErr ? [] : pending ?? []) as unknown as { id: string; created_at: string; starts_at: string; approval_reminded_at: string | null; room: { id: string; name: string }; customer: { full_name: string | null; phone: string | null } }[]) {
+    const dl = approvalDeadline(new Date(b.created_at), new Date(b.starts_at));
+    if (now >= dl) {
+      const { data: done } = await db.from('bookings').update({ status: 'cancelled', cancelled_by: 'system', cancel_reason: 'Chủ nhà chưa xác nhận kịp' })
+        .eq('id', b.id).eq('needs_owner_approval', true).in('status', ['confirmed', 'room_held']).select('id');
+      if (done?.length) { timedOut++; await bookingEvent(b.id, 'approval_timeout'); }
+    } else if (!b.approval_reminded_at && dl.getTime() - now.getTime() <= 60 * 60_000) {
+      await notifyStaff(b.room.id, `⏰ Còn dưới 1 giờ để xác nhận lịch của khách từng vắng mặt: ${b.customer.full_name ?? 'Khách'}${b.customer.phone ? ` · ${b.customer.phone}` : ''}\n${b.room.name} · ${fmtTime(new Date(b.starts_at))} ${fmtDay(new Date(b.starts_at))}\nHạn: ${fmtTime(dl)} — quá hạn lịch tự huỷ.`, `${siteUrl()}/quan-ly/lich-hen/${b.id}`, 'Xác nhận ngay');
+      await db.from('bookings').update({ approval_reminded_at: now.toISOString() }).eq('id', b.id);
+      approvalReminders++;
+    }
+  }
+  out.approval_timeouts = timedOut; out.approval_reminders = approvalReminders;
 
   // 4) Buổi sáng (07–10 giờ): tóm tắt lịch hôm nay cho quản lý, mỗi ngày một lần.
   const today = dayKey(now);

@@ -1071,6 +1071,12 @@ update public.bookings b set needs_owner_approval = true
 insert into public.app_meta (key, value) values ('schema_version', '7')
 on conflict (key) do update set value = excluded.value, updated_at = now();
 
+-- ===== supabase/migrations/20261204000008_approval_deadline.sql =====
+-- Nhà 28 · Hạn chủ nhà xác nhận lịch của khách từng vắng mặt (2 giờ trong khung 08:00–21:00). Chạy được nhiều lần.
+alter table public.bookings add column if not exists approval_reminded_at timestamptz;
+insert into public.app_meta (key, value) values ('schema_version', '8')
+on conflict (key) do update set value = excluded.value, updated_at = now();
+
 -- ===== supabase/seed-demo.sql =====
 -- Dữ liệu mẫu cho bản demo: 2 phòng và lịch rảnh 7 ngày tới (09:00, 10:30, 13:30, 15:00, 16:30, 18:00 giờ Việt Nam).
 -- Chạy trong Supabase → SQL Editor sau khi đã chạy các file migrations. Chạy lại được nhiều lần.

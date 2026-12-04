@@ -4,6 +4,7 @@ import { requireStaff } from '@/lib/auth/server';
 import { customerHistory, getStaffBooking } from '@/lib/staff/queries';
 import { allowed } from '@/lib/staff/scope';
 import { fmtDay, fmtTime } from '@/lib/booking/time';
+import { approvalDeadline } from '@/lib/booking/approval';
 import { Submit } from '@/app/components/submit';
 import { Icon } from '@/app/components/icons';
 import { Flash, Head, StatusChip, CALL_RESULT, VIEW_RESULT } from '../../../_ui/bits';
@@ -70,7 +71,7 @@ export default async function BookingDetail({ params, searchParams }: { params: 
       {active && b.needs_owner_approval && allowed(ctx, 'approve_no_show', b.room.id) && (
         <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <b>Khách từng vắng mặt {b.customer.no_show_count} lần</b>
-          <span className="small muted">Xác nhận để giữ lịch, hoặc huỷ lịch (khách nhận email báo huỷ).</span>
+          <span className="small muted">Xác nhận để giữ lịch, hoặc huỷ lịch (khách nhận email báo huỷ). <b style={{ color: 'var(--warning)' }}>Hạn xác nhận: {fmtTime(approvalDeadline(b.created_at, b.starts_at))} {fmtDay(approvalDeadline(b.created_at, b.starts_at))}</b> — quá hạn lịch tự huỷ.</span>
           <div className="btn-row">
             <form action={approveBooking}>{hidden}<Submit className="btn btn-primary btn-sm">Xác nhận lịch</Submit></form>
             <form action={staffCancel}>{hidden}<input type="hidden" name="reason" value="Chủ nhà không xác nhận (khách từng vắng mặt)" /><Submit className="btn btn-sm btn-danger" confirm="Huỷ lịch này?">Không nhận</Submit></form>
