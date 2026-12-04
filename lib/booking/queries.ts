@@ -75,7 +75,7 @@ export async function listSlots(roomId: string, customerId: string | null, now =
   return computeSlotViews(live, bookings ?? [], customerId, now);
 }
 
-const BOOKING_COLS = 'id, status, starts_at, ends_at, hold_expires_at, note, needs_owner_approval, reschedule_count, cancelled_late, cancel_reason, cancelled_by, created_at, room:rooms(id, slug, name, address, price_vnd, area_m2, room_photos(storage_path, sort))';
+const BOOKING_COLS = 'id, status, starts_at, ends_at, hold_expires_at, note, needs_owner_approval, reschedule_count, cancelled_late, cancel_reason, cancelled_by, created_at, room:rooms(id, slug, name, address, map_url, map_lat, map_lng, price_vnd, area_m2, room_photos(storage_path, sort))';
 
 /** Ảnh bìa = ảnh có thứ tự nhỏ nhất. */
 export function coverUrl(photos: { storage_path: string; sort: number }[] | null | undefined): string | null {

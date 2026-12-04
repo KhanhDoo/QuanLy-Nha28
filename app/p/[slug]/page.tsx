@@ -8,7 +8,7 @@ import { fmtDay, fmtTime, fmtIsoDate } from '@/lib/booking/time';
 import { formatVnd } from '@/lib/booking/time';
 import { Icon } from '@/app/components/icons';
 import { ShareButton } from '@/app/components/share-button';
-import { mapsUrl } from '@/lib/booking/links';
+import { placeEmbed, placeUrl } from '@/lib/booking/links';
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const r = await getRoomBySlug(params.slug);
@@ -67,7 +67,7 @@ export default async function RoomPage({ params }: { params: { slug: string } })
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <h1 className="h1">{room.name}</h1>
           {facts && <p className="muted" style={{ margin: 0 }}>{facts}</p>}
-          {room.address && <a className="u small" href={mapsUrl(room.address)} target="_blank" rel="noreferrer" style={{ alignSelf: 'flex-start' }}>Xem bản đồ</a>}
+          {placeUrl(room) && <a className="u small" href={placeUrl(room)!} target="_blank" rel="noreferrer" style={{ alignSelf: 'flex-start' }}>Mở Google Maps</a>}
           {room.status === 'dang_giu' && room.held_until && (
             <p className="pill" style={{ color: 'var(--warning)', alignSelf: 'flex-start', margin: 0 }}>Phòng đang được giữ tới {fmtIsoDate(room.held_until)}</p>
           )}
@@ -78,6 +78,16 @@ export default async function RoomPage({ params }: { params: { slug: string } })
           <div className="feat"><Icon name="clock" size={24} /><div><b>Mỗi buổi xem 60 phút</b><span className="muted">Quản lý gọi nhắc bạn trước 1 giờ.</span></div></div>
         </div>
         {room.description && <><hr className="hr" /><p style={{ margin: 0, whiteSpace: 'pre-line' }}>{room.description}</p></>}
+        {placeEmbed(room) && (
+          <><hr className="hr" />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <b>Vị trí</b>
+              <iframe title={`Bản đồ ${room.name}`} src={placeEmbed(room)!} loading="lazy" referrerPolicy="no-referrer-when-downgrade"
+                style={{ width: '100%', height: 240, border: 0, borderRadius: 12, background: 'var(--surface-sunken)' }} />
+              {placeUrl(room) && <a className="btn btn-sm" href={placeUrl(room)!} target="_blank" rel="noreferrer">Chỉ đường bằng Google Maps</a>}
+            </div>
+          </>
+        )}
         {room.amenities.length > 0 && (
           <>
             <hr className="hr" />

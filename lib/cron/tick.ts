@@ -2,9 +2,10 @@ import 'server-only';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { siteUrl } from '@/lib/env';
 import { dayKey, fmtDay, fmtTime } from '@/lib/booking/time';
+import { sendToCustomer } from '@/lib/notify/events';
 import { createEmailSender } from '@/lib/notify/email';
 import { mails } from '@/lib/notify/templates';
-import { mapsUrl } from '@/lib/booking/links';
+import { placeUrl } from '@/lib/booking/links';
 import { bookingEvent, notifyStaff } from '@/lib/notify/events';
 import { approvalDeadline } from '@/lib/booking/approval';
 import { tgSend, telegramEnabled } from '@/lib/notify/telegram';
@@ -21,8 +22,8 @@ async function setMeta(key: string, value: string) {
   await createSupabaseAdmin().from('app_meta').upsert({ key, value, updated_at: new Date().toISOString() });
 }
 
-type Row = { id: string; starts_at: string; call_result: string | null; room: { id: string; name: string; address: string | null }; customer: { full_name: string | null; phone: string | null; email: string | null } };
-const COLS = 'id, starts_at, call_result, room:rooms(id, name, address), customer:customers(full_name, phone, email)';
+type Row = { id: string; starts_at: string; call_result: string | null; room: { id: string; name: string; address: string | null; map_url: string | null; map_lat: number | null; map_lng: number | null }; customer: { full_name: string | null; phone: string | null; email: string | null; telegram_chat_id: number | null } };
+const COLS = 'id, starts_at, call_result, room:rooms(id, name, address, map_url, map_lat, map_lng), customer:customers(full_name, phone, email, telegram_chat_id)';
 
 /**
  * Một lượt việc tự động. Chạy lại nhiều lần không gửi trùng (đánh dấu đã gửi trong cơ sở dữ liệu).
@@ -57,10 +58,10 @@ export async function runTick(now: Date) {
   let reminded = 0;
   const mailer = createEmailSender();
   for (const b of (toRemind ?? []) as unknown as Row[]) {
-    if (b.customer.email) {
+    if (b.customer.email || b.customer.telegram_chat_id) {
       const d = new Date(b.starts_at);
-      const mm = mails.reminder({ room: b.room.name, when: `${fmtTime(d)}, ${fmtDay(d)}`, address: b.room.address, url: `${siteUrl()}/lich-hen/${b.id}`, mapUrl: b.room.address ? mapsUrl(b.room.address) : undefined });
-      try { await mailer.send({ to: b.customer.email, subject: mm.subject, text: mm.text, html: mm.html }); reminded++; } catch (e) { console.error('[cron] email nhắc', e); }
+      const mm = mails.reminder({ room: b.room.name, when: `${fmtTime(d)}, ${fmtDay(d)}`, address: b.room.address, url: `${siteUrl()}/lich-hen/${b.id}`, mapUrl: placeUrl(b.room) ?? undefined });
+      if (await sendToCustomer(b.customer, mm, `${siteUrl()}/lich-hen/${b.id}`)) reminded++;
     }
     await db.from('bookings').update({ customer_reminded_at: now.toISOString() }).eq('id', b.id);
   }

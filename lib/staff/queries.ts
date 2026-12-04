@@ -71,6 +71,7 @@ export interface StaffRoom {
   id: string; slug: string; name: string; area_m2: number | null; price_vnd: number | null; deposit_months: number | null;
   electricity_vnd_kwh: number | null; water_vnd_person: number | null; service_fee_vnd: number | null; internet_vnd: number | null;
   parking_vnd: number | null; amenities: string[]; description: string | null; address: string | null;
+  map_url?: string | null; map_lat?: number | null; map_lng?: number | null;
   status: 'trong' | 'dang_giu' | 'da_thue' | 'dang_sua'; held_until: string | null; link_enabled: boolean;
   room_photos?: { id: string; storage_path: string; sort: number }[];
 }

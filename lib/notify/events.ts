@@ -6,18 +6,18 @@ import { approvalDeadline } from '@/lib/booking/approval';
 import { createEmailSender } from './email';
 import { mails, type BookingInfo, type Mail } from './templates';
 import { tgSend, telegramEnabled, threadRef } from './telegram';
-import { googleCalendarUrl, mapsUrl } from '@/lib/booking/links';
+import { googleCalendarUrl, placeUrl } from '@/lib/booking/links';
 
 interface BookingRow {
   id: string; status: string; starts_at: string; created_at: string; needs_owner_approval: boolean; cancel_reason: string | null; note: string | null;
   source: string; call_attempts: number;
-  room: { id: string; name: string; address: string | null; slug: string };
-  customer: { id: string; full_name: string | null; phone: string | null; email: string | null; no_show_count: number };
+  room: { id: string; name: string; address: string | null; slug: string; map_url: string | null; map_lat: number | null; map_lng: number | null };
+  customer: { id: string; full_name: string | null; phone: string | null; email: string | null; no_show_count: number; telegram_chat_id: number | null };
 }
 
 async function loadBooking(id: string): Promise<BookingRow | null> {
   const { data } = await createSupabaseAdmin().from('bookings')
-    .select('id,status,starts_at,created_at,needs_owner_approval,cancel_reason,note,source,call_attempts,room:rooms(id,name,address,slug),customer:customers(id,full_name,phone,email,no_show_count)')
+    .select('id,status,starts_at,created_at,needs_owner_approval,cancel_reason,note,source,call_attempts,room:rooms(id,name,address,slug,map_url,map_lat,map_lng),customer:customers(id,full_name,phone,email,no_show_count,telegram_chat_id)')
     .eq('id', id).maybeSingle();
   return (data as unknown as BookingRow) ?? null;
 }
@@ -28,7 +28,7 @@ const info = (b: BookingRow): BookingInfo => {
   return {
     room: b.room.name, when: when(b.starts_at), address: b.room.address, url: `${siteUrl()}/lich-hen/${b.id}`,
     calendarUrl: googleCalendarUrl({ title: `Xem ${b.room.name} · Nhà 28`, start, end: new Date(start.getTime() + 3600_000), location: b.room.address, details: `Đổi hoặc huỷ: ${siteUrl()}/lich-hen/${b.id}` }),
-    mapUrl: b.room.address ? mapsUrl(b.room.address) : undefined,
+    mapUrl: placeUrl(b.room) ?? undefined,
   };
 };
 
@@ -92,9 +92,18 @@ export async function notifyStaff(roomId: string | null, text: string, url?: str
   }));
 }
 
+/** Báo khách: email (nếu có) và Telegram (khách đăng nhập bằng Telegram). */
+export async function sendToCustomer(c: { email: string | null; telegram_chat_id?: number | null }, m: Mail, url?: string, urlLabel = 'Mở lịch hẹn') {
+  const jobs: Promise<unknown>[] = [];
+  if (c.email) jobs.push(createEmailSender().send({ to: c.email, subject: m.subject, text: m.text, html: m.html }));
+  if (c.telegram_chat_id && telegramEnabled()) jobs.push(tgSend(c.telegram_chat_id, `${m.subject}\n\n${m.text}`, url ? { url, urlLabel } : {}));
+  const res = await Promise.allSettled(jobs);
+  res.forEach((r) => { if (r.status === 'rejected') console.error('[báo khách]', r.reason); });
+  return res.some((r) => r.status === 'fulfilled');
+}
+
 async function emailCustomer(b: BookingRow, m: Mail) {
-  if (!b.customer.email) return;
-  await createEmailSender().send({ to: b.customer.email, subject: m.subject, text: m.text, html: m.html });
+  await sendToCustomer(b.customer, m, `${siteUrl()}/lich-hen/${b.id}`);
 }
 
 export type BookingEvent = 'approval_timeout' | 'confirmed' | 'rescheduled' | 'cancelled_by_customer' | 'cancelled_by_staff' | 'approved' | 'booked_by_staff' | 'held' | 'restored';
@@ -164,13 +173,12 @@ export async function forwardCustomerMessage(customerId: string, roomId: string 
 export async function emailCustomerNewMessage(customerId: string, roomId: string | null, body: string) {
   const db = createSupabaseAdmin();
   const [{ data: c }, { data: r }] = await Promise.all([
-    db.from('customers').select('email').eq('id', customerId).maybeSingle(),
+    db.from('customers').select('email, telegram_chat_id').eq('id', customerId).maybeSingle(),
     roomId ? db.from('rooms').select('name, slug').eq('id', roomId).maybeSingle() : Promise.resolve({ data: null }),
   ]);
-  if (!c?.email) return;
+  if (!c) return;
   const url = r?.slug ? `${siteUrl()}/p/${r.slug}/nhan-tin` : `${siteUrl()}/lich-hen`;
-  const m = mails.newMessage(r?.name ?? 'Nhà 28', body, url);
-  await createEmailSender().send({ to: c.email, subject: m.subject, text: m.text, html: m.html });
+  await sendToCustomer(c, mails.newMessage(r?.name ?? 'Nhà 28', body, url), url, 'Mở tin nhắn');
 }
 
 /** Đổi trạng thái phòng làm huỷ / tạm hoãn lịch: Telegram cho quản lý danh sách khách cần báo (ai có / không có email). */
@@ -178,10 +186,10 @@ export async function notifyAffected(roomId: string, bookingIds: string[], statu
   const db = createSupabaseAdmin();
   const [{ data: room }, { data: rows }] = await Promise.all([
     db.from('rooms').select('name').eq('id', roomId).maybeSingle(),
-    db.from('bookings').select('starts_at, customer:customers(full_name, phone, email)').in('id', bookingIds).order('starts_at'),
+    db.from('bookings').select('starts_at, customer:customers(full_name, phone, email, telegram_chat_id)').in('id', bookingIds).order('starts_at'),
   ]);
   const what = status === 'da_thue' ? 'đã cho thuê — lịch bị huỷ' : status === 'dang_sua' ? 'tạm ngừng sửa chữa — lịch bị huỷ' : 'đang được giữ — lịch tạm hoãn';
-  const lines = ((rows ?? []) as unknown as { starts_at: string; customer: { full_name: string | null; phone: string | null; email: string | null } }[])
-    .map((b) => `• ${when(b.starts_at)} — ${b.customer.full_name ?? 'Khách'}${b.customer.phone ? ` · ${b.customer.phone}` : ''}${b.customer.email ? ' (đã email)' : ' ⚠️ không có email, cần gọi'}`);
+  const lines = ((rows ?? []) as unknown as { starts_at: string; customer: { full_name: string | null; phone: string | null; email: string | null; telegram_chat_id: number | null } }[])
+    .map((b) => `• ${when(b.starts_at)} — ${b.customer.full_name ?? 'Khách'}${b.customer.phone ? ` · ${b.customer.phone}` : ''}${b.customer.email || b.customer.telegram_chat_id ? ` (đã báo qua ${[b.customer.email && 'email', b.customer.telegram_chat_id && 'Telegram'].filter(Boolean).join(' + ')})` : ' ⚠️ chưa có email/Telegram, cần gọi'}`);
   await notifyStaff(roomId, `📣 ${room?.name ?? 'Phòng'} ${what}. Cần báo ${lines.length} khách:\n${lines.join('\n')}`, `${siteUrl()}/quan-ly`, 'Mở Việc cần làm');
 }

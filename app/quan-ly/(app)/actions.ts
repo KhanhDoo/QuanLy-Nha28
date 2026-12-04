@@ -13,6 +13,7 @@ import type { Permission } from '@/lib/auth/permissions';
 import { inBackground } from '@/lib/notify/background';
 import { bookingEvent, emailCustomerNewMessage, notifyAffected } from '@/lib/notify/events';
 import { tgCall, telegramEnabled } from '@/lib/notify/telegram';
+import { coordsFromMapsUrl } from '@/lib/booking/links';
 import { siteUrl } from '@/lib/env';
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
@@ -168,6 +169,7 @@ function roomFields(f: FormData) {
   return {
     name: str(f, 'name').slice(0, 80),
     address: str(f, 'address').slice(0, 200) || null,
+    map_url: str(f, 'map_url').slice(0, 1000) || null,
     area_m2: numOrNull(str(f, 'area_m2')),
     price_vnd: intOrNull(str(f, 'price_vnd')),
     deposit_months: numOrNull(str(f, 'deposit_months')),
@@ -182,6 +184,27 @@ function roomFields(f: FormData) {
 }
 
 export type RoomFormState = { error?: string; createdId?: string };
+
+const MAPS_HOST = /^(?:www\.)?(?:google\.[a-z.]+|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl)$/;
+
+/** Link Google Maps → toạ độ (link rút gọn maps.app.goo.gl được mở ra để lấy link đầy đủ). */
+async function resolveMap(url: string | null): Promise<{ map_url: string | null; map_lat: number | null; map_lng: number | null } | { error: string }> {
+  if (!url) return { map_url: null, map_lat: null, map_lng: null };
+  let u: URL;
+  try { u = new URL(url); } catch { return { error: 'Link Google Maps chưa đúng. Trên Google Maps bấm Chia sẻ → Sao chép đường liên kết.' }; }
+  if (u.protocol !== 'https:' || !MAPS_HOST.test(u.hostname)) return { error: 'Link phải là đường liên kết của Google Maps (maps.app.goo.gl hoặc google.com/maps).' };
+  let full = u.toString();
+  for (let i = 0; i < 4 && !coordsFromMapsUrl(full); i++) {
+    try {
+      const res = await fetch(full, { redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(5000) });
+      const loc = res.headers.get('location');
+      if (!loc) break;
+      full = new URL(loc, full).toString();
+    } catch { break; }
+  }
+  const c = coordsFromMapsUrl(full);
+  return { map_url: u.toString(), map_lat: c?.lat ?? null, map_lng: c?.lng ?? null };
+}
 
 /** Kiểm tra số liệu phòng trước khi lưu; trả câu báo lỗi chỉ rõ ô nào sai. */
 function validateRoom(v: ReturnType<typeof roomFields>, f: FormData): string | null {
@@ -213,9 +236,12 @@ export async function updateRoom(_prev: RoomFormState, f: FormData): Promise<Roo
   const roomId = str(f, 'room_id'); const path = `/quan-ly/phong/${roomId}`;
   const { ctx, ok } = await gate('admin');
   if (!ok || !UUID.test(roomId)) return { error: 'Bạn không có quyền sửa phòng.' };
-  const v = roomFields(f);
-  const invalid = validateRoom(v, f);
+  const base = roomFields(f);
+  const invalid = validateRoom(base, f);
   if (invalid) return { error: invalid };
+  const map = await resolveMap(base.map_url);
+  if ('error' in map) return { error: map.error };
+  const v = { ...base, ...map };
   const db = createSupabaseAdmin();
   const { error } = await db.from('rooms').update(v).eq('id', roomId);
   if (error) return { error: dbMessage(error) };
@@ -229,9 +255,12 @@ const slugify = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''
 export async function createRoom(_prev: RoomFormState, f: FormData): Promise<RoomFormState> {
   const { ctx, ok } = await gate('admin');
   if (!ok) return { error: 'Bạn không có quyền thêm phòng.' };
-  const v = roomFields(f);
-  const invalid = validateRoom(v, f);
+  const base = roomFields(f);
+  const invalid = validateRoom(base, f);
   if (invalid) return { error: invalid };
+  const map = await resolveMap(base.map_url);
+  if ('error' in map) return { error: map.error };
+  const v = { ...base, ...map };
   let slug = slugify(str(f, 'slug') || v.name) || `phong-${Date.now().toString(36)}`;
   if (slug.length < 2) slug = `phong-${slug}`;
   const db = createSupabaseAdmin();

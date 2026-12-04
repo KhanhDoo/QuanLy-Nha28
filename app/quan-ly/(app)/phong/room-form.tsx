@@ -45,6 +45,8 @@ export function RoomForm({ room, action, isNew }: { room?: StaffRoom; action: (s
       <F name="name" label="Tên phòng *" v={room?.name} />
       {isNew && <F name="slug" label="Mã đường dẫn" hint="Để trống sẽ tự tạo từ tên phòng, ví dụ “phong-302” → /p/phong-302" />}
       <F name="address" label="Địa chỉ" v={room?.address} />
+      <F name="map_url" label="Link Google Maps" v={room?.map_url} type="url"
+        hint="Mở địa điểm trên Google Maps → Chia sẻ → Sao chép đường liên kết, rồi dán vào đây. Khách sẽ thấy bản đồ và nút Chỉ đường đúng vị trí ghim." />
       <div className="form-grid">
         <F name="price_vnd" label="Giá thuê / tháng (đ)" v={room?.price_vnd} type="num" />
         <F name="deposit_months" label="Đặt cọc (số tháng)" v={room?.deposit_months} type="num" hint="Ví dụ 1 hoặc 2" />

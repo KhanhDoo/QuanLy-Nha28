@@ -41,7 +41,7 @@ export default async function Done({ params }: { params: { id: string } }) {
             {b.room.address && <span className="muted" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Icon name="pin" size={18} />{b.room.address}</span>}
           </div>
         </div>
-        {!pending && <BookingExtras id={b.id} room={b.room.name} start={b.starts_at} end={b.ends_at} address={b.room.address} />}
+        {!pending && <BookingExtras id={b.id} room={b.room.name} start={b.starts_at} end={b.ends_at} place={b.room} />}
       </main>
       <div className="bar">
         <Link className="btn" style={{ flex: 1 }} href="/lich-hen">Lịch hẹn của tôi</Link>
