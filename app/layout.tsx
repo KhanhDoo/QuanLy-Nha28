@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import { Be_Vietnam_Pro } from 'next/font/google';
 import './globals.css';
+import { siteUrl } from '@/lib/env';
 
 const font = Be_Vietnam_Pro({ subsets: ['latin', 'vietnamese'], weight: ['400', '600', '700'], variable: '--font-be-vietnam', display: 'swap' });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: { default: 'Nhà 28', template: '%s · Nhà 28' },
   description: 'Đặt lịch xem phòng Nhà 28',
 };

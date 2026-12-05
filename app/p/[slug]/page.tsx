@@ -12,7 +12,22 @@ import { placeEmbed, placeUrl } from '@/lib/booking/links';
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const r = await getRoomBySlug(params.slug);
-  return { title: r ? r.name : 'Không tìm thấy phòng' };
+  if (!r) return { title: 'Không tìm thấy phòng' };
+  // Ảnh + mô tả khi gửi đường dẫn qua Messenger, Zalo, Facebook, Telegram (Open Graph).
+  const price = r.price_vnd ? `${formatVnd(r.price_vnd)}/tháng` : null;
+  const title = [r.name, price, r.area_m2 ? `${r.area_m2} m²` : null].filter(Boolean).join(' · ');
+  const summary = (r.description ?? '').replace(/\s+/g, ' ').trim();
+  const description = [r.address, summary.length > 150 ? `${summary.slice(0, 150).replace(/\s\S*$/, '')}…` : summary, 'Bấm để xem ảnh và đặt lịch xem phòng.']
+    .filter(Boolean).join(' · ');
+  const image = r.photos[0] ?? null; // ảnh bìa
+  const url = `/p/${r.slug}`;
+  return {
+    title: r.name,
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: 'website', siteName: 'Nhà 28', locale: 'vi_VN', url, title, description, ...(image ? { images: [{ url: image, alt: r.name }] } : {}) },
+    twitter: { card: image ? 'summary_large_image' : 'summary', title, description, ...(image ? { images: [image] } : {}) },
+  };
 }
 
 export default async function RoomPage({ params }: { params: { slug: string } }) {
@@ -101,8 +116,6 @@ export default async function RoomPage({ params }: { params: { slug: string } })
           <h2 className="h2" style={{ marginBottom: 6 }}>Chi phí hằng tháng</h2>
           {costs.map(([k, v]) => <div className="cost" key={k}><span>{k}</span><span>{v}</span></div>)}
         </section>
-        <hr className="hr" />
-        <Link className="btn" href={`/p/${room.slug}/nhan-tin`}>Nhắn quản lý</Link>
       </main>
       <div className="bar">
         <div style={{ flex: 1, minWidth: 0 }}>
