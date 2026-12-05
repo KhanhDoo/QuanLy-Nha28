@@ -3,7 +3,9 @@ import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { fmtDay, fmtTime } from '@/lib/booking/time';
 import { Submit } from '@/app/components/submit';
 import { Flash, Head } from '../../../../_ui/bits';
-import { setStaffActive, updateStaff } from '../../../actions';
+import { setStaffActive, setStaffRole, updateStaff } from '../../../actions';
+import { requireStaff } from '@/lib/auth/server';
+import { redirect } from 'next/navigation';
 import { PermFields } from '../../perm-fields';
 
 export const dynamic = 'force-dynamic';
@@ -17,18 +19,29 @@ export default async function StaffEdit({ params, searchParams }: { params: { id
     db.from('staff_rooms').select('room_id').eq('staff_id', params.id),
     db.from('staff_sessions').select('id, user_agent, last_seen_at, expires_at').eq('staff_id', params.id).is('revoked_at', null).gt('expires_at', new Date().toISOString()).order('last_seen_at', { ascending: false }).limit(10),
   ]);
-  if (!s || s.role === 'owner') notFound();
+  if (!s) notFound();
+  const me = await requireStaff();
+  if (s.id === me.staff.id) redirect('/quan-ly/tai-khoan');
+  const owner = s.role === 'owner';
   const assigned = new Set((links ?? []).map((l) => l.room_id as string));
   return (
     <main className="staff-body">
       <Head title={s.full_name ?? s.email} back="/quan-ly/quan-tri" />
       <Flash {...searchParams} />
-      <span className="small muted" style={{ marginTop: -10 }}>{s.email} · {s.active ? 'đang có quyền' : 'đã thu hồi quyền'}</span>
+      <span className="small muted" style={{ marginTop: -10 }}>{s.email} · {owner ? 'Đồng chủ nhà' : 'Quản lý'} · {s.active ? 'đang có quyền' : 'đã thu hồi quyền'}</span>
+      <form action={setStaffRole} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <input type="hidden" name="staff_id" value={s.id} /><input type="hidden" name="role" value={owner ? 'manager' : 'owner'} />
+        <b>Vai trò: {owner ? 'Đồng chủ nhà (toàn quyền)' : 'Quản lý'}</b>
+        <span className="small muted">{owner ? 'Có mọi quyền như chủ nhà: mọi phòng, giá, nhân sự, nhật ký, khách hàng, xác nhận khách từng vắng mặt.' : 'Chỉ làm việc trên các phòng được giao, với các quyền đã chọn bên dưới.'}</span>
+        {owner
+          ? <Submit className="btn" confirm="Chuyển người này về Quản lý? Sau đó chọn phòng và quyền.">Chuyển về Quản lý</Submit>
+          : <Submit className="btn" confirm="Cho người này toàn quyền như chủ nhà?">Nâng thành Đồng chủ nhà</Submit>}
+      </form>
       <form action={updateStaff} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <input type="hidden" name="staff_id" value={s.id} />
         <label className="field">Họ tên<input className="input" name="full_name" defaultValue={s.full_name ?? ''} maxLength={80} /></label>
-        <PermFields v={s} rooms={rooms ?? []} assigned={assigned} />
-        <Submit>Lưu quyền</Submit>
+        {!owner && <PermFields v={s} rooms={rooms ?? []} assigned={assigned} />}
+        <Submit>{owner ? 'Lưu' : 'Lưu quyền'}</Submit>
       </form>
       <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <b>Thiết bị đang đăng nhập ({sessions?.length ?? 0})</b>

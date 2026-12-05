@@ -19,6 +19,7 @@ export default async function More({ searchParams }: { searchParams: { ok?: stri
   const links: [string, string, string, boolean][] = [
     ['/quan-ly/khach', 'Khách quan tâm', 'users', true],
     ['/quan-ly/dat-giup', 'Đặt lịch giúp khách', 'plus', allowed(ctx, 'manage_bookings')],
+    ['/quan-ly/quan-tri/khach-hang', 'Khách hàng: danh sách & lịch sử', 'user', allowed(ctx, 'admin')],
     ['/quan-ly/quan-tri', 'Quản trị: nhân sự & quyền', 'shield', allowed(ctx, 'admin')],
     ['/quan-ly/quan-tri/nhat-ky', 'Nhật ký thao tác', 'list', allowed(ctx, 'admin')],
     ['/quan-ly/quan-tri/cai-dat', 'Cài đặt Telegram & việc tự động', 'bolt', allowed(ctx, 'admin')],

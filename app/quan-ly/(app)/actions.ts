@@ -443,16 +443,19 @@ export async function addStaff(f: FormData) {
   const email = str(f, 'email').toLowerCase().replace(/\s/g, '');
   if (!/^[^@]+@[^@]+\.[a-z]{2,}$/.test(email)) back('/quan-ly/quan-tri', { loi: 'BAD_INPUT' });
   const db = createSupabaseAdmin();
+  const role = str(f, 'role') === 'owner' ? 'owner' : 'manager';
+  const { data: existing } = await db.from('staff').select('role').eq('email', email).maybeSingle();
+  if (existing?.role === 'owner' && role !== 'owner') back('/quan-ly/quan-tri', { loi: 'FORBIDDEN' }); // không hạ quyền chủ nhà bằng form thêm
   const { data, error } = await db.from('staff').upsert({
-    email, full_name: str(f, 'full_name') || null, role: 'manager', active: true,
+    email, full_name: str(f, 'full_name') || null, role, active: true,
     can_manage_bookings: f.get('can_manage_bookings') === 'on', can_edit_availability: f.get('can_edit_availability') === 'on', can_mark_rented: f.get('can_mark_rented') === 'on',
   }, { onConflict: 'email' }).select('id').single();
   if (error) back('/quan-ly/quan-tri', { loi: errCode(error) });
   const rooms = f.getAll('rooms').map(String).filter((r) => UUID.test(r));
   if (rooms.length) await db.from('staff_rooms').upsert(rooms.map((room_id) => ({ staff_id: data.id, room_id })));
-  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'staff_add', entity: 'staff', entity_id: data.id, detail: { email } });
+  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'staff_add', entity: 'staff', entity_id: data.id, detail: { email, role } });
   revalidatePath('/quan-ly/quan-tri', 'layout');
-  back(`/quan-ly/quan-tri/nhan-su/${data.id}`, { ok: 'Đã thêm quản lý. Người này đăng nhập bằng Gmail vừa nhập.' });
+  back(`/quan-ly/quan-tri/nhan-su/${data.id}`, { ok: `Đã thêm ${role === 'owner' ? 'đồng chủ nhà (toàn quyền)' : 'quản lý'}. Người này đăng nhập bằng Gmail vừa nhập.` });
 }
 
 export async function updateStaff(f: FormData) {
@@ -462,7 +465,11 @@ export async function updateStaff(f: FormData) {
   const db = createSupabaseAdmin();
   const { data: target } = await db.from('staff').select('role').eq('id', id).maybeSingle();
   if (!target) back('/quan-ly/quan-tri', { loi: 'BAD_INPUT' });
-  if (target.role === 'owner') back(path, { loi: 'FORBIDDEN' });
+  if (target.role === 'owner') {
+    await db.from('staff').update({ full_name: str(f, 'full_name') || null }).eq('id', id);
+    revalidatePath('/quan-ly', 'layout');
+    back(path, { ok: 'Đã lưu' });
+  }
   const perms = { can_manage_bookings: f.get('can_manage_bookings') === 'on', can_edit_availability: f.get('can_edit_availability') === 'on', can_mark_rented: f.get('can_mark_rented') === 'on' };
   await db.from('staff').update({ ...perms, full_name: str(f, 'full_name') || null }).eq('id', id);
   const rooms = f.getAll('rooms').map(String).filter((r) => UUID.test(r));
@@ -480,12 +487,25 @@ export async function setStaffActive(f: FormData) {
   const active = str(f, 'active') === '1';
   const db = createSupabaseAdmin();
   const { data: target } = await db.from('staff').select('role').eq('id', id).maybeSingle();
-  if (!target || target.role === 'owner') back(path, { loi: 'FORBIDDEN' });
+  if (!target) back(path, { loi: 'FORBIDDEN' });
   await db.from('staff').update({ active }).eq('id', id);
   if (!active) await db.from('staff_sessions').update({ revoked_at: new Date().toISOString() }).eq('staff_id', id).is('revoked_at', null);
   await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: active ? 'staff_reactivate' : 'staff_revoke', entity: 'staff', entity_id: id });
   revalidatePath('/quan-ly', 'layout');
   back(path, { ok: active ? 'Đã cấp lại quyền' : 'Đã thu hồi quyền và đăng xuất mọi thiết bị của người này' });
+}
+
+/** Đổi vai trò: Quản lý ⇄ Đồng chủ nhà (toàn quyền như chủ nhà). Không tự đổi vai trò của chính mình. */
+export async function setStaffRole(f: FormData) {
+  const id = str(f, 'staff_id'); const path = `/quan-ly/quan-tri/nhan-su/${id}`;
+  const ctx = await ownerOnly(path);
+  if (!UUID.test(id) || id === ctx.staff.id) back(path, { loi: 'FORBIDDEN' });
+  const role = str(f, 'role') === 'owner' ? 'owner' : 'manager';
+  const db = createSupabaseAdmin();
+  await db.from('staff').update({ role }).eq('id', id);
+  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'staff_role', entity: 'staff', entity_id: id, detail: { role } });
+  revalidatePath('/quan-ly', 'layout');
+  back(path, { ok: role === 'owner' ? 'Đã chuyển thành đồng chủ nhà (toàn quyền)' : 'Đã chuyển về quản lý — chọn phòng và quyền bên dưới' });
 }
 
 export async function revokeMySessions() {

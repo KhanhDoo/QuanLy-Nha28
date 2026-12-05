@@ -26,7 +26,8 @@ export default async function BookingDetail({ params, searchParams }: { params: 
 
   return (
     <main className="staff-body">
-      <Head title={b.customer.full_name ?? 'Khách'} back="/quan-ly" />
+      <Head title={b.customer.full_name ?? 'Khách'} back="/quan-ly"
+        action={allowed(ctx, 'admin') ? <Link className="btn btn-sm" href={`/quan-ly/quan-tri/khach-hang/${b.customer.id}`}><Icon name="user" size={16} />Hồ sơ khách</Link> : undefined} />
       <Flash {...searchParams} />
       <div style={{ background: 'var(--ink)', color: 'var(--ink-inverse)', borderRadius: 16, padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 6 }}>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
