@@ -14,6 +14,7 @@ export interface Customer {
   phone: string | null;
   no_show_count: number;
   phone_verified?: boolean;
+  telegram_chat_id?: number | null;
 }
 
 /** Tạo hồ sơ khách lần đầu đăng nhập Google (D-02). */

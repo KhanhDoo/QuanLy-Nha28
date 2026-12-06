@@ -6,7 +6,7 @@ import { getBookingForCustomer } from '@/lib/booking/queries';
 import { fmtDay, fmtDateTime, fmtTime } from '@/lib/booking/time';
 import { approvalDeadline, APPROVAL_HOURS } from '@/lib/booking/approval';
 import { Icon } from '@/app/components/icons';
-import { BookingExtras } from '@/app/components/booking-extras';
+import { AddressLink } from '@/app/components/booking-extras';
 
 export const metadata: Metadata = { title: 'Đã đặt lịch' };
 
@@ -16,6 +16,7 @@ export default async function Done({ params }: { params: { id: string } }) {
   if (!b) notFound();
   if (b.status !== 'confirmed') redirect(`/lich-hen/${b.id}`);
   const pending = b.needs_owner_approval;
+  const channel = [c.telegram_chat_id && 'Telegram', c.email && 'email'].filter(Boolean).join(' và ');
   const deadline = pending && b.created_at ? approvalDeadline(new Date(b.created_at), b.starts_at) : null;
   return (
     <div className="shell">
@@ -27,10 +28,10 @@ export default async function Done({ params }: { params: { id: string } }) {
             <>
               <p className="muted" style={{ margin: 0 }}>Lịch này cần <b style={{ color: 'var(--ink)' }}>chủ nhà xác nhận</b>. Chủ nhà sẽ phản hồi trong vòng {APPROVAL_HOURS} giờ (08:00–21:00):</p>
               <p style={{ margin: 0, fontWeight: 700, fontSize: 18, color: 'var(--warning)' }}>trước {fmtDateTime(deadline!)}</p>
-              <p className="small muted" style={{ margin: 0 }}>Bạn sẽ nhận email khi được xác nhận. Nếu tới giờ đó chưa được xác nhận, yêu cầu tự huỷ để bạn chọn giờ khác.</p>
+              <p className="small muted" style={{ margin: 0 }}>Bạn sẽ nhận thông báo khi được xác nhận. Nếu tới giờ đó chưa được xác nhận, yêu cầu tự huỷ để bạn chọn giờ khác.</p>
             </>
           ) : (
-            <p className="muted" style={{ margin: 0 }}>Lịch hẹn đã được gửi tới email của bạn. Quản lý sẽ gọi nhắc trước 1 giờ.</p>
+            <p className="muted" style={{ margin: 0 }}>{channel ? `Xác nhận đã gửi qua ${channel}. ` : ''}Quản lý sẽ gọi nhắc bạn trước 1 giờ.</p>
           )}
         </div>
         <div className="card trip">
@@ -38,14 +39,12 @@ export default async function Done({ params }: { params: { id: string } }) {
           <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 6 }}>
             <b style={{ fontSize: 16 }}>{b.room.name}</b>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Icon name="cal" size={18} />{fmtTime(b.starts_at)} – {fmtTime(b.ends_at)}, {fmtDay(b.starts_at)}</span>
-            {b.room.address && <span className="muted" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Icon name="pin" size={18} />{b.room.address}</span>}
+            <AddressLink place={b.room} />
           </div>
         </div>
-        {!pending && <BookingExtras id={b.id} room={b.room.name} start={b.starts_at} end={b.ends_at} place={b.room} />}
       </main>
       <div className="bar">
-        <Link className="btn" style={{ flex: 1 }} href="/lich-hen">Lịch hẹn của tôi</Link>
-        <Link className="btn btn-primary" style={{ flex: 1 }} href={`/lich-hen/${b.id}`}>Xem chi tiết</Link>
+        <Link className="btn btn-primary" style={{ flex: 1 }} href={`/lich-hen/${b.id}`}>Xem lịch hẹn</Link>
       </div>
     </div>
   );

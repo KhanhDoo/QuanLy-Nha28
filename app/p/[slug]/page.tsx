@@ -19,13 +19,15 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const summary = (r.description ?? '').replace(/\s+/g, ' ').trim();
   const description = [r.address, summary.length > 150 ? `${summary.slice(0, 150).replace(/\s\S*$/, '')}…` : summary, 'Bấm để xem ảnh và đặt lịch xem phòng.']
     .filter(Boolean).join(' · ');
-  const image = r.photos[0] ?? null; // ảnh bìa
+  // Ảnh 1200×630 do trang tự tạo từ ảnh bìa (Messenger cần kích thước cố định); đổi ảnh bìa → ?v= đổi theo.
+  const cover = r.photos[0];
+  const image = cover ? `/p/${r.slug}/anh-chia-se?v=${encodeURIComponent(cover.split('/').pop()!.replace(/\.\w+$/, ''))}` : null;
   const url = `/p/${r.slug}`;
   return {
     title: r.name,
     description,
     alternates: { canonical: url },
-    openGraph: { type: 'website', siteName: 'Nhà 28', locale: 'vi_VN', url, title, description, ...(image ? { images: [{ url: image, alt: r.name }] } : {}) },
+    openGraph: { type: 'website', siteName: 'Nhà 28', locale: 'vi_VN', url, title, description, ...(image ? { images: [{ url: image, width: 1200, height: 630, type: 'image/png', alt: r.name }] } : {}) },
     twitter: { card: image ? 'summary_large_image' : 'summary', title, description, ...(image ? { images: [image] } : {}) },
   };
 }
