@@ -58,7 +58,7 @@ export async function resendCode(_prev: VerifyState): Promise<VerifyState> {
   }
   const masked = (user.email ?? '').replace(/^(.{2})[^@]*(@.*)$/, '$1•••$2');
   if (r.ok) return { info: `✓ Đã gửi mã MỚI tới ${masked} lúc ${fmtTime(new Date())}. Mã cũ không dùng được nữa — kiểm tra cả mục Spam.`, at: Date.now() };
-  if (r.reason === 'too_many') return { error: 'Đã gửi mã 3 lần trong 1 giờ nên chưa gửi thêm. Dùng mã trong email gần nhất, hoặc thử lại sau.', at: Date.now() };
+  if (r.reason === 'too_many') return { error: 'Đã gửi 3 mã chưa dùng trong 1 giờ nên tạm chưa gửi thêm. Dùng mã trong email gần nhất (nhớ kiểm tra thư mục Spam/Quảng cáo), hoặc thử lại sau ít phút.', at: Date.now() };
   if (r.reason === 'locked') return { error: `Chưa gửi mã mới: tài khoản đang tạm khoá vì nhập sai 5 lần. Mở lại lúc ${r.until ? fmtTime(r.until) : 'sau 15 phút'}.`, at: Date.now() };
   return { error: 'Email này chưa được cấp quyền.', at: Date.now() };
 }

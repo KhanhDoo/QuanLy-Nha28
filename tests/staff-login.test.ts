@@ -81,6 +81,16 @@ describe('Đăng nhập quản lý (QL-02, QL-30, QL-31)', () => {
     expect(await startChallenge(t.deps, { userId: USER, email: 'quanly@gmail.com', emailVerified: true })).toMatchObject({ ok: true });
   });
 
+  it('mã đã dùng để đăng nhập thành công không tính vào giới hạn gửi lại (đăng nhập thêm thiết bị)', async () => {
+    const t = setup();
+    for (let i = 0; i < 3; i++) {
+      expect(await startChallenge(t.deps, { userId: USER, email: 'quanly@gmail.com', emailVerified: true })).toMatchObject({ ok: true });
+      expect(await verifyChallenge(t.deps, { userId: USER, code: t.lastCode(), remember: true })).toMatchObject({ ok: true });
+      t.advance(60_000);
+    }
+    expect(await startChallenge(t.deps, { userId: USER, email: 'quanly@gmail.com', emailVerified: true })).toMatchObject({ ok: true });
+  });
+
   it('một email quản lý không dùng được với tài khoản Google khác', async () => {
     const t = setup({ user_id: '22222222-2222-2222-2222-222222222222' });
     expect(await startChallenge(t.deps, { userId: USER, email: 'quanly@gmail.com', emailVerified: true })).toMatchObject({ reason: 'not_allowed' });

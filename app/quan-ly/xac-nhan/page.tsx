@@ -6,7 +6,7 @@ import { CodeForm } from './code-form';
 export const metadata: Metadata = { title: 'Xác nhận đăng nhập' };
 
 const MSG: Record<string, string> = {
-  too_many: 'Đã gửi mã 3 lần trong 1 giờ. Dùng mã gần nhất trong email hoặc thử lại sau.',
+  too_many: 'Đã gửi 3 mã chưa dùng trong 1 giờ. Dùng mã gần nhất trong email (kiểm tra cả Spam) hoặc thử lại sau ít phút.',
   locked: 'Nhập sai quá 5 lần nên đang tạm khoá 15 phút (tính từ lần nhập sai cuối). Chủ nhà có thể mở khoá sớm.',
 };
 

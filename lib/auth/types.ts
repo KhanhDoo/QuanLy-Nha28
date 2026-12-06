@@ -49,6 +49,7 @@ export interface AuditEntry {
 export interface StaffAuthRepo {
   findActiveStaffByEmail(email: string): Promise<Staff | null>;
   findStaffById(id: string): Promise<Staff | null>;
+  /** Số mã đã gửi từ `since` mà CHƯA dùng để đăng nhập (giới hạn gửi lại). */
   countChallengesSince(userId: string, since: Date): Promise<number>;
   latestChallenge(userId: string): Promise<LoginChallenge | null>;
   createChallenge(c: Omit<LoginChallenge, 'id' | 'attempts' | 'locked_until' | 'consumed_at'>): Promise<string>;

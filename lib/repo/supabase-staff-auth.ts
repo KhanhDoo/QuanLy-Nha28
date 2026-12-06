@@ -49,7 +49,7 @@ export function supabaseStaffAuthRepo(db: SupabaseClient): StaffAuthRepo {
     },
     async countChallengesSince(userId, since) {
       const r = await db.from('staff_login_challenges').select('id', { count: 'exact', head: true })
-        .eq('user_id', userId).gte('created_at', since.toISOString());
+        .eq('user_id', userId).gte('created_at', since.toISOString()).is('consumed_at', null); // mã đã dùng để đăng nhập thành công không tính
       if (r.error) throw new Error(r.error.message);
       return r.count ?? 0;
     },

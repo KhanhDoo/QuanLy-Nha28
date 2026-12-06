@@ -10,7 +10,7 @@ export function memoryRepo(staff: Staff[]) {
   const repo: StaffAuthRepo = {
     async findActiveStaffByEmail(email) { return staff.find((s) => s.email === email && s.active) ?? null; },
     async findStaffById(id) { return staff.find((s) => s.id === id) ?? null; },
-    async countChallengesSince(userId, since) { return challenges.filter((c) => c.user_id === userId && c.created_at >= since).length; },
+    async countChallengesSince(userId, since) { return challenges.filter((c) => c.user_id === userId && c.created_at >= since && !c.consumed_at).length; },
     async latestChallenge(userId) {
       return challenges.filter((c) => c.user_id === userId).sort((a, b) => +b.created_at - +a.created_at)[0] ?? null;
     },
