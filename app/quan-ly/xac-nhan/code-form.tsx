@@ -34,12 +34,14 @@ export function CodeForm() {
   const input = useRef<HTMLInputElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const lastSent = useRef<string | null>(null);
+  const failed = useRef<Set<string>>(new Set()); // mã đã bị báo sai: không tự gửi lại
+  const [hint, setHint] = useState<string | null>(null);
 
   // Sai mã: xoá để nhập lại. Gửi mã mới: xoá mã cũ đang nhập.
-  useEffect(() => { if (rawState?.error) { setCode(''); input.current?.focus(); } }, [rawState]);
+  useEffect(() => { if (rawState?.error) { if (lastSent.current) failed.current.add(lastSent.current); setCode(''); input.current?.focus(); } }, [rawState]);
   useEffect(() => { if (rawResend?.info) { setCode(''); lastSent.current = null; input.current?.focus(); } }, [rawResend]);
   useEffect(() => {
-    if (code.length === LEN && lastSent.current !== code) { lastSent.current = code; form.current?.requestSubmit(); }
+    if (code.length === LEN && lastSent.current !== code && !failed.current.has(code)) { lastSent.current = code; form.current?.requestSubmit(); }
     if (code.length < LEN) lastSent.current = null;
   }, [code]);
 
@@ -64,19 +66,27 @@ export function CodeForm() {
             name="code"
             className="otp-input"
             value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, LEN))}
+            onChange={(e) => {
+              const v = e.target.value.replace(/\D/g, '').slice(0, LEN);
+              const kind = (e.nativeEvent as InputEvent).inputType;
+              // Trình duyệt / trình quản lý mật khẩu tự điền lại mã cũ đã sai: bỏ qua, giữ những gì đang gõ.
+              if (failed.current.has(v) && kind !== 'insertText' && kind !== 'insertFromPaste') { setHint('Trình duyệt vừa tự điền lại mã cũ đã sai — đã bỏ qua. Hãy gõ mã trong email mới nhất.'); return; }
+              setHint(failed.current.has(v) ? 'Mã này vừa bị báo sai. Kiểm tra email mới nhất hoặc bấm Gửi lại mã.' : null);
+              setCode(v);
+            }}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
             inputMode="numeric"
-            autoComplete="one-time-code"
+            autoComplete="one-time-code" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other"
             pattern="\d{6}"
             maxLength={LEN}
             autoFocus
             aria-label="Mã xác nhận 6 số"
           />
         </div>
-        {state.error && <p className="error" role="alert" style={{ margin: 0 }}>{state.error}</p>}
-        <VerifyButton disabled={code.length < LEN} />
+        {state.error && !code && <p className="error" role="alert" style={{ margin: 0 }}>{state.error}</p>}
+        {hint && <p className="small" role="status" style={{ margin: 0, color: 'var(--warning)' }}>{hint}</p>}
+        <VerifyButton disabled={code.length < LEN || failed.current.has(code)} />
       </form>
       <form action={resend} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <ResendButton />

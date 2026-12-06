@@ -27,12 +27,14 @@ export function OtpForm({ phone, next }: { phone: string; next: string }) {
   const input = useRef<HTMLInputElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const last = useRef<string | null>(null);
+  const failed = useRef<Set<string>>(new Set()); // mã đã bị báo sai: không tự gửi lại
+  const [hint, setHint] = useState<string | null>(null);
 
   useEffect(() => { const t = setInterval(() => setWait((w) => (w > 0 ? w - 1 : 0)), 1000); return () => clearInterval(t); }, []);
-  useEffect(() => { if (raw?.error) { setCode(''); input.current?.focus(); } }, [raw]);
+  useEffect(() => { if (raw?.error) { if (last.current) failed.current.add(last.current); setCode(''); input.current?.focus(); } }, [raw]);
   useEffect(() => { if (rawR?.info) { setCode(''); last.current = null; setWait(COOLDOWN); input.current?.focus(); } }, [rawR]);
   useEffect(() => {
-    if (code.length === LEN && last.current !== code) { last.current = code; form.current?.requestSubmit(); }
+    if (code.length === LEN && last.current !== code && !failed.current.has(code)) { last.current = code; form.current?.requestSubmit(); }
     if (code.length < LEN) last.current = null;
   }, [code]);
 
@@ -47,11 +49,19 @@ export function OtpForm({ phone, next }: { phone: string; next: string }) {
               <div key={i} className={`otp-box${state.error && !code ? ' bad' : ''}${i === active && code.length < LEN ? ' on' : ''}${code[i] ? ' filled' : ''}`}>{code[i] ?? ''}</div>
             ))}
           </div>
-          <input ref={input} name="code" className="otp-input" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, LEN))}
-            inputMode="numeric" autoComplete="one-time-code" maxLength={LEN} autoFocus aria-label="Mã xác nhận 6 số" />
+          <input ref={input} name="code" className="otp-input" value={code} onChange={(e) => {
+              const v = e.target.value.replace(/\D/g, '').slice(0, LEN);
+              const kind = (e.nativeEvent as InputEvent).inputType;
+              // Trình duyệt / trình quản lý mật khẩu tự điền lại mã cũ đã sai: bỏ qua, giữ những gì đang gõ.
+              if (failed.current.has(v) && kind !== 'insertText' && kind !== 'insertFromPaste') { setHint('Trình duyệt vừa tự điền lại mã cũ đã sai — đã bỏ qua. Hãy gõ mã trong email mới nhất.'); return; }
+              setHint(failed.current.has(v) ? 'Mã này vừa bị báo sai. Kiểm tra email mới nhất hoặc bấm Gửi lại mã.' : null);
+              setCode(v);
+            }}
+            inputMode="numeric" autoComplete="one-time-code" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" maxLength={LEN} autoFocus aria-label="Mã xác nhận 6 số" />
         </div>
-        {state.error && <p className="error" role="alert" style={{ margin: 0 }}>{state.error}</p>}
-        <Verify disabled={code.length < LEN} />
+        {state.error && !code && <p className="error" role="alert" style={{ margin: 0 }}>{state.error}</p>}
+        {hint && <p className="small" role="status" style={{ margin: 0, color: 'var(--warning)' }}>{hint}</p>}
+        <Verify disabled={code.length < LEN || failed.current.has(code)} />
       </form>
       <form action={resend} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <input type="hidden" name="phone" value={phone} />

@@ -40,7 +40,7 @@ export async function verifyCode(_prev: VerifyState, form: FormData): Promise<Ve
   switch (r.reason) {
     case 'invalid_format': return { error: 'Mã gồm đúng 6 chữ số.' };
     case 'wrong': return { error: `Mã chưa đúng. Còn ${r.remaining} lần thử.` };
-    case 'locked': return { error: `Nhập sai quá 5 lần. Thử lại sau ${r.until ? fmtTime(r.until) : '15 phút'}.` };
+    case 'locked': return { error: `Nhập sai quá 5 lần nên tạm khoá 15 phút. Mở lại lúc ${r.until ? fmtTime(r.until) : 'sau 15 phút'}.` };
     case 'expired': return { error: 'Mã đã hết hạn hoặc đã dùng. Bấm “Gửi lại mã”.' };
     default: return { error: 'Tài khoản này không còn quyền vào trang quản lý.' };
   }
@@ -59,7 +59,7 @@ export async function resendCode(_prev: VerifyState): Promise<VerifyState> {
   const masked = (user.email ?? '').replace(/^(.{2})[^@]*(@.*)$/, '$1•••$2');
   if (r.ok) return { info: `✓ Đã gửi mã MỚI tới ${masked} lúc ${fmtTime(new Date())}. Mã cũ không dùng được nữa — kiểm tra cả mục Spam.`, at: Date.now() };
   if (r.reason === 'too_many') return { error: 'Đã gửi mã 3 lần trong 1 giờ nên chưa gửi thêm. Dùng mã trong email gần nhất, hoặc thử lại sau.', at: Date.now() };
-  if (r.reason === 'locked') return { error: `Chưa gửi mã mới: tài khoản đang tạm khoá vì nhập sai 5 lần. Thử lại sau ${r.until ? fmtTime(r.until) : '15 phút'}.`, at: Date.now() };
+  if (r.reason === 'locked') return { error: `Chưa gửi mã mới: tài khoản đang tạm khoá vì nhập sai 5 lần. Mở lại lúc ${r.until ? fmtTime(r.until) : 'sau 15 phút'}.`, at: Date.now() };
   return { error: 'Email này chưa được cấp quyền.', at: Date.now() };
 }
 
