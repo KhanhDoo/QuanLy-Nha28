@@ -9,6 +9,8 @@ import { approvalDeadline } from '@/lib/booking/approval';
 import { Icon } from '@/app/components/icons';
 import { Flash, Head } from '../_ui/bits';
 import { AutoRefresh } from '@/app/components/auto-refresh';
+import { listStaffRooms } from '@/lib/staff/queries';
+import { roomCoverage } from '@/lib/staff/coverage';
 
 export const metadata = { title: 'Việc cần làm' };
 export const dynamic = 'force-dynamic';
@@ -21,14 +23,20 @@ const GROUPS: { key: TodoGroup; title: string; hint: string }[] = [
 ];
 
 /** QL-33: danh sách tự xếp từ gần đến xa, gom theo việc cần làm. */
-export default async function Todo({ searchParams }: { searchParams: { ok?: string; loi?: string } }) {
+export default async function Todo({ searchParams }: { searchParams: { ok?: string; loi?: string; tab?: string } }) {
+  const tab = searchParams.tab === 'sap-toi' ? 'upcoming' : 'today';
   const ctx = await requireStaff();
   const now = new Date();
   const isOwner = ctx.staff.role === 'owner';
-  const [bookings, followups] = await Promise.all([
+  const [bookings, followups, rooms] = await Promise.all([
     listStaffBookings(ctx, { from: new Date(now.getTime() - 3 * 86400_000), to: new Date(now.getTime() + 14 * 86400_000), statuses: ['confirmed', 'room_held'] }),
     listFollowups(ctx),
+    listStaffRooms(ctx),
   ]);
+  // Phòng còn trống nhưng lịch rảnh chỉ mở chưa tới 7 ngày → nhắc mở lịch tuần tới.
+  const openRooms = rooms.filter((r) => r.status === 'trong' && r.link_enabled && allowed(ctx, 'edit_availability', r.id));
+  const cover = await roomCoverage(openRooms.map((r) => r.id));
+  const shortRooms = openRooms.map((r) => ({ r, c: cover.get(r.id)! })).filter(({ c }) => c.days < 7);
   const groups = new Map<TodoGroup, StaffBooking[]>();
   for (const b of bookings) {
     const g = todoGroup(b, now, isOwner);
@@ -39,8 +47,16 @@ export default async function Todo({ searchParams }: { searchParams: { ok?: stri
   const tomorrow = dayKey(new Date(now.getTime() + 86400_000));
   const todayCount = bookings.filter((b) => dayKey(b.starts_at) === today && b.starts_at > now).length;
   const weekCount = bookings.filter((b) => b.starts_at > now && b.starts_at.getTime() - now.getTime() < 7 * 86400_000).length;
-  const dayName = (d: Date) => { const k = dayKey(d); return k === today ? <><em>Hôm nay</em> · {fmtDay(d)}</> : k === tomorrow ? <><em>Ngày mai</em> · {fmtDay(d)}</> : fmtDay(d); };
-  const ACCENT: Record<string, string> = { result: 'accent-red', approve: 'accent-amber', call: 'accent-blue', upcoming: '' };
+  // Tên ngày to, đậm; ngày tháng nhỏ, xám ở dòng dưới — phân biệt bằng cỡ chữ thay vì màu.
+  const dayName = (d: Date) => {
+    const k = dayKey(d);
+    const full = fmtDay(d); const [wd, date] = full.split(', ');
+    return <><span className="day-name">{k === today ? 'Hôm nay' : k === tomorrow ? 'Ngày mai' : wd}</span><span className="day-date">{k === today || k === tomorrow ? full : date}</span></>;
+  };
+  const ACCENT: Record<string, string> = { result: 'accent-red', approve: 'accent-amber', call: 'accent-dark', upcoming: '' };
+  const upcomingAll = groups.get('upcoming') ?? [];
+  const upToday = upcomingAll.filter((b) => dayKey(b.starts_at) === today);
+  const upLater = upcomingAll.filter((b) => dayKey(b.starts_at) !== today);
 
   const Row = ({ b, g }: { b: StaffBooking; g: TodoGroup }) => (
     <div className={`appt ${ACCENT[g]}`}>
@@ -77,29 +93,56 @@ export default async function Todo({ searchParams }: { searchParams: { ok?: stri
           {allowed(ctx, 'manage_bookings') && <Link className="btn btn-sm" href="/quan-ly/dat-giup"><Icon name="plus" size={16} />Đặt giúp</Link>}
         </div>
       } />
-      <p className="muted" style={{ margin: '-10px 0 0', fontSize: 14 }}>{fmtDay(now)}</p>
+      <nav className="tabs" aria-label="Xem theo">
+        <Link href="/quan-ly" aria-current={tab === 'today' ? 'page' : undefined}>Hôm nay{urgent ? <span className="tab-dot" aria-label={`${urgent} việc gấp`}>{urgent}</span> : null}</Link>
+        <Link href="/quan-ly?tab=sap-toi" aria-current={tab === 'upcoming' ? 'page' : undefined}>Sắp tới{upLater.length ? <span className="tab-count">{upLater.length}</span> : null}</Link>
+      </nav>
       <Flash {...searchParams} />
-      <div className="stats">
-        <div className={`stat ${urgent ? 'hot' : 'good'}`}><b>{urgent || '✓'}</b><span>{urgent ? 'Việc cần làm ngay' : 'Không có việc gấp'}</span></div>
-        <div className="stat"><b>{todayCount}</b><span>Lịch còn lại hôm nay</span></div>
-        <div className="stat"><b>{weekCount}</b><span>Lịch 7 ngày tới</span></div>
-      </div>
-      <FollowupList items={followups} back="/quan-ly" />
-      {GROUPS.map(({ key, title, hint }) => {
-        const list = groups.get(key) ?? [];
-        if (!list.length && key !== 'upcoming') return null;
-        return (
-          <section key={key} className="group">
-            <div className="group-head"><h2 className="section-title">{title}<span className="chip">{list.length}</span></h2>{hint && <small>{hint}</small>}</div>
-            {list.length ? list.map((b, i) => (
-              <div key={b.id} style={{ display: 'contents' }}>
-                {key === 'upcoming' && (i === 0 || dayKey(list[i - 1].starts_at) !== dayKey(b.starts_at)) && <div className="day-label">{dayName(b.starts_at)}</div>}
-                <Row b={b} g={key} />
+      {tab === 'today' ? (
+        <>
+          <p className="muted" style={{ margin: 0, fontSize: 14 }}>{fmtDay(now)} · {todayCount} lịch còn lại hôm nay · {weekCount} lịch 7 ngày tới</p>
+          <FollowupList items={followups} back="/quan-ly" />
+          {shortRooms.length > 0 && (
+            <Link href="/quan-ly/phong/lich-tuan" className="notice">
+              <Icon name="cal" size={22} />
+              <span className="grow"><b>Mở lịch rảnh tuần tới</b>
+                <span>{shortRooms.map(({ r, c }) => `${r.name}: ${c.last ? `còn ${c.days} ngày` : 'chưa mở giờ nào'}`).join(' · ')}</span>
+              </span>
+              <Icon name="chev" size={18} />
+            </Link>
+          )}
+          {GROUPS.filter((g) => g.key !== 'upcoming').map(({ key, title, hint }) => {
+            const list = groups.get(key) ?? [];
+            if (!list.length) return null;
+            return (
+              <section key={key} className="group">
+                <div className="group-head"><h2 className="section-title">{title}<span className="chip">{list.length}</span></h2>{hint && <small>{hint}</small>}</div>
+                {list.map((b) => <Row key={b.id} b={b} g={key} />)}
+              </section>
+            );
+          })}
+          <section className="group">
+            <h2 className="section-title">Lịch còn lại hôm nay<span className="chip">{upToday.length}</span></h2>
+            {upToday.length ? upToday.map((b) => <Row key={b.id} b={b} g="upcoming" />) : (
+              <div className="empty-state">
+                <b>{urgent ? 'Không còn lịch xem nào khác hôm nay' : 'Hôm nay không có việc gì'}</b>
+                <span>{upLater.length ? <Link className="u" href="/quan-ly?tab=sap-toi">Xem {upLater.length} lịch sắp tới</Link> : 'Gửi đường dẫn phòng cho khách để họ tự đặt lịch.'}</span>
               </div>
-            )) : <div className="empty-box">Chưa có lịch nào sắp tới. Gửi đường dẫn phòng cho khách để họ tự đặt.</div>}
+            )}
           </section>
-        );
-      })}
+        </>
+      ) : (
+        <section className="group">
+          {upLater.length ? upLater.map((b, i) => (
+            <div key={b.id} style={{ display: 'contents' }}>
+              {(i === 0 || dayKey(upLater[i - 1].starts_at) !== dayKey(b.starts_at)) && <div className="day-label">{dayName(b.starts_at)}</div>}
+              <Row b={b} g="upcoming" />
+            </div>
+          )) : (
+            <div className="empty-state"><b>Chưa có lịch sắp tới</b><span>Gửi đường dẫn phòng cho khách để họ tự đặt lịch.</span></div>
+          )}
+        </section>
+      )}
     </main>
   );
 }

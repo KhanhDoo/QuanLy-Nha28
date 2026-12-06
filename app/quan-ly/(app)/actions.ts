@@ -8,6 +8,7 @@ import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { bookingErrorCode, bookingErrorMessage } from '@/lib/booking/errors';
 import { parseVnDate } from '@/lib/booking/time';
 import { vnDateTime } from '@/lib/staff/calendar';
+import { dayKey } from '@/lib/booking/time';
 import { allowed, isSchemaMissing } from '@/lib/staff/scope';
 import type { Permission } from '@/lib/auth/permissions';
 import { inBackground } from '@/lib/notify/background';
@@ -369,6 +370,54 @@ export async function addSlots(f: FormData) {
   if (error) back(path, { loi: errCode(error) });
   revalidatePath('/quan-ly', 'layout');
   back(path, { ok: `Đã thêm ${data ?? 0} khung giờ` });
+}
+
+/**
+ * Mở lịch rảnh cho NHIỀU phòng một lúc (trang Lịch rảnh tuần tới):
+ * - mode "copy": chép giờ đã mở của 7 ngày tới (hôm nay → +6) sang đúng thứ đó tuần sau;
+ * - mode "template": các thứ đã chọn × các giờ đã chọn, trong 7 hoặc 14 ngày tới (từ ngày mai).
+ * Giờ đã có thì bỏ qua; chỉ làm trên phòng người này được sửa lịch rảnh.
+ */
+export async function addSlotsBulk(f: FormData) {
+  const path = '/quan-ly/phong/lich-tuan';
+  const { ctx } = await gate('view');
+  const rooms = f.getAll('rooms').map(String).filter((r) => UUID.test(r) && allowed(ctx, 'edit_availability', r));
+  if (!rooms.length) back(path, { loi: 'NO_ROOM_SELECTED' });
+  const db = createSupabaseAdmin();
+  const now = new Date();
+  const todayKey = dayKey(now);
+  const plusDays = (key: string, n: number) => { const d = new Date(`${key}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const perRoom = new Map<string, string[]>();
+  if (str(f, 'mode') === 'copy') {
+    const from = vnDateTime(todayKey, '00:00')!; const to = vnDateTime(plusDays(todayKey, 7), '00:00')!;
+    const { data } = await db.from('availability_slots').select('room_id, starts_at').in('room_id', rooms).eq('active', true)
+      .gte('starts_at', from.toISOString()).lt('starts_at', to.toISOString());
+    for (const r of data ?? []) {
+      const t = new Date(new Date(r.starts_at as string).getTime() + 7 * 86400_000).toISOString();
+      perRoom.set(r.room_id as string, [...(perRoom.get(r.room_id as string) ?? []), t]);
+    }
+    if (!perRoom.size) back(path, { loi: 'NOTHING_TO_COPY' });
+  } else {
+    const weekdays = new Set(f.getAll('wd').map(Number).filter((n) => n >= 0 && n <= 6));
+    const times = f.getAll('times').map(String).filter((t) => /^\d{2}:\d{2}$/.test(t) && t >= '09:00' && t <= '19:00');
+    const span = str(f, 'span') === '14' ? 14 : 7;
+    if (!weekdays.size || !times.length) back(path, { loi: 'PICK_DAYS_TIMES' });
+    const starts: string[] = [];
+    for (let i = 1; i <= span; i++) {
+      const key = plusDays(todayKey, i);
+      if (!weekdays.has(new Date(`${key}T00:00:00Z`).getUTCDay())) continue;
+      for (const t of times) { const d = vnDateTime(key, t); if (d) starts.push(d.toISOString()); }
+    }
+    for (const r of rooms) perRoom.set(r, starts);
+  }
+  let added = 0;
+  for (const [room, starts] of perRoom) {
+    const { data, error } = await db.rpc('staff_add_slots', { p_room: room, p_staff: ctx.staff.id, p_starts: starts.slice(0, 800) });
+    if (error) back(path, { loi: errCode(error) });
+    added += Number(data ?? 0);
+  }
+  revalidatePath('/quan-ly', 'layout');
+  back(path, { ok: added ? `Đã mở thêm ${added} khung giờ cho ${perRoom.size} phòng` : 'Các giờ này đã mở từ trước, không có giờ mới.' });
 }
 
 export async function removeSlot(f: FormData) {

@@ -22,6 +22,9 @@ export default async function Rooms({ searchParams }: { searchParams: { ok?: str
     <main className="staff-body">
       <Head title={ctx.staff.role === 'owner' ? 'Tất cả phòng' : 'Phòng được giao'} action={allowed(ctx, 'admin') ? <Link className="btn btn-sm" href="/quan-ly/phong/moi"><Icon name="plus" size={16} />Thêm phòng</Link> : undefined} />
       <Flash {...searchParams} />
+      {rooms.some((r) => allowed(ctx, 'edit_availability', r.id)) && (
+        <Link className="notice" href="/quan-ly/phong/lich-tuan"><Icon name="cal" size={22} /><span className="grow"><b>Lịch rảnh tuần tới</b><span>Mở giờ cho nhiều phòng cùng lúc, hoặc chép lịch tuần này</span></span><Icon name="chev" size={18} /></Link>
+      )}
       {rooms.length ? (
         <div className="list">
           {rooms.map((r) => (
