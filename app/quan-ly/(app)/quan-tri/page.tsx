@@ -27,14 +27,23 @@ export default async function Admin({ searchParams }: { searchParams: { ok?: str
       <Flash {...searchParams} />
       <div className="list">
         {(staff ?? []).map((s) => (
-          <Link key={s.id} className="item" href={s.id === me.staff.id ? '/quan-ly/tai-khoan' : `/quan-ly/quan-tri/nhan-su/${s.id}`}>
+          s.id === me.staff.id
+            ? <div key={s.id} className="item">
             <span className="grow">
               <b>{s.full_name ?? s.email}</b>
               <div className="sub">{s.email}{s.role === 'owner' ? '' : ` · ${roomCount.get(s.id) ?? 0} phòng`}{s.user_id ? '' : ' · chưa đăng nhập lần nào'}</div>
             </span>
             <span className={`chip ${!s.active ? 'bad' : s.role === 'owner' ? 'brand' : 'ok'}`}>{!s.active ? 'Đã thu hồi' : s.role === 'owner' ? (s.id === me.staff.id ? 'Chủ nhà (bạn)' : 'Đồng chủ nhà') : 'Quản lý'}</span>
-            <Icon name="chev" size={18} />
-          </Link>
+            {s.id !== me.staff.id && <Icon name="chev" size={18} />}
+            </div>
+            : <Link key={s.id} className="item" href={`/quan-ly/quan-tri/nhan-su/${s.id}`}>
+            <span className="grow">
+              <b>{s.full_name ?? s.email}</b>
+              <div className="sub">{s.email}{s.role === 'owner' ? '' : ` · ${roomCount.get(s.id) ?? 0} phòng`}{s.user_id ? '' : ' · chưa đăng nhập lần nào'}</div>
+            </span>
+            <span className={`chip ${!s.active ? 'bad' : s.role === 'owner' ? 'brand' : 'ok'}`}>{!s.active ? 'Đã thu hồi' : s.role === 'owner' ? (s.id === me.staff.id ? 'Chủ nhà (bạn)' : 'Đồng chủ nhà') : 'Quản lý'}</span>
+            {s.id !== me.staff.id && <Icon name="chev" size={18} />}
+            </Link>
         ))}
       </div>
       <details className="card">

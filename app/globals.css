@@ -11,6 +11,7 @@
   --border-subtle: #e6e7ea;
   --brand: #2f5bea;
   --brand-soft: #eef2fe;
+  --accent: #e31c5f; /* màu nhấn kiểu Airbnb: tab đang chọn, hôm nay */
   --success: #16794a;
   --warning: #9a5b00;
   --danger: #c2362f;
@@ -39,6 +40,7 @@
     --ink-muted: #a3a8b1;
     --ink-subtle: #80858e;
     --ink-inverse: #121316;
+    --accent: #ff5a7e;
     --surface: #121316;
     --surface-sunken: #1a1c20;
     --surface-note: #20232a;
@@ -126,8 +128,10 @@ details.choose summary::-webkit-details-marker { display: none; }
 .staff-head .h1 { font-size: 24px; }
 .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--surface); border-top: 1px solid var(--border-subtle); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .tabs nav { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
-.tab { height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--ink-subtle); text-decoration: none; position: relative; }
-.tab[aria-current="page"] { color: var(--ink); }
+.tab { height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 500; color: var(--ink-subtle); text-decoration: none; position: relative; background: none; border-radius: 0; }
+.tab svg { stroke-width: 1.6; }
+.tab[aria-current="page"] { color: var(--accent); font-weight: 600; }
+.tab[aria-current="page"] svg { stroke-width: 2.1; }
 .tab .badge { position: absolute; top: 6px; left: calc(50% + 6px); }
 .badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
 .section-title { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; color: var(--ink); margin: 0; }
@@ -156,9 +160,18 @@ details.choose summary::-webkit-details-marker { display: none; }
 .cal .cell { min-height: 64px; border-radius: 10px; border: 1px solid var(--border-subtle); padding: 4px; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; gap: 2px; font-size: 11px; overflow: hidden; }
 .cal .cell.off { border: 0; }
 .cal .cell .n { font-weight: 700; font-size: 13px; }
-.cal .cell.today .n { color: var(--brand); }
+.cal .cell.today .n { background: var(--accent); color: #fff; border-radius: 12px; min-width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; }
+.cal .cell.past { background: var(--surface-sunken); color: var(--ink-subtle); border-color: transparent; }
+.cal .cell.past .ev { opacity: .6; }
+.cal .cell.closed { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--surface-sunken) 6px 7px); }
+.cover-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.cover { font-size: 13px; color: var(--ink-muted); padding: 4px 10px; border-radius: 999px; background: var(--surface-sunken); }
+.cover b { color: var(--ink); font-weight: 600; }
+.cover.short { background: color-mix(in srgb, var(--warning) 12%, transparent); color: var(--warning); }
+.cover.short b { color: var(--warning); }
+.cal .cell .open { font-size: 10px; color: var(--success); font-weight: 600; }
 .cal .cell[aria-current="date"] { border: 2px solid var(--ink); padding: 3px; }
-.cal .cell .ev { background: var(--brand-soft); color: var(--brand); border-radius: 4px; padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.cal .cell .ev { background: var(--ink); color: var(--ink-inverse); border-radius: 4px; padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .cal .cell .ev.warn { background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); }
 .cal .cell .more { color: var(--ink-subtle); font-weight: 600; }
 .kv { display: grid; grid-template-columns: 120px 1fr; gap: 8px 12px; font-size: 15px; }
@@ -239,9 +252,9 @@ details.choose summary::-webkit-details-marker { display: none; }
 .day-label .day-name { font-size: 20px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
 .day-label .day-date { font-size: 13px; color: var(--ink-subtle); }
 /* Tab kiểu Airbnb: viên thuốc, tab đang chọn nền đen */
-.tabs { display: flex; gap: 8px; }
-.tabs a { height: 40px; padding: 0 18px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 15px; color: var(--ink); text-decoration: none; background: var(--surface-sunken); }
-.tabs a[aria-current="page"] { background: var(--ink); color: var(--ink-inverse); }
+.pill-tabs { display: flex; gap: 8px; }
+.pill-tabs a { height: 40px; padding: 0 18px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 15px; color: var(--ink); text-decoration: none; background: var(--surface-sunken); }
+.pill-tabs a[aria-current="page"] { background: var(--ink); color: var(--ink-inverse); }
 .tab-dot { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--danger); color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
 .tab-count { font-size: 13px; opacity: .7; }
 .empty-state { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 32px 16px; color: var(--ink-muted); font-size: 14px; }

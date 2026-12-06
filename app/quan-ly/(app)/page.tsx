@@ -93,7 +93,7 @@ export default async function Todo({ searchParams }: { searchParams: { ok?: stri
           {allowed(ctx, 'manage_bookings') && <Link className="btn btn-sm" href="/quan-ly/dat-giup"><Icon name="plus" size={16} />Đặt giúp</Link>}
         </div>
       } />
-      <nav className="tabs" aria-label="Xem theo">
+      <nav className="pill-tabs" aria-label="Xem theo">
         <Link href="/quan-ly" aria-current={tab === 'today' ? 'page' : undefined}>Hôm nay{urgent ? <span className="tab-dot" aria-label={`${urgent} việc gấp`}>{urgent}</span> : null}</Link>
         <Link href="/quan-ly?tab=sap-toi" aria-current={tab === 'upcoming' ? 'page' : undefined}>Sắp tới{upLater.length ? <span className="tab-count">{upLater.length}</span> : null}</Link>
       </nav>
@@ -103,7 +103,7 @@ export default async function Todo({ searchParams }: { searchParams: { ok?: stri
           <p className="muted" style={{ margin: 0, fontSize: 14 }}>{fmtDay(now)} · {todayCount} lịch còn lại hôm nay · {weekCount} lịch 7 ngày tới</p>
           <FollowupList items={followups} back="/quan-ly" />
           {shortRooms.length > 0 && (
-            <Link href="/quan-ly/phong/lich-tuan" className="notice">
+            <Link href="/quan-ly/lich/mo-lich" className="notice">
               <Icon name="cal" size={22} />
               <span className="grow"><b>Mở lịch rảnh tuần tới</b>
                 <span>{shortRooms.map(({ r, c }) => `${r.name}: ${c.last ? `còn ${c.days} ngày` : 'chưa mở giờ nào'}`).join(' · ')}</span>

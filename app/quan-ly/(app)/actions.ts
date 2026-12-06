@@ -379,7 +379,7 @@ export async function addSlots(f: FormData) {
  * Giờ đã có thì bỏ qua; chỉ làm trên phòng người này được sửa lịch rảnh.
  */
 export async function addSlotsBulk(f: FormData) {
-  const path = '/quan-ly/phong/lich-tuan';
+  const path = '/quan-ly/lich/mo-lich';
   const { ctx } = await gate('view');
   const rooms = f.getAll('rooms').map(String).filter((r) => UUID.test(r) && allowed(ctx, 'edit_availability', r));
   if (!rooms.length) back(path, { loi: 'NO_ROOM_SELECTED' });
