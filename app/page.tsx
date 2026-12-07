@@ -1,17 +1,31 @@
-import Link from 'next/link';
+import type { Metadata } from 'next';
+import { DEFAULT_BUILDING, getBuilding, listHomeRooms, type Building, type BuildingPhoto, type HomeRoom } from '@/lib/building';
+import { HomeView } from './home-view';
 
-export default function Home() {
-  return (
-    <main className="page" style={{ justifyContent: 'center' }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <h1 className="h1" style={{ fontSize: 32 }}>Nhà 28</h1>
-        <p className="muted" style={{ margin: 0 }}>Đặt lịch xem phòng trọ</p>
-      </div>
-      <p className="note" style={{ margin: 0 }}>
-        Bạn là khách? Mở đường dẫn phòng mà quản lý gửi qua Zalo / Facebook (dạng <b>…/p/ma-phong</b>) để xem phòng và chọn giờ.
-      </p>
-      <Link className="btn btn-primary" href="/lich-hen">Lịch hẹn của tôi</Link>
-      <Link className="btn" href="/quan-ly">Dành cho chủ nhà & quản lý</Link>
-    </main>
-  );
+// Trang khách bấm từ quảng cáo: dựng sẵn và làm mới tối đa mỗi phút (đổi ảnh/thông tin trong trang quản lý thì làm mới ngay).
+export const revalidate = 60;
+
+const configured = () => !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+async function load(): Promise<{ building: Building; photos: BuildingPhoto[]; rooms: HomeRoom[] }> {
+  if (!configured()) return { building: DEFAULT_BUILDING, photos: [], rooms: [] }; // máy build chưa có biến môi trường
+  const [{ building, photos }, rooms] = await Promise.all([getBuilding(), listHomeRooms()]);
+  return { building, photos, rooms };
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { building, photos, rooms } = await load();
+  const cover = photos[0]?.url ?? rooms.find((r) => r.cover)?.cover ?? null;
+  const description = [building.area_label, 'Xem ảnh và đặt lịch xem phòng.'].filter(Boolean).join(' · ');
+  return {
+    title: { absolute: building.name },
+    description,
+    alternates: { canonical: '/' },
+    openGraph: { type: 'website', siteName: building.name, locale: 'vi_VN', url: '/', title: building.name, description, ...(cover ? { images: [{ url: cover, alt: building.name }] } : {}) },
+    twitter: { card: cover ? 'summary_large_image' : 'summary', title: building.name, description, ...(cover ? { images: [cover] } : {}) },
+  };
+}
+
+export default async function Home() {
+  return <HomeView {...await load()} />;
 }

@@ -16,6 +16,7 @@ import { bookingEvent, emailCustomerNewMessage, notifyAffected } from '@/lib/not
 import { tgCall, telegramEnabled } from '@/lib/notify/telegram';
 import { coordsFromMapsUrl } from '@/lib/booking/links';
 import { siteUrl } from '@/lib/env';
+import { cleanAmenities, zaloLink } from '@/lib/building-shared';
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 const UUID = /^[0-9a-f-]{36}$/;
@@ -344,6 +345,111 @@ export async function removePhoto(roomId: string, photoId: string): Promise<{ er
   if (data?.storage_path) await db.storage.from('room-photos').remove([data.storage_path as string]);
   await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'room_photo_delete', entity: 'room', entity_id: roomId });
   revalidatePath('/', 'layout');
+  return {};
+}
+
+// ------------------------------------------------------------------ tòa nhà (trang chủ)
+// Ảnh tòa nhà nằm chung kho "room-photos", trong thư mục building/. Ảnh đầu tiên là ảnh bìa trang chủ.
+const BUILDING_DIR = 'building';
+const BUILDING_PATH = /^building\/[0-9]+-[0-9a-f]{8}\.(jpg|png|webp)$/;
+const homeChanged = () => { revalidatePath('/'); revalidatePath('/quan-ly/quan-tri/toa-nha', 'layout'); };
+
+export async function saveBuilding(f: FormData) {
+  const path = '/quan-ly/quan-tri/toa-nha';
+  const { ctx, ok } = await gate('admin');
+  if (!ok) back(path, { loi: 'FORBIDDEN' });
+  const name = str(f, 'name').slice(0, 40) || 'Nhà 28';
+  const zaloRaw = str(f, 'zalo');
+  const zalo = zaloLink(zaloRaw);
+  if (zaloRaw && !zalo) back(path, { loi: 'ZALO_INVALID' });
+  const map = await resolveMap(str(f, 'map_url').slice(0, 1000) || null);
+  if ('error' in map) back(path, { loi: 'MAP_URL_INVALID' });
+  let coords = map.map_lat != null && map.map_lng != null ? { lat: map.map_lat, lng: map.map_lng } : null;
+  // Link không đọc được toạ độ thì dùng vĩ độ, kinh độ nhập tay.
+  const latS = str(f, 'map_lat').replace(',', '.'), lngS = str(f, 'map_lng').replace(',', '.');
+  const lat = Number(latS), lng = Number(lngS);
+  if (!coords && latS && lngS && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) coords = { lat, lng };
+  const mapUrl = map.map_url;
+  const db = createSupabaseAdmin();
+  const row = {
+    id: 1, name, area_label: str(f, 'area_label').slice(0, 80) || null, address: str(f, 'address').slice(0, 160) || null,
+    map_url: mapUrl || null, map_lat: coords?.lat ?? null, map_lng: coords?.lng ?? null, zalo_url: zalo,
+    amenities: cleanAmenities(f.getAll('amenities').map(String)), updated_at: new Date().toISOString(),
+  };
+  const { error } = await db.from('building').upsert(row);
+  if (error) back(path, { loi: errCode(error) });
+  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'building_update', entity: 'building', entity_id: null, detail: { name } });
+  homeChanged();
+  back(path, { ok: mapUrl && !coords ? 'Đã lưu. Chưa đọc được toạ độ từ link Maps: nhập vĩ độ/kinh độ để hiện bản đồ.' : 'Đã lưu thông tin tòa nhà' });
+}
+
+export async function prepareBuildingUploads(_owner: string, items: { type: string; size: number }[]): Promise<{ error?: string; uploads?: { path: string; token: string }[] }> {
+  const { ok } = await gate('admin');
+  if (!ok) return { error: bookingErrorMessage('FORBIDDEN') };
+  if (!items.length || items.length > 12) return { error: 'Chọn từ 1 đến 12 ảnh mỗi lần.' };
+  if (items.some((x) => !PHOTO_TYPES[x.type] || x.size > PHOTO_MAX_BYTES)) return { error: bookingErrorMessage('PHOTO_INVALID') };
+  await ensurePhotoBucket();
+  const bucket = createSupabaseAdmin().storage.from(PHOTO_BUCKET);
+  const uploads: { path: string; token: string }[] = [];
+  for (const x of items) {
+    const path = `${BUILDING_DIR}/${Date.now()}-${randomBytes(4).toString('hex')}.${PHOTO_TYPES[x.type]}`;
+    const { data, error } = await bucket.createSignedUploadUrl(path);
+    if (error || !data) { console.error('[ảnh tòa nhà] ký đường dẫn', error); return { error: 'Kho ảnh chưa sẵn sàng, thử lại sau.' }; }
+    uploads.push({ path, token: data.token });
+  }
+  return { uploads };
+}
+
+export async function registerBuildingPhotos(_owner: string, paths: string[]): Promise<{ error?: string; count?: number }> {
+  const { ctx, ok } = await gate('admin');
+  if (!ok) return { error: bookingErrorMessage('FORBIDDEN') };
+  const want = paths.filter((p) => BUILDING_PATH.test(p));
+  if (!want.length) return { count: 0 };
+  const db = createSupabaseAdmin();
+  const { data: listed } = await db.storage.from(PHOTO_BUCKET).list(BUILDING_DIR, { limit: 1000 });
+  const present = new Set((listed ?? []).map((o) => `${BUILDING_DIR}/${o.name}`));
+  const real = want.filter((p) => present.has(p));
+  const { data: last, error: e1 } = await db.from('building_photos').select('sort').order('sort', { ascending: false }).limit(1).maybeSingle();
+  if (e1) return { error: bookingErrorMessage(errCode(e1)) };
+  let sort = (last?.sort as number | undefined) ?? 0;
+  if (real.length) {
+    const { error } = await db.from('building_photos').insert(real.map((storage_path) => ({ storage_path, sort: ++sort })));
+    if (error) return { error: bookingErrorMessage(errCode(error)) };
+  }
+  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'building_photos_add', entity: 'building', entity_id: null, detail: { count: real.length } });
+  homeChanged();
+  return { count: real.length };
+}
+
+export async function reorderBuildingPhotos(_owner: string, ids: string[]): Promise<{ error?: string }> {
+  const { ok } = await gate('admin');
+  if (!ok) return { error: bookingErrorMessage('FORBIDDEN') };
+  const db = createSupabaseAdmin();
+  const list = ids.filter((x) => UUID.test(x)).slice(0, 200);
+  const results = await Promise.all(list.map((id, i) => db.from('building_photos').update({ sort: i + 1 }).eq('id', id)));
+  const bad = results.find((r) => r.error);
+  if (bad?.error) return { error: bookingErrorMessage(errCode(bad.error)) };
+  homeChanged();
+  return {};
+}
+
+export async function renameBuildingPhoto(_owner: string, photoId: string, label: string): Promise<{ error?: string }> {
+  const { ok } = await gate('admin');
+  if (!ok || !UUID.test(photoId)) return { error: bookingErrorMessage('FORBIDDEN') };
+  const { error } = await createSupabaseAdmin().from('building_photos').update({ label: label.trim().slice(0, 40) || null }).eq('id', photoId);
+  if (error) return { error: bookingErrorMessage(errCode(error)) };
+  homeChanged();
+  return {};
+}
+
+export async function removeBuildingPhoto(_owner: string, photoId: string): Promise<{ error?: string }> {
+  const { ctx, ok } = await gate('admin');
+  if (!ok || !UUID.test(photoId)) return { error: bookingErrorMessage('FORBIDDEN') };
+  const db = createSupabaseAdmin();
+  const { data } = await db.from('building_photos').delete().eq('id', photoId).select('storage_path').maybeSingle();
+  if (data?.storage_path) await db.storage.from(PHOTO_BUCKET).remove([data.storage_path as string]);
+  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'building_photo_delete', entity: 'building', entity_id: null });
+  homeChanged();
   return {};
 }
 

@@ -31,6 +31,8 @@ const MESSAGES: Record<string, string> = {
   ROOM_HELD: 'Phòng đang được giữ cho khách khác trong ngày này. Vui lòng chọn ngày sau thời gian giữ.',
   HELD_UNTIL_PAST: 'Ngày giữ phòng phải từ hôm nay trở đi.',
   HELD_UNTIL_INVALID: 'Ngày giữ phòng chưa đúng định dạng dd/mm/yyyy.',
+  MAP_URL_INVALID: 'Link Google Maps chưa đúng. Trên Google Maps bấm Chia sẻ → Sao chép đường liên kết rồi dán vào.',
+  ZALO_INVALID: 'Zalo: nhập số điện thoại 10 số (ví dụ 0901234567) hoặc link zalo.me/…',
   PHOTO_INVALID: 'Không tải được ảnh. Chỉ nhận JPG, PNG, WebP, tối đa 10 MB mỗi ảnh.',
   UPGRADE_REQUIRED: 'Cơ sở dữ liệu chưa được nâng cấp. Chủ nhà cần chạy file SQL nâng cấp (xem README).',
 };

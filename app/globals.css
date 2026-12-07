@@ -288,3 +288,55 @@ details.choose summary::-webkit-details-marker { display: none; }
 .otp-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; font-size: 16px; color: transparent; background: transparent; caret-color: transparent; letter-spacing: 3em; }
 
 .tg-warn { display: block; margin: 12px 16px 0; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--warning) 12%, var(--surface)); color: var(--warning); font-size: 14px; text-decoration: none; }
+
+/* ===== Trang chủ tòa nhà (luôn nền sáng, tối giản) ===== */
+.home { --h-ink: #141414; --h-muted: #8a8a85; --h-bg: #fbfaf7; --h-stone: #ece8e1; --h-line: #e7e3dc;
+  color-scheme: light; background: var(--h-bg); color: var(--h-ink); max-width: 560px; margin: 0 auto; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+.home a { color: inherit; text-decoration: none; }
+.home img { display: block; }
+.home-hero { position: relative; height: min(62vh, 560px); min-height: 440px; overflow: hidden; background: #2b2a27; }
+.home-hero > img, .home-hero-empty { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.home-hero-empty { background: linear-gradient(160deg, #5b574f, #2b2a27); }
+.home-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.28), rgba(0,0,0,0) 24%, rgba(0,0,0,0) 42%, rgba(0,0,0,.7)); pointer-events: none; }
+.home-top { position: absolute; z-index: 1; top: calc(12px + env(safe-area-inset-top)); left: 24px; right: 16px; display: flex; justify-content: space-between; align-items: center; color: #fff; }
+.home-mark { font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+.home-share { width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.2); color: #fff; display: grid; place-items: center; cursor: pointer; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.home-hb { position: absolute; z-index: 1; left: 24px; right: 24px; bottom: 36px; color: #fff; }
+.home-hb h1 { margin: 0; font-size: 64px; line-height: .92; font-weight: 700; letter-spacing: -.045em; }
+.home-hb p { margin: 12px 0 0; font-size: 14px; opacity: .88; }
+.home-cta { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; background: #fff; color: var(--h-ink) !important; font-weight: 600; font-size: 15px; padding: 14px 22px; border-radius: 999px; }
+.home-sec { padding: 52px 24px 0; scroll-margin-top: 16px; }
+.home-lab { margin: 0 0 18px; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--h-muted); }
+.home-bento { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 150px; gap: 8px; }
+.home-ph { position: relative; margin: 0; border-radius: 18px; overflow: hidden; background: var(--h-stone); }
+.home-ph.tall { grid-row: span 2; }
+.home-ph.wide { grid-column: span 2; }
+.home-ph img { width: 100%; height: 100%; object-fit: cover; }
+.home-ph:has(figcaption)::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgba(0,0,0,.42)); pointer-events: none; }
+.home-ph figcaption { position: absolute; z-index: 1; left: 12px; bottom: 10px; font-size: 12px; font-weight: 600; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.45); }
+.home-am { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px 8px; }
+.home-am li { display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 13px; text-align: center; }
+.home-am svg { stroke-width: 1.4; }
+.home-rooms { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -24px; padding: 0 24px 4px; scrollbar-width: none; }
+.home-rooms::-webkit-scrollbar { display: none; }
+.home-room { flex: none; width: min(68vw, 260px); scroll-snap-align: start; scroll-margin-left: 24px; }
+.home-rim { position: relative; aspect-ratio: 5 / 6; border-radius: 20px; overflow: hidden; background: var(--h-stone); }
+.home-rim img { width: 100%; height: 100%; object-fit: cover; }
+.home-noimg { height: 100%; display: grid; place-items: center; color: #a39d92; }
+.home-room.off img { filter: grayscale(.6); }
+.home-st { position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.94); font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 999px; color: var(--h-ink); }
+.home-st i { width: 6px; height: 6px; border-radius: 50%; background: #22a06b; }
+.home-st.wait i { background: #c9892b; }
+.home-rn { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 16px; font-weight: 600; }
+.home-map { position: relative; display: block; height: 260px; border-radius: 20px; overflow: hidden; background: #e8e6e0; }
+.home-tiles { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.home-tiles img { position: absolute; width: 256px; height: 256px; max-width: none; filter: grayscale(.35) contrast(.95); }
+.home-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 6px 10px rgba(0,0,0,.28)); }
+.home-pin b { min-width: 46px; height: 46px; padding: 0 8px; border-radius: 14px; background: var(--h-ink); color: #fff; display: grid; place-items: center; font-size: 18px; font-weight: 700; letter-spacing: -.03em; }
+.home-pin i { width: 12px; height: 12px; background: var(--h-ink); transform: rotate(45deg); margin-top: -7px; border-radius: 2px; }
+.home-dir { position: absolute; right: 12px; bottom: 12px; background: #fff; border-radius: 999px; font-size: 13px; font-weight: 600; padding: 9px 14px; box-shadow: 0 2px 8px rgba(0,0,0,.14); }
+.home-osm { position: absolute; left: 10px; bottom: 8px; font-size: 10px; color: #6f6c66; background: rgba(255,255,255,.75); padding: 1px 5px; border-radius: 4px; }
+.home-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: 60px; padding: 36px 24px calc(36px + env(safe-area-inset-bottom)); border-top: 1px solid var(--h-line); }
+.home-foot b { font-size: 20px; letter-spacing: -.02em; }
+.home-foot p { margin: 4px 0 0; font-size: 13px; color: var(--h-muted); }
+.home-zalo { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--h-ink); color: #fff !important; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
