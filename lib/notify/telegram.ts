@@ -15,11 +15,13 @@ export async function tgCall<T = unknown>(method: string, body: Record<string, u
   return json.result ?? null;
 }
 
-export async function tgSend(chatId: number | string, text: string, opts: { url?: string; urlLabel?: string } = {}) {
+/** `html: true` → văn bản theo định dạng HTML của Telegram (<b>…</b>); nội dung người dùng phải được escape trước. */
+export async function tgSend(chatId: number | string, text: string, opts: { url?: string; urlLabel?: string; html?: boolean } = {}) {
   return tgCall<{ message_id: number }>('sendMessage', {
     chat_id: chatId,
-    text: text.slice(0, 4000),
+    text: opts.html ? text : text.slice(0, 4000), // bản HTML: người gọi đã cắt độ dài trước khi escape
     disable_web_page_preview: true,
+    ...(opts.html ? { parse_mode: 'HTML' } : {}),
     ...(opts.url ? { reply_markup: { inline_keyboard: [[{ text: opts.urlLabel ?? 'Mở', url: opts.url }]] } } : {}),
   });
 }
@@ -30,3 +32,7 @@ export function parseThreadRef(text: string | undefined): { customerId: string; 
   const m = /#ref ([0-9a-f-]{36}) ([0-9a-f-]{36}|-)/.exec(text ?? '');
   return m ? { customerId: m[1], roomId: m[2] === '-' ? null : m[2] } : null;
 }
+
+const escHtml = (x: string) => x.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
+/** Tin cho quản lý: dòng đầu in đậm (cùng kiểu tin gửi khách), phần còn lại giữ nguyên. */
+export const boldFirstLine = (text: string) => { const [head, ...rest] = text.slice(0, 3500).split('\n'); return [`<b>${escHtml(head)}</b>`, ...rest.map(escHtml)].join('\n'); };

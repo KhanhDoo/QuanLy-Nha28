@@ -5,7 +5,7 @@ import { fmtDateTime, fmtDay, fmtIsoDate, fmtTime } from '@/lib/booking/time';
 import { approvalDeadline } from '@/lib/booking/approval';
 import { createEmailSender } from './email';
 import { mails, type BookingInfo, type Mail } from './templates';
-import { tgSend, telegramEnabled, threadRef } from './telegram';
+import { boldFirstLine, tgSend, telegramEnabled, threadRef } from './telegram';
 import { googleCalendarUrl, placeUrl } from '@/lib/booking/links';
 
 interface BookingRow {
@@ -79,7 +79,7 @@ export async function notifyStaff(roomId: string | null, text: string, url?: str
     seenEmail.add(t.email);
     if (!t.telegram_chat_id) return emailFallback(t, 'Bạn chưa kết nối Telegram — vào trang quản lý → Khác → Kết nối Telegram để nhận thông báo nhanh hơn.');
     try {
-      await tgSend(Number(t.telegram_chat_id), text, { url, urlLabel });
+      await tgSend(Number(t.telegram_chat_id), boldFirstLine(text), { url, urlLabel, html: true });
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       console.error('[telegram]', t.id, msg);
@@ -96,7 +96,10 @@ export async function notifyStaff(roomId: string | null, text: string, url?: str
 export async function sendToCustomer(c: { email: string | null; telegram_chat_id?: number | null }, m: Mail, url?: string, urlLabel = 'Mở lịch hẹn') {
   const jobs: Promise<unknown>[] = [];
   if (c.email) jobs.push(createEmailSender().send({ to: c.email, subject: m.subject, text: m.text, html: m.html }));
-  if (c.telegram_chat_id && telegramEnabled()) jobs.push(tgSend(c.telegram_chat_id, `${m.subject}\n\n${m.text}`, url ? { url, urlLabel } : {}));
+  if (c.telegram_chat_id && telegramEnabled()) {
+    // Telegram: bản rút gọn (tiêu đề đậm, phòng, giờ); chi tiết nằm sau nút bên dưới tin.
+    jobs.push(m.tg ? tgSend(c.telegram_chat_id, m.tg, { ...(url ? { url, urlLabel } : {}), html: true }) : tgSend(c.telegram_chat_id, `${m.subject}\n\n${m.text}`, url ? { url, urlLabel } : {}));
+  }
   const res = await Promise.allSettled(jobs);
   res.forEach((r) => { if (r.status === 'rejected') console.error('[báo khách]', r.reason); });
   return res.some((r) => r.status === 'fulfilled');
@@ -133,7 +136,7 @@ export async function bookingEvent(bookingId: string, ev: BookingEvent) {
       break;
     case 'cancelled_by_customer':
       tasks.push(emailCustomer(b, mails.cancelledByCustomer(i)));
-      tasks.push(notifyStaff(b.room.id, `✖️ Khách huỷ lịch: ${b.room.name}\n${i.when}\n${who}\nLý do: ${b.cancel_reason ?? '—'}`, staffUrl));
+      tasks.push(notifyStaff(b.room.id, `✖️ Khách huỷ lịch: ${b.room.name}\n${i.when}\n${who}${b.cancel_reason ? `\nLý do: ${b.cancel_reason}` : ''}`, staffUrl));
       break;
     case 'cancelled_by_staff':
       tasks.push(emailCustomer(b, mails.cancelledByStaff(i, b.cancel_reason ?? 'Quản lý huỷ')));
