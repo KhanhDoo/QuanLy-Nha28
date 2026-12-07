@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { DEFAULT_BUILDING, getBuilding, listHomeRooms, type Building, type BuildingPhoto, type HomeRoom } from '@/lib/building';
+import { DEFAULT_BUILDING, getHomeData, type Building, type BuildingPhoto, type HomeRoom } from '@/lib/building';
 import { HomeView } from './home-view';
 
 // Trang khách bấm từ quảng cáo: dựng sẵn và làm mới tối đa mỗi phút (đổi ảnh/thông tin trong trang quản lý thì làm mới ngay).
@@ -9,8 +9,7 @@ const configured = () => !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env
 
 async function load(): Promise<{ building: Building; photos: BuildingPhoto[]; rooms: HomeRoom[] }> {
   if (!configured()) return { building: DEFAULT_BUILDING, photos: [], rooms: [] }; // máy build chưa có biến môi trường
-  const [{ building, photos }, rooms] = await Promise.all([getBuilding(), listHomeRooms()]);
-  return { building, photos, rooms };
+  return getHomeData();
 }
 
 export async function generateMetadata(): Promise<Metadata> {

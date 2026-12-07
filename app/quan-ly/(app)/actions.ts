@@ -1,7 +1,7 @@
 'use server';
 
 import { randomBytes } from 'node:crypto';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireStaff } from '@/lib/auth/server';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
@@ -352,7 +352,7 @@ export async function removePhoto(roomId: string, photoId: string): Promise<{ er
 // Ảnh tòa nhà nằm chung kho "room-photos", trong thư mục building/. Ảnh đầu tiên là ảnh bìa trang chủ.
 const BUILDING_DIR = 'building';
 const BUILDING_PATH = /^building\/[0-9]+-[0-9a-f]{8}\.(jpg|png|webp)$/;
-const homeChanged = () => { revalidatePath('/'); revalidatePath('/quan-ly/quan-tri/toa-nha', 'layout'); };
+const homeChanged = () => { revalidateTag('home'); revalidatePath('/'); revalidatePath('/quan-ly/quan-tri/toa-nha', 'layout'); };
 
 export async function saveBuilding(f: FormData) {
   const path = '/quan-ly/quan-tri/toa-nha';
