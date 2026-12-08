@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getBuilding } from '@/lib/building';
-import { BUILDING_AMENITIES } from '@/lib/building-shared';
+import { BUILDING_AMENITIES, nearbyText } from '@/lib/building-shared';
 import { Submit } from '@/app/components/submit';
 import { Icon } from '@/app/components/icons';
 import { Flash, Head } from '../../../_ui/bits';
@@ -37,6 +37,10 @@ export default async function BuildingSettings({ searchParams }: { searchParams:
       <form action={saveBuilding} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <label className="field">Tên<input className="input" name="name" maxLength={40} defaultValue={b.name} required /></label>
         <label className="field">Dòng dưới tên<input className="input" name="area_label" maxLength={80} defaultValue={b.area_label ?? ''} placeholder="Bình Trưng, TP. Thủ Đức" /></label>
+        <label className="field">Giới thiệu (dưới ảnh bìa)
+          <textarea className="input" name="description" rows={4} maxLength={600} defaultValue={b.description ?? ''}
+            placeholder="Vài câu về tòa nhà: không gian, ánh sáng, phù hợp với ai… Nên dưới 3 câu." />
+        </label>
         <label className="field">Địa chỉ (cuối trang)<input className="input" name="address" maxLength={160} defaultValue={b.address ?? ''} placeholder="28 Đường 39, Bình Trưng" /></label>
 
         <div className="field">Tiện ích tòa nhà
@@ -60,6 +64,10 @@ export default async function BuildingSettings({ searchParams }: { searchParams:
           <span className="small muted">Chỉ dùng khi link Maps không đọc được vị trí.</span>
         </details>
 
+        <label className="field">Xung quanh (dưới bản đồ, mỗi dòng một địa điểm, tối đa 8)
+          <textarea className="input" name="nearby" rows={4} defaultValue={nearbyText(b.nearby)} placeholder={'Chợ Bình Trưng - 3 phút\nĐại học … - 10 phút\nTrung tâm Quận 1 - 20 phút'} />
+          <span className="small muted" style={{ fontWeight: 400 }}>Viết “tên - thời gian/khoảng cách”. Phần sau dấu - hiện mờ bên phải.</span>
+        </label>
         <label className="field">Zalo (số điện thoại hoặc link zalo.me)<input className="input" name="zalo" defaultValue={zalo} inputMode="tel" placeholder="0901234567" /></label>
         <Submit>Lưu</Submit>
       </form>

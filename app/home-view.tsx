@@ -30,6 +30,12 @@ export function HomeView({ building, photos, rooms }: { building: Building; phot
         </div>
       </header>
 
+      {building.description && (
+        <section className="home-sec">
+          <p className="home-about">{building.description}</p>
+        </section>
+      )}
+
       {spaces.length > 0 && (
         <section className="home-sec">
           <h2 className="home-lab">Không gian</h2>
@@ -84,6 +90,11 @@ export function HomeView({ building, photos, rooms }: { building: Building; phot
             <div className="home-pin" aria-hidden><b>{building.name.replace(/^\D+/, '') || building.name.slice(0, 2)}</b><i /></div>
             <span className="home-dir">Chỉ đường</span>
           </a>
+          {building.nearby.length > 0 && (
+            <ul className="home-near">
+              {building.nearby.map((n, i) => <li key={i}><span>{n.name}</span>{n.note && <span>{n.note}</span>}</li>)}
+            </ul>
+          )}
         </section>
       )}
 

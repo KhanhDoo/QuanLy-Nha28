@@ -4,7 +4,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { requireEnv, supabaseUrl } from '@/lib/env';
 import { isSchemaMissing } from '@/lib/staff/scope';
-import { homeRoomState } from './building-shared';
+import { homeRoomState, type Nearby } from './building-shared';
 
 export interface Building {
   name: string;
@@ -15,25 +15,32 @@ export interface Building {
   map_lng: number | null;
   zalo_url: string | null;
   amenities: string[];
+  description: string | null;
+  nearby: Nearby[];
 }
 export interface BuildingPhoto { id: string; url: string; label: string | null; storage_path: string }
 export interface HomeRoom { slug: string; name: string; cover: string | null; label: string; tone: 'ok' | 'wait'; clickable: boolean }
 
-export const DEFAULT_BUILDING: Building = { name: 'Nhà 28', area_label: null, address: null, map_url: null, map_lat: null, map_lng: null, zalo_url: null, amenities: [] };
+export const DEFAULT_BUILDING: Building = { name: 'Nhà 28', area_label: null, address: null, map_url: null, map_lat: null, map_lng: null, zalo_url: null, amenities: [], description: null, nearby: [] };
 export const BUILDING_PREFIX = 'building';
 
 const publicUrl = (path: string) => createSupabaseAdmin().storage.from('room-photos').getPublicUrl(path).data.publicUrl;
 
 /** Thông tin tòa nhà + ảnh. Cơ sở dữ liệu chưa nâng cấp (chưa có bảng) thì trả giá trị mặc định. */
 export const getBuilding = cache(async (db: SupabaseClient = createSupabaseAdmin()): Promise<{ building: Building; photos: BuildingPhoto[]; ready: boolean }> => {
-  const [b, p] = await Promise.all([
-    db.from('building').select('name, area_label, address, map_url, map_lat, map_lng, zalo_url, amenities').eq('id', 1).maybeSingle(),
+  const BASE = 'name, area_label, address, map_url, map_lat, map_lng, zalo_url, amenities';
+  const [b0, p] = await Promise.all([
+    db.from('building').select(`${BASE}, description, nearby`).eq('id', 1).maybeSingle(),
     db.from('building_photos').select('id, storage_path, label, sort').order('sort').order('created_at'),
   ]);
+  // Chưa chạy migration 12 (chưa có cột giới thiệu / xung quanh): vẫn đọc các cột cũ.
+  const b = isSchemaMissing(b0.error) ? await db.from('building').select(BASE).eq('id', 1).maybeSingle() : b0;
   if (isSchemaMissing(b.error) || isSchemaMissing(p.error)) return { building: DEFAULT_BUILDING, photos: [], ready: false };
   if (b.error) throw new Error(`Không đọc được thông tin tòa nhà: ${b.error.message}`);
   const photos = (p.data ?? []).map((x) => ({ id: x.id as string, storage_path: x.storage_path as string, label: (x.label as string | null) ?? null, url: publicUrl(x.storage_path as string) }));
-  return { building: { ...DEFAULT_BUILDING, ...(b.data ?? {}), amenities: (b.data?.amenities as string[] | null) ?? [] }, photos, ready: true };
+  const row = (b.data ?? {}) as Partial<Building> & { nearby?: unknown };
+  const nearby = Array.isArray(row.nearby) ? (row.nearby as Nearby[]).filter((n) => n && typeof n.name === 'string') : [];
+  return { building: { ...DEFAULT_BUILDING, ...row, amenities: row.amenities ?? [], description: row.description ?? null, nearby }, photos, ready: true };
 });
 
 /** Phòng hiện ở trang chủ: đường dẫn đang bật và chưa cho thuê; phòng trống trước, rồi theo tên. */

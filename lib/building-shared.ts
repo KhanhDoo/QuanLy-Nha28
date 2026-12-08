@@ -53,3 +53,14 @@ export function zaloLink(raw: string): string | null {
   const digits = s.replace(/[\s.()-]/g, '').replace(/^\+?84/, '0');
   return /^0\d{9}$/.test(digits) ? `https://zalo.me/${digits}` : null;
 }
+
+export interface Nearby { name: string; note: string | null }
+
+/** Ô nhập "mỗi dòng một địa điểm": "Chợ Bình Trưng - 3 phút" (dấu - | · hoặc : ngăn tên và ghi chú). Tối đa 8 dòng. */
+export function parseNearby(text: string): Nearby[] {
+  return text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 8).map((l) => {
+    const m = /^(.+?)\s+[-–|·:]\s+(.+)$/.exec(l);
+    return { name: (m ? m[1] : l).slice(0, 60), note: m ? m[2].slice(0, 30) : null };
+  });
+}
+export const nearbyText = (list: Nearby[]) => list.map((n) => (n.note ? `${n.name} - ${n.note}` : n.name)).join('\n');

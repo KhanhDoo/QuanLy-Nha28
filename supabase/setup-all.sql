@@ -1150,6 +1150,19 @@ on conflict (id) do nothing;
 insert into public.app_meta (key, value) values ('schema_version', '11')
 on conflict (key) do update set value = excluded.value, updated_at = now();
 
+-- ===== supabase/migrations/20261208000012_building_about.sql =====
+-- Nhà 28 · Trang chủ: đoạn giới thiệu tòa nhà và danh sách địa điểm xung quanh. Chạy được nhiều lần.
+
+alter table public.building add column if not exists description text;
+alter table public.building add column if not exists nearby jsonb not null default '[]'::jsonb;  -- [{ "name": "Chợ Bình Trưng", "note": "3 phút" }]
+
+do $$ begin
+  alter table public.building add constraint building_description_len check (description is null or char_length(description) <= 600);
+exception when duplicate_object then null; end $$;
+
+insert into public.app_meta (key, value) values ('schema_version', '12')
+on conflict (key) do update set value = excluded.value, updated_at = now();
+
 -- ===== supabase/seed-demo.sql =====
 -- Dữ liệu mẫu cho bản demo: 2 phòng và lịch rảnh 7 ngày tới (09:00, 10:30, 13:30, 15:00, 16:30, 18:00 giờ Việt Nam).
 -- Chạy trong Supabase → SQL Editor sau khi đã chạy các file migrations. Chạy lại được nhiều lần.

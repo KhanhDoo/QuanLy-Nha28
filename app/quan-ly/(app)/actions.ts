@@ -16,7 +16,7 @@ import { bookingEvent, emailCustomerNewMessage, notifyAffected } from '@/lib/not
 import { tgCall, telegramEnabled } from '@/lib/notify/telegram';
 import { coordsFromMapsUrl } from '@/lib/booking/links';
 import { siteUrl } from '@/lib/env';
-import { cleanAmenities, zaloLink } from '@/lib/building-shared';
+import { cleanAmenities, parseNearby, zaloLink } from '@/lib/building-shared';
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 const UUID = /^[0-9a-f-]{36}$/;
@@ -376,7 +376,9 @@ export async function saveBuilding(f: FormData) {
     map_url: mapUrl || null, map_lat: coords?.lat ?? null, map_lng: coords?.lng ?? null, zalo_url: zalo,
     amenities: cleanAmenities(f.getAll('amenities').map(String)), updated_at: new Date().toISOString(),
   };
-  const { error } = await db.from('building').upsert(row);
+  const about = { description: str(f, 'description').slice(0, 600) || null, nearby: parseNearby(str(f, 'nearby')) };
+  let { error } = await db.from('building').upsert({ ...row, ...about });
+  if (isSchemaMissing(error)) ({ error } = await db.from('building').upsert(row)); // chưa chạy migration 12
   if (error) back(path, { loi: errCode(error) });
   await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'building_update', entity: 'building', entity_id: null, detail: { name } });
   homeChanged();
