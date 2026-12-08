@@ -45,30 +45,6 @@ export function homeRoomState(status: string): { label: string; tone: 'ok' | 'wa
   return null;
 }
 
-export const TILE = 256;
-
-/**
- * Lưới 3×3 ô bản đồ OpenStreetMap quanh một toạ độ. Vị trí mỗi ô tính theo pixel so với điểm ghim
- * (đặt ở giữa khung), nên khung rộng hay hẹp thì ghim vẫn nằm đúng giữa — tối đa 512×512 px quanh ghim.
- */
-export function mapTiles(lat: number, lng: number, zoom = 16): { url: string; left: number; top: number }[] {
-  const n = 2 ** zoom;
-  const x = ((lng + 180) / 360) * n;
-  const r = (lat * Math.PI) / 180;
-  const y = ((1 - Math.asinh(Math.tan(r)) / Math.PI) / 2) * n;
-  const cx = x * TILE, cy = y * TILE;
-  const tx = Math.floor(x), ty = Math.floor(y);
-  const out: { url: string; left: number; top: number }[] = [];
-  for (let dy = -1; dy <= 1; dy++) {
-    for (let dx = -1; dx <= 1; dx++) {
-      const X = tx + dx, Y = ty + dy;
-      if (Y < 0 || Y >= n) continue;
-      out.push({ url: `https://tile.openstreetmap.org/${zoom}/${((X % n) + n) % n}/${Y}.png`, left: Math.round(X * TILE - cx), top: Math.round(Y * TILE - cy) });
-    }
-  }
-  return out;
-}
-
 /** Đường dẫn Zalo từ số điện thoại hoặc link dán vào; trả null nếu không hợp lệ. */
 export function zaloLink(raw: string): string | null {
   const s = raw.trim();

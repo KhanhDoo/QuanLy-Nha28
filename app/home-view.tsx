@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Building, BuildingPhoto, HomeRoom } from '@/lib/building';
-import { amenityList, bentoShapes, mapTiles } from '@/lib/building-shared';
-import { placeUrl } from '@/lib/booking/links';
+import { amenityList, bentoShapes } from '@/lib/building-shared';
+import { placeEmbed, placeUrl } from '@/lib/booking/links';
 import { Icon } from '@/app/components/icons';
 import { ShareButton } from '@/app/components/share-button';
 
@@ -79,12 +79,10 @@ export function HomeView({ building, photos, rooms }: { building: Building; phot
         <section className="home-sec">
           <h2 className="home-lab">Vị trí</h2>
           <a className="home-map" href={directions ?? undefined} target="_blank" rel="noopener noreferrer" aria-label={`Chỉ đường đến ${building.name} trên Google Maps`}>
-            <div className="home-tiles" aria-hidden>
-              {mapTiles(building.map_lat!, building.map_lng!).map((t) => <img key={t.url} src={t.url} alt="" loading="lazy" style={{ left: t.left, top: t.top }} />)}
-            </div>
+            {/* Bản đồ nhúng Google Maps (cùng cách trang phòng, không cần khoá API). Chỉ để xem: bấm vào mở Google Maps. */}
+            <iframe className="home-mapframe" title={`Bản đồ ${building.name}`} src={placeEmbed({ ...building, address: building.address })!.replace('z=17', 'z=16')} loading="lazy" tabIndex={-1} aria-hidden referrerPolicy="no-referrer-when-downgrade" />
             <div className="home-pin" aria-hidden><b>{building.name.replace(/^\D+/, '') || building.name.slice(0, 2)}</b><i /></div>
             <span className="home-dir">Chỉ đường</span>
-            <span className="home-osm">© OpenStreetMap</span>
           </a>
         </section>
       )}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bentoShapes, cleanAmenities, homeRoomState, mapTiles, zaloLink, TILE } from '@/lib/building-shared';
+import { bentoShapes, cleanAmenities, homeRoomState, zaloLink } from '@/lib/building-shared';
 
 /** Số ô (nửa hàng) mỗi kiểu chiếm trong lưới 2 cột. */
 const cells = { tall: 2, wide: 2, small: 1 } as const;
@@ -15,18 +15,6 @@ describe('lưới ảnh "Không gian"', () => {
   });
   it('một ảnh: trải hết hàng', () => expect(bentoShapes(1)).toEqual(['wide']));
   it('hai ảnh: hai ô nhỏ', () => expect(bentoShapes(2)).toEqual(['small', 'small']));
-});
-
-describe('ô bản đồ', () => {
-  const t = mapTiles(10.7873787, 106.7702844);
-  it('lưới 3×3 ô OpenStreetMap', () => {
-    expect(t).toHaveLength(9);
-    expect(t[4].url).toBe('https://tile.openstreetmap.org/16/52204/30792.png');
-  });
-  it('điểm ghim nằm trong ô giữa', () => {
-    expect(t[4].left).toBeLessThanOrEqual(0); expect(t[4].left).toBeGreaterThan(-TILE);
-    expect(t[4].top).toBeLessThanOrEqual(0); expect(t[4].top).toBeGreaterThan(-TILE);
-  });
 });
 
 describe('Zalo', () => {
