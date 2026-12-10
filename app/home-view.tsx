@@ -99,7 +99,7 @@ export function HomeView({ building, photos, rooms }: { building: Building; phot
       )}
 
       <footer className="home-foot">
-        <div><b>{building.name}</b>{building.address && <p>{building.address}</p>}</div>
+        <div><b>{building.name}</b>{building.address && <p>{building.address}</p>}<p><Link href="/chinh-sach-bao-mat" className="home-legal">Chính sách bảo mật</Link></p></div>
         {building.zalo_url && <a className="home-zalo" href={building.zalo_url} target="_blank" rel="noopener noreferrer">Zalo</a>}
       </footer>
     </div>

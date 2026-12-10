@@ -63,7 +63,7 @@ export const HOME_TAG = 'home';
  * dựng sẵn, tải nhanh cho khách từ quảng cáo. Kết nối chung của dự án luôn "no-store" nên không dùng được ở đây.
  * Sửa trong trang quản lý → revalidateTag(HOME_TAG) làm mới ngay.
  */
-function homeReader(): SupabaseClient {
+export function homeReader(): SupabaseClient {
   return createClient(supabaseUrl(), requireEnv('SUPABASE_SERVICE_ROLE_KEY'), {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { fetch: (input, init) => fetch(input, { ...init, next: { revalidate: 60, tags: [HOME_TAG] } }) },

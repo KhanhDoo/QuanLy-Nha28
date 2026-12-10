@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import { Be_Vietnam_Pro } from 'next/font/google';
 import './globals.css';
+import { Suspense } from 'react';
 import { siteUrl } from '@/lib/env';
+import { Analytics } from '@/app/components/analytics';
 
 const font = Be_Vietnam_Pro({ subsets: ['latin', 'vietnamese'], weight: ['400', '600', '700'], variable: '--font-be-vietnam', display: 'swap' });
 
@@ -15,7 +17,10 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, view
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi" className={font.variable}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Suspense fallback={null}><Analytics /></Suspense>
+      </body>
     </html>
   );
 }

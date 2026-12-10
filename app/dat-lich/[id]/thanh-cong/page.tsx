@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { TrackEvent } from '@/app/components/track-event';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { requireCustomer } from '@/lib/auth/customer';
@@ -20,6 +21,7 @@ export default async function Done({ params }: { params: { id: string } }) {
   const deadline = pending && b.created_at ? approvalDeadline(new Date(b.created_at), b.starts_at) : null;
   return (
     <div className="shell">
+      <TrackEvent name="booking_confirmed" props={{ room: b.room.slug, needs_approval: pending }} meta={{ name: 'Schedule' }} once={b.id} />
       <main className="shell-body" style={{ paddingTop: 40 }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, textAlign: 'center' }}>
           <div style={{ width: 72, height: 72, borderRadius: 36, background: pending ? 'var(--warning)' : 'var(--success)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name={pending ? 'clock' : 'check'} size={36} /></div>

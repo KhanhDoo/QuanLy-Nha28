@@ -343,3 +343,7 @@ details.choose summary::-webkit-details-marker { display: none; }
 .home-foot b { font-size: 20px; letter-spacing: -.02em; }
 .home-foot p { margin: 4px 0 0; font-size: 13px; color: var(--h-muted); }
 .home-zalo { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--h-ink); color: #fff !important; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.home-legal { color: inherit; opacity: .6; font-size: 12px; text-decoration: underline; }
+.legal h2 { font-size: 17px; margin: 8px 0 0; }
+.legal p, .legal li { line-height: 1.6; margin: 0; }
+.legal ul { padding-left: 20px; margin: 0; display: flex; flex-direction: column; gap: 4px; }

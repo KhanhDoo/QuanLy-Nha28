@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { TrackEvent } from '@/app/components/track-event';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getActiveBookingForRoom, getRoomBySlug, isFavorite, roomBookable } from '@/lib/booking/queries';
@@ -55,6 +56,7 @@ export default async function RoomPage({ params }: { params: { slug: string } })
   ];
   return (
     <div className="shell">
+      <TrackEvent name="room_viewed" props={{ room: room.slug, price: room.price_vnd }} meta={{ name: 'ViewContent' }} />
       <div style={{ position: 'relative' }}>
         <div className="topbar" style={{ position: 'absolute', left: 0, right: 0, background: 'transparent', justifyContent: 'flex-end', gap: 8, zIndex: 2 }}>
           <ShareButton title={room.name} />

@@ -21,6 +21,7 @@ const P: Record<string, React.ReactNode> = {
   share: <><path d="M12 3v13" /><path d="M7 8l5-5 5 5" /><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></>,
   heart: <path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9z" />,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></>,
+  chart: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   image: <><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M21 16l-5-5-8 8" /></>,
   // Tiện ích tòa nhà (trang chủ)

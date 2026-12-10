@@ -10,6 +10,8 @@ import { bookingErrorCode, bookingErrorMessage } from '@/lib/booking/errors';
 import { inBackground } from '@/lib/notify/background';
 import { bookingEvent, forwardCustomerMessage } from '@/lib/notify/events';
 import { revalidatePath } from 'next/cache';
+import { cookies } from 'next/headers';
+import { COOKIE_FIRST, COOKIE_LAST, parseTouch } from '@/lib/attribution';
 
 export type FormState = { error?: string; ok?: boolean };
 
@@ -57,6 +59,19 @@ export async function holdSlot(form: FormData) {
   redirect(`/dat-lich/${data}`);
 }
 
+/** Ghi nguồn khách (cookie do trình duyệt đặt khi vào trang) vào lịch hẹn và hồ sơ khách. Lỗi thì bỏ qua: không cản việc đặt lịch. */
+async function saveAttribution(bookingId: string, customerId: string) {
+  try {
+    const jar = cookies();
+    const last = parseTouch(jar.get(COOKIE_LAST)?.value);
+    const first = parseTouch(jar.get(COOKIE_FIRST)?.value);
+    if (!last && !first) return;
+    const db = createSupabaseAdmin();
+    await db.from('bookings').update({ attribution: { last, first } }).eq('id', bookingId).is('attribution', null);
+    if (first ?? last) await db.from('customers').update({ first_touch: first ?? last }).eq('id', customerId).is('first_touch', null);
+  } catch (e) { console.error('[nguồn khách]', e); }
+}
+
 /** Bấm "Đặt lịch": chốt lịch (BR-17) và gửi email cho khách. */
 export async function confirmBooking(_prev: FormState, form: FormData): Promise<FormState> {
   const id = String(form.get('booking_id'));
@@ -75,6 +90,7 @@ export async function confirmBooking(_prev: FormState, form: FormData): Promise<
     return { error: bookingErrorMessage(code) };
   }
   void data;
+  await saveAttribution(id, c.id);
   // Email cho khách và Telegram cho quản lý gửi sau khi trả trang, khách không phải chờ.
   inBackground('báo lịch mới', () => bookingEvent(id, 'confirmed'));
   redirect(`/dat-lich/${id}/thanh-cong`);

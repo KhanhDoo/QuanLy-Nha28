@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { TrackEvent } from '@/app/components/track-event';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireCustomer } from '@/lib/auth/customer';
@@ -62,6 +63,7 @@ export default async function PickTime({ params, searchParams }: { params: { slu
 
   return (
     <div className="shell">
+      <TrackEvent name="slot_picker_viewed" props={{ room: room.slug, reschedule: !!resched }} />
       <div className="topbar">
         <Link className="round" href={resched ? `/lich-hen/${resched.id}` : `/p/${room.slug}`} aria-label="Quay lại"><Icon name="back" size={18} /></Link>
         <div className="topbar-title">{resched ? 'Đổi giờ xem' : 'Chọn ngày & giờ'}</div>
