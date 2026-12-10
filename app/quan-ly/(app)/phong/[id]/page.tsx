@@ -9,7 +9,8 @@ import { fmtDay, fmtTime, formatVnd, fmtIsoDate } from '@/lib/booking/time';
 import { Submit } from '@/app/components/submit';
 import { Icon } from '@/app/components/icons';
 import { Flash, Head, RoomChip } from '../../../_ui/bits';
-import { duplicateRoom, toggleLink } from '../../actions';
+import { deleteRoom, duplicateRoom, toggleLink } from '../../actions';
+import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { StatusForm } from './status-form';
 import { CopyLink } from './copy-link';
 
@@ -27,6 +28,7 @@ export default async function RoomDetail({ params, searchParams }: { params: { i
     listFollowups(ctx, room.id),
   ]);
   const free = slots.filter((s) => !s.booking && s.starts_at.getTime() - now.getTime() >= 4 * 3600_000).length;
+  const pastCount = allowed(ctx, 'admin') ? (await createSupabaseAdmin().from('bookings').select('id', { count: 'exact', head: true }).eq('room_id', room.id)).count ?? 0 : 0;
   const link = `${siteUrl()}/p/${room.slug}`;
   const canStatus = allowed(ctx, 'mark_rented', room.id);
   const photo = room.room_photos?.sort((a, b) => a.sort - b.sort)[0];
@@ -73,6 +75,27 @@ export default async function RoomDetail({ params, searchParams }: { params: { i
             <label className="small muted" htmlFor="dup-name">Chép thông tin, giá, ảnh và giờ rảnh sắp tới sang phòng mới.</label>
             <input id="dup-name" className="input" name="name" required maxLength={80} placeholder="Tên phòng mới, ví dụ Phòng 102" />
             <Submit className="btn btn-sm">Tạo phòng giống phòng này</Submit>
+          </form>
+        </details>
+      )}
+
+      {allowed(ctx, 'admin') && (
+        <details className="card">
+          <summary style={{ cursor: 'pointer', color: 'var(--danger)' }}><b>Xoá phòng</b></summary>
+          <form action={deleteRoom} style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
+            <input type="hidden" name="room_id" value={room.id} />
+            <p className="small muted" style={{ margin: 0 }}>
+              Xoá hẳn phòng, ảnh và giờ rảnh. Không hoàn tác được.
+              {pastCount ? ` ${pastCount} lịch hẹn cũ của phòng này cũng bị xoá (khách vẫn còn trong danh sách).` : ''}
+              {' '}Chỉ muốn tạm ẩn thì bấm “Tắt đường dẫn” ở trên.
+            </p>
+            {upcoming.length > 0
+              ? <p className="small" style={{ color: 'var(--danger)', margin: 0 }}>Còn {upcoming.length} lịch hẹn sắp tới: huỷ trước rồi mới xoá được.</p>
+              : <>
+                  <label className="small" htmlFor="del-confirm">Gõ <b>{room.name}</b> để xác nhận</label>
+                  <input id="del-confirm" className="input" name="confirm" required autoComplete="off" />
+                  <Submit className="btn btn-sm" confirm={`Xoá hẳn ${room.name}?`} style={{ color: 'var(--danger)', borderColor: 'var(--danger)' }}>Xoá phòng này</Submit>
+                </>}
           </form>
         </details>
       )}

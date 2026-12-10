@@ -765,3 +765,35 @@ export async function duplicateRoom(f: FormData) {
   revalidateTag('home');
   back(`/quan-ly/phong/${newId}`, { ok: `Đã tạo ${name}: ${copied.length} ảnh, ${slots?.length ?? 0} giờ rảnh. Kiểm tra lại giá và mô tả nếu khác.` });
 }
+
+// ------------------------------------------------------------------ xoá phòng
+/**
+ * Xoá hẳn một phòng (chỉ chủ nhà, phải gõ đúng tên phòng). Không xoá khi còn lịch hẹn sắp tới.
+ * Lịch hẹn cũ của phòng bị xoá theo; khách và tin nhắn vẫn giữ. Ảnh trong kho cũng được dọn.
+ */
+export async function deleteRoom(f: FormData) {
+  const roomId = str(f, 'room_id'); const path = `/quan-ly/phong/${roomId}`;
+  const { ctx, ok } = await gate('admin');
+  if (!ok || !UUID.test(roomId)) back(path, { loi: 'FORBIDDEN' });
+  const db = createSupabaseAdmin();
+  const { data: room } = await db.from('rooms').select('name, slug').eq('id', roomId).maybeSingle();
+  if (!room) back('/quan-ly/phong', { loi: 'FORBIDDEN' });
+  if (str(f, 'confirm').toLowerCase() !== String(room!.name).trim().toLowerCase()) back(path, { loi: 'ROOM_DELETE_CONFIRM' });
+  const { count: upcoming } = await db.from('bookings').select('id', { count: 'exact', head: true })
+    .eq('room_id', roomId).in('status', ['holding', 'confirmed', 'room_held']).gt('ends_at', new Date().toISOString());
+  if (upcoming) back(path, { loi: 'ROOM_HAS_UPCOMING' });
+
+  const { data: photos } = await db.from('room_photos').select('storage_path').eq('room_id', roomId);
+  // Lịch hẹn giữ khoá tới giờ rảnh (restrict) nên phải xoá lịch hẹn trước rồi mới xoá phòng.
+  const { data: gone, error: e1 } = await db.from('bookings').delete().eq('room_id', roomId).select('id');
+  if (e1) { console.error('[xoá phòng] lịch hẹn', e1); back(path, { loi: 'ROOM_DELETE_FAILED' }); }
+  const { error: e2 } = await db.from('rooms').delete().eq('id', roomId);
+  if (e2) { console.error('[xoá phòng]', e2); back(path, { loi: 'ROOM_DELETE_FAILED' }); }
+  const paths = ((photos ?? []) as { storage_path: string }[]).map((p) => p.storage_path);
+  if (paths.length) await db.storage.from(PHOTO_BUCKET).remove(paths);
+
+  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'room_delete', entity: 'room', entity_id: roomId, detail: { name: room!.name, slug: room!.slug, bookings: gone?.length ?? 0, photos: paths.length } });
+  revalidatePath('/quan-ly', 'layout');
+  revalidateTag('home');
+  back('/quan-ly/phong', { ok: `Đã xoá ${room!.name}.` });
+}

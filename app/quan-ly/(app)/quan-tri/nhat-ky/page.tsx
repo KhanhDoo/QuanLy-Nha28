@@ -10,7 +10,7 @@ const ACTION: Record<string, string> = {
   staff_login: 'Đăng nhập', staff_login_code_sent: 'Gửi mã đăng nhập', staff_login_locked: 'Bị khoá do nhập sai mã', staff_login_denied: 'Email không có quyền thử đăng nhập',
   booking_call: 'Ghi cuộc gọi', booking_viewing: 'Ghi kết quả xem', booking_cancel: 'Huỷ lịch', booking_approve: 'Xác nhận lịch khách từng vắng',
   booking_create_for_customer: 'Đặt giúp khách', booking_auto_no_show: 'Tự ghi vắng mặt', room_status: 'Đổi trạng thái phòng',
-  room_link_on: 'Bật đường dẫn', room_link_off: 'Tắt đường dẫn', room_update: 'Sửa thông tin phòng', room_create: 'Tạo phòng', room_photos_add: 'Thêm ảnh',
+  room_link_on: 'Bật đường dẫn', room_link_off: 'Tắt đường dẫn', room_update: 'Sửa thông tin phòng', room_create: 'Tạo phòng', room_delete: 'Xoá phòng', room_photos_add: 'Thêm ảnh',
   slots_add: 'Thêm lịch rảnh', slot_remove: 'Gỡ lịch rảnh', staff_add: 'Thêm quản lý', staff_update: 'Sửa quyền', staff_revoke: 'Thu hồi quyền',
   staff_reactivate: 'Cấp lại quyền', staff_revoke_other_sessions: 'Đăng xuất thiết bị khác', telegram_linked: 'Kết nối Telegram',
 };
@@ -19,6 +19,7 @@ const STATUS: Record<string, string> = { trong: 'Còn trống', dang_giu: 'Đang
 function describe(action: string, d: Record<string, unknown>): string {
   if (action === 'room_status') return `${STATUS[d.from as string] ?? d.from} → ${STATUS[d.to as string] ?? d.to}`;
   if (action === 'booking_call' || action === 'booking_viewing') return String(d.result ?? '');
+  if (action === 'room_delete') return `${d.name ?? ''}${d.bookings ? ` · ${d.bookings} lịch cũ` : ''}`;
   if (action === 'slots_add') return `${d.count} giờ`;
   if (action === 'booking_cancel') return String(d.reason ?? '');
   if (action === 'staff_login_denied' || action === 'staff_add') return String(d.email ?? '');
