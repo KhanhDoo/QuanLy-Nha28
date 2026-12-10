@@ -712,3 +712,56 @@ export async function setupTelegramWebhook() {
   }
   back('/quan-ly/quan-tri/cai-dat', { ok: 'Đã kết nối bot Telegram với website' });
 }
+
+// ------------------------------------------------------------------ nhân bản phòng
+const ROOM_COPY_COLS = 'name, area_m2, price_vnd, deposit_months, electricity_vnd_kwh, water_vnd_person, service_fee_vnd, internet_vnd, parking_vnd, amenities, description, address, map_url, map_lat, map_lng';
+
+/**
+ * Tạo phòng mới giống hệt phòng gốc (cùng loại): chép thông tin, ảnh (chép file riêng để xoá ảnh
+ * phòng này không mất ảnh phòng kia), người phụ trách và giờ rảnh sắp tới. Phòng mới ở trạng thái
+ * "Còn trống", đường dẫn bật như phòng gốc.
+ */
+export async function duplicateRoom(f: FormData) {
+  const srcId = str(f, 'room_id'); const path = `/quan-ly/phong/${srcId}`;
+  const { ctx, ok } = await gate('admin');
+  if (!ok || !UUID.test(srcId)) back(path, { loi: 'FORBIDDEN' });
+  const name = str(f, 'name').slice(0, 80);
+  if (!name) back(path, { loi: 'ROOM_NAME_REQUIRED' });
+  const db = createSupabaseAdmin();
+  const { data: src } = await db.from('rooms').select(`${ROOM_COPY_COLS}, link_enabled`).eq('id', srcId).maybeSingle();
+  if (!src) back('/quan-ly/phong', { loi: 'FORBIDDEN' });
+  const { data: sameName } = await db.from('rooms').select('id').ilike('name', name).maybeSingle();
+  if (sameName) back(path, { loi: 'ROOM_NAME_TAKEN' });
+
+  let slug = slugify(name) || `phong-${Date.now().toString(36)}`;
+  if (slug.length < 2) slug = `phong-${slug}`;
+  const { data: dup } = await db.from('rooms').select('id').eq('slug', slug).maybeSingle();
+  if (dup) slug = `${slug.slice(0, 34)}-${randomBytes(2).toString('hex')}`;
+  const { link_enabled, ...rest } = src as Record<string, unknown>;
+  const { data: room, error } = await db.from('rooms').insert({ ...rest, name, slug, status: 'trong', link_enabled }).select('id').single();
+  if (error || !room) { console.error('[nhân bản] tạo phòng', error); back(path, { loi: 'ROOM_COPY_FAILED' }); }
+  const newId = room!.id as string;
+
+  // Ảnh: chép từng file sang thư mục của phòng mới.
+  const { data: photos } = await db.from('room_photos').select('storage_path, sort').eq('room_id', srcId).order('sort');
+  const bucket = db.storage.from(PHOTO_BUCKET);
+  const copied: { room_id: string; storage_path: string; sort: number }[] = [];
+  for (const p of (photos ?? []) as { storage_path: string; sort: number }[]) {
+    const ext = p.storage_path.split('.').pop() ?? 'jpg';
+    const to = `${newId}/${Date.now()}-${randomBytes(4).toString('hex')}.${ext}`;
+    const { error: e } = await bucket.copy(p.storage_path, to);
+    if (e) console.error('[nhân bản] chép ảnh', p.storage_path, e); else copied.push({ room_id: newId, storage_path: to, sort: p.sort });
+  }
+  if (copied.length) await db.from('room_photos').insert(copied);
+
+  // Người phụ trách và giờ rảnh sắp tới (chưa ai đặt thì vẫn là giờ rảnh của phòng mới).
+  const { data: staff } = await db.from('staff_rooms').select('staff_id').eq('room_id', srcId);
+  if (staff?.length) await db.from('staff_rooms').insert(staff.map((s) => ({ staff_id: s.staff_id, room_id: newId })));
+  const { data: slots } = await db.from('availability_slots').select('starts_at, ends_at, guide_staff_id, active').eq('room_id', srcId).gt('starts_at', new Date().toISOString());
+  if (slots?.length) await db.from('availability_slots').insert(slots.map((s) => ({ ...s, room_id: newId, created_by: ctx.staff.id })));
+
+  await db.from('audit_log').insert({ actor_staff_id: ctx.staff.id, action: 'room_create', entity: 'room', entity_id: newId, detail: { slug, copied_from: srcId, photos: copied.length, slots: slots?.length ?? 0 } });
+  revalidatePath('/quan-ly', 'layout');
+  revalidateTag('home');
+  back(`/quan-ly/phong/${newId}`, { ok: `Đã tạo ${name}: ${copied.length} ảnh, ${slots?.length ?? 0} giờ rảnh. Kiểm tra lại giá và mô tả nếu khác.` });
+}

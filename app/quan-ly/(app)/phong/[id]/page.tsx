@@ -9,7 +9,7 @@ import { fmtDay, fmtTime, formatVnd, fmtIsoDate } from '@/lib/booking/time';
 import { Submit } from '@/app/components/submit';
 import { Icon } from '@/app/components/icons';
 import { Flash, Head, RoomChip } from '../../../_ui/bits';
-import { toggleLink } from '../../actions';
+import { duplicateRoom, toggleLink } from '../../actions';
 import { StatusForm } from './status-form';
 import { CopyLink } from './copy-link';
 
@@ -64,6 +64,18 @@ export default async function RoomDetail({ params, searchParams }: { params: { i
         <Link className="btn btn-sm" href={`/quan-ly/phong/${room.id}/lich-ranh`}><Icon name="cal" size={16} />{allowed(ctx, 'edit_availability', room.id) ? 'Sửa lịch rảnh' : 'Xem lịch rảnh'}</Link>
         {free === 0 && room.link_enabled && <span className="small" style={{ color: 'var(--warning)' }}>Chưa có giờ trống: khách mở đường dẫn sẽ không chọn được giờ.</span>}
       </section>
+
+      {allowed(ctx, 'admin') && (
+        <details className="card">
+          <summary style={{ cursor: 'pointer' }}><b>Nhân bản phòng</b> <span className="small muted">· tạo phòng giống hệt (cùng loại)</span></summary>
+          <form action={duplicateRoom} style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
+            <input type="hidden" name="room_id" value={room.id} />
+            <label className="small muted" htmlFor="dup-name">Chép thông tin, giá, ảnh và giờ rảnh sắp tới sang phòng mới.</label>
+            <input id="dup-name" className="input" name="name" required maxLength={80} placeholder="Tên phòng mới, ví dụ Phòng 102" />
+            <Submit className="btn btn-sm">Tạo phòng giống phòng này</Submit>
+          </form>
+        </details>
+      )}
 
       {canStatus && (
         <section className="card">
