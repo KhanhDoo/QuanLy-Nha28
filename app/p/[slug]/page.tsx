@@ -51,8 +51,9 @@ export default async function RoomPage({ params }: { params: { slug: string } })
     ['Điện', room.electricity_vnd_kwh != null ? `${formatVnd(room.electricity_vnd_kwh)} / kWh` : '—'],
     ['Nước', room.water_vnd_person != null ? `${formatVnd(room.water_vnd_person)} / người` : '—'],
     ['Phí dịch vụ', room.service_fee_vnd != null ? `${formatVnd(room.service_fee_vnd)} / tháng` : '—'],
-    ['Internet', room.internet_vnd != null ? `${formatVnd(room.internet_vnd)} / tháng` : '—'],
-    ['Gửi xe máy', room.parking_vnd != null ? `${formatVnd(room.parking_vnd)} / xe` : '—'],
+    // Internet và gửi xe chỉ hiện khi chủ nhà có nhập (để trống = không hiện mục này).
+    ...(room.internet_vnd != null ? [['Internet', `${formatVnd(room.internet_vnd)} / tháng`] as [string, string]] : []),
+    ...(room.parking_vnd != null ? [['Gửi xe máy', `${formatVnd(room.parking_vnd)} / xe`] as [string, string]] : []),
   ];
   return (
     <div className="shell">

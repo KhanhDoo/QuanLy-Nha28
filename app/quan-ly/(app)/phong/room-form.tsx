@@ -54,8 +54,8 @@ export function RoomForm({ room, action, isNew }: { room?: StaffRoom; action: (s
         <F name="electricity_vnd_kwh" label="Điện (đ/kWh)" v={room?.electricity_vnd_kwh} type="num" />
         <F name="water_vnd_person" label="Nước (đ/người)" v={room?.water_vnd_person} type="num" />
         <F name="service_fee_vnd" label="Phí dịch vụ (đ/tháng)" v={room?.service_fee_vnd} type="num" />
-        <F name="internet_vnd" label="Internet (đ/tháng)" v={room?.internet_vnd} type="num" />
-        <F name="parking_vnd" label="Gửi xe máy (đ/xe)" v={room?.parking_vnd} type="num" />
+        <F name="internet_vnd" label="Internet (đ/tháng, để trống = ẩn)" v={room?.internet_vnd} type="num" />
+        <F name="parking_vnd" label="Gửi xe máy (đ/xe, để trống = ẩn)" v={room?.parking_vnd} type="num" />
       </div>
       <label className="field">Tiện ích (mỗi dòng một mục)
         <textarea className="input" name="amenities" rows={4} defaultValue={room?.amenities.join('\n') ?? ''} placeholder={'Điều hoà\nMáy giặt chung\nBan công'} />
