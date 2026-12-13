@@ -15,13 +15,20 @@ async function load(): Promise<{ building: Building; photos: BuildingPhoto[]; ro
 export async function generateMetadata(): Promise<Metadata> {
   const { building, photos, rooms } = await load();
   const cover = photos[0]?.url ?? rooms.find((r) => r.cover)?.cover ?? null;
-  const description = [building.area_label, 'Xem ảnh và đặt lịch xem phòng.'].filter(Boolean).join(' · ');
+  // Ảnh chia sẻ cố định 1200×630; đổi ảnh bìa thì ?v= đổi theo để Messenger/Zalo lấy ảnh mới.
+  const image = cover ? `/anh-chia-se?v=${encodeURIComponent(cover.split('/').pop()!.replace(/\.\w+$/, ''))}` : null;
+  const free = rooms.filter((r) => r.tone === 'ok').length;
+  const title = building.area_label ? `${building.name} · ${building.area_label}` : building.name;
+  const about = (building.description ?? '').replace(/\s+/g, ' ').trim();
+  const lead = about.length > 150 ? `${about.slice(0, about.lastIndexOf(' ', 147))}…` : about;
+  const description = [free ? `Còn ${free} phòng trống.` : null, lead || 'Xem ảnh và đặt lịch xem phòng.'].filter(Boolean).join(' ');
+  const images = image ? [{ url: image, width: 1200, height: 630, alt: building.name }] : undefined;
   return {
     title: { absolute: building.name },
     description,
     alternates: { canonical: '/' },
-    openGraph: { type: 'website', siteName: building.name, locale: 'vi_VN', url: '/', title: building.name, description, ...(cover ? { images: [{ url: cover, alt: building.name }] } : {}) },
-    twitter: { card: cover ? 'summary_large_image' : 'summary', title: building.name, description, ...(cover ? { images: [cover] } : {}) },
+    openGraph: { type: 'website', siteName: building.name, locale: 'vi_VN', url: '/', title, description, ...(images ? { images } : {}) },
+    twitter: { card: images ? 'summary_large_image' : 'summary', title, description, ...(image ? { images: [image] } : {}) },
   };
 }
 
