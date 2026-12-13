@@ -210,3 +210,94 @@ Dạ cảm ơn anh/chị đã ghé xem phòng ạ. Nếu cần thêm ảnh hay t
 - Ảnh đại diện thật, rõ mặt. Ảnh bìa là mặt tiền hoặc sân thượng Nhà 28.
 - Tiểu sử: `Chủ nhà Nhà 28 · Căn hộ dịch vụ Bình Trưng (Q2 cũ) · Zalo 0375 343 172`
 - Mục Đáng chú ý: ghim 3–4 ảnh phòng. Có một bài công khai về Nhà 28 kèm link web.
+
+---
+
+## 6. Facebook Marketplace (Tạo bài niêm yết → Nhà cho thuê)
+
+Nên đăng 2 tin riêng (mỗi loại phòng một tin), mỗi tin 8–10 ảnh. Ảnh đầu là ảnh phòng sáng nhất.
+
+**Tin 1: phòng tách bếp**
+
+| Ô | Điền |
+|---|---|
+| Loại nhà cho thuê | Căn hộ |
+| Số phòng ngủ / phòng tắm | 1 / 1 |
+| Giá mỗi tháng | 7.500.000 |
+| Địa chỉ | 28 Đường 39, Bình Trưng, TP. Thủ Đức |
+| Diện tích | 25 m² |
+| Ngày có sẵn | Hôm nay |
+| Máy giặt | Khu giặt chung |
+| Chỗ để xe | Có (bãi xe) |
+| Điều hòa | Có |
+| Thú cưng | Không cho phép |
+
+Tiêu đề: `Căn hộ dịch vụ 25m² ban công, tách bếp – Bình Trưng Q2`
+
+Mô tả:
+
+```
+Căn hộ dịch vụ 25 m², ban công đón nắng, TÁCH BẾP (bếp từ, bồn rửa, tủ lạnh) – không ám mùi vào chỗ ngủ.
+Máy lạnh, nước nóng, giường, bàn làm việc. Camera 24/7, PCCC, khu giặt chung, sân thượng.
+
+🎁 Ưu đãi mở bán: giảm 500k/tháng trong 3 tháng đầu (chỉ 7tr) cho khách cọc trước 15/1/2027.
+🛗 Thang máy và bãi xe vân tay hoàn thiện giữa tháng 2/2027.
+
+💡 Điện 3.500đ/số · Nước 100k/người · Dịch vụ 100k · Cọc 1 tháng · HĐ thường 1 năm
+👨‍👩‍👧 Người đi làm, gia đình nhỏ (tối đa 2 người lớn + 1 trẻ em). Không nuôi thú cưng.
+📍 Gần Lê Văn Thịnh, Bình Trưng (Quận 2 cũ)
+
+Xem ảnh tất cả phòng và tự chọn giờ đi xem:
+https://quanly-nha28.vercel.app/?utm_source=facebook&utm_medium=marketplace
+Zalo: 0375 343 172
+```
+
+**Tin 2: phòng bếp trong phòng**: giống tin 1, đổi các chỗ sau:
+
+- Giá: `6.500.000`
+- Tiêu đề: `Căn hộ 25m² có ban công, bếp trong phòng – Bình Trưng Q2, 6,5tr`
+- Dòng đầu mô tả: `Căn hộ dịch vụ 25 m², ban công đón nắng, bếp trong phòng (bếp từ, bồn rửa, tủ lạnh).`
+- Dòng ưu đãi: `chỉ 6tr`
+
+---
+
+## 7. Chợ Tốt Nhà (Đăng tin → Bất động sản → Cho thuê → Căn hộ/Chung cư → loại "Căn hộ dịch vụ, mini")
+
+Chợ Tốt thường **không cho ghi số điện thoại hay link trong mô tả** (tin dễ bị từ chối). Khách liên hệ qua nút Gọi/Chat của Chợ Tốt, nên khi họ nhắn thì gửi link web qua chat.
+
+| Ô | Điền |
+|---|---|
+| Địa chỉ | TP. Hồ Chí Minh → TP. Thủ Đức → Phường Bình Trưng (Tây/Đông theo đúng địa chỉ) → Đường 39, số 28 |
+| Loại hình | Căn hộ dịch vụ, mini |
+| Số phòng ngủ / vệ sinh | 1 / 1 |
+| Tình trạng nội thất | Nội thất đầy đủ |
+| Diện tích | 25 |
+| Giá thuê | 7.500.000 đ/tháng (tin 2: 6.500.000) |
+| Số tiền cọc | 7.500.000 (tin 2: 6.500.000) |
+| Bạn là | Cá nhân |
+
+Tiêu đề (tối đa khoảng 50 ký tự):
+
+- Tin 1: `CHDV 25m² ban công, tách bếp, Bình Trưng Q2`
+- Tin 2: `CHDV 25m² ban công, bếp trong phòng, Q2 – 6,5tr`
+
+Mô tả (tin 1; tin 2 đổi dòng bếp và giá ưu đãi 6tr):
+
+```
+Căn hộ dịch vụ mới tại Bình Trưng (Quận 2 cũ), gần đường Lê Văn Thịnh. Còn 4 phòng, phòng nào cũng 25 m² và có ban công.
+
+- Tách bếp riêng: bếp từ, bồn rửa, tủ lạnh, không ám mùi vào chỗ ngủ
+- Máy lạnh, nước nóng, giường, bàn làm việc, cửa kính lớn nhiều ánh sáng
+- Camera 24/7, PCCC đầy đủ, khu giặt chung, sân thượng phơi đồ
+- Thang máy và bãi xe vân tay hoàn thiện giữa tháng 2/2027
+
+Ưu đãi mở bán: giảm 500.000đ/tháng trong 3 tháng đầu (còn 7.000.000đ) cho khách đặt cọc trước 15/1/2027.
+
+Chi phí: điện 3.500đ/số, nước 100.000đ/người, phí dịch vụ 100.000đ/phòng. Cọc 1 tháng, hợp đồng thường 1 năm.
+Phù hợp người đi làm, gia đình nhỏ (tối đa 2 người lớn + 1 trẻ em). Không nuôi thú cưng.
+
+Chủ nhà cho thuê trực tiếp. Nhắn tin để nhận ảnh từng phòng và đặt lịch xem.
+```
+
+Khi khách nhắn trên Chợ Tốt, trả lời bằng mẫu **/chao**, đổi link thành:
+`https://quanly-nha28.vercel.app/?utm_source=chotot&utm_medium=listing`
