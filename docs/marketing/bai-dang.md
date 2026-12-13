@@ -1,14 +1,15 @@
 # Nhà 28: mẫu bài đăng và trả lời nhanh
 
-> Cập nhật: 13/12/2026 (bếp chung, ưu đãi mở bán, thang máy đang hoàn thiện). Giá và số phòng trống trong bài phải khớp với web trước mỗi lần đăng.
+> Cập nhật: 13/12/2026 (tách bếp / bếp trong phòng, ưu đãi đến 15/1/2027, thang máy dự kiến 15/2/2027). Giá và số phòng trống trong bài phải khớp với web trước mỗi lần đăng.
 > Web: https://quanly-nha28.vercel.app · Zalo: 0375 343 172
 
 Thông tin chung:
 
 - 4 phòng, mỗi phòng 25 m², đều có ban công.
-- Phòng 101, 201, 301 có bếp riêng (tách bếp), giá 7,5tr. Phòng 203 dùng bếp chung, giá 6,5tr.
-- **Ưu đãi mở bán:** giảm 500k/tháng trong 3 tháng đầu cho khách cọc trước **[31/12/2026]**.
-- **Đang hoàn thiện:** thang máy và bãi xe ra vào bằng vân tay, dự kiến xong **[tháng 1–2/2027]**. Chưa ghi "có thang máy" cho tới khi chạy thật.
+- Phòng nào cũng có bếp riêng (bếp từ, bồn rửa, tủ lạnh). Phòng 101, 201, 301 **tách bếp** (khu bếp tách khỏi chỗ ngủ), giá 7,5tr. Phòng 203 **bếp trong phòng**, giá 6,5tr.
+- Ở tối đa 2 người lớn + 1 trẻ em · Không nuôi thú cưng · Hợp đồng thường 1 năm, có thể linh hoạt.
+- **Ưu đãi mở bán:** giảm 500k/tháng trong 3 tháng đầu cho khách cọc trước **15/1/2027**.
+- **Đang hoàn thiện:** thang máy và bãi xe ra vào bằng vân tay, dự kiến xong **15/2/2027**. Chưa ghi "có thang máy" cho tới khi chạy thật.
 - Điện 3.500đ/số · Nước 100k/người · Dịch vụ 100k/phòng · Cọc 1 tháng.
 - Dành cho người đi làm và gia đình nhỏ.
 
@@ -32,11 +33,12 @@ Link từng phòng: [101](https://quanly-nha28.vercel.app/p/phong-101) · [201](
 🏠 CHO THUÊ CĂN HỘ DỊCH VỤ – BÌNH TRƯNG (Q2 cũ), GẦN LÊ VĂN THỊNH
 
 Nhà 28 còn 4 phòng trống, 25 m², phòng nào cũng có ban công, vào ở ngay:
-▪️ Bếp riêng (tách bếp): 7,5 triệu/tháng (còn 3 phòng)
-▪️ Bếp chung: 6,5 triệu/tháng (còn 1 phòng)
+▪️ Tách bếp: 7,5 triệu/tháng (còn 3 phòng)
+▪️ Bếp trong phòng: 6,5 triệu/tháng (còn 1 phòng)
+Phòng nào cũng có bếp từ, bồn rửa, tủ lạnh
 
-🎁 ƯU ĐÃI MỞ BÁN: giảm 500k/tháng trong 3 tháng đầu cho khách cọc trước [31/12]
-🛗 Thang máy và bãi xe vân tay đang hoàn thiện, dự kiến xong [tháng 1–2/2027]
+🎁 ƯU ĐÃI MỞ BÁN: giảm 500k/tháng trong 3 tháng đầu cho khách cọc trước 15/1/2027
+🛗 Thang máy và bãi xe vân tay đang hoàn thiện, dự kiến xong 15/2/2027
 
 👨‍👩‍👧 Phù hợp người đi làm và gia đình nhỏ muốn chỗ ở yên tĩnh, sạch sẽ:
 ✅ Ban công đón nắng, máy lạnh, cửa kính lớn nhiều ánh sáng
@@ -51,12 +53,12 @@ Hoặc nhắn Zalo: 0375 343 172
 
 Câu mở đầu thay thế (đổi mỗi lần đăng để không bị đánh dấu spam):
 
-- `☀️ Phòng 25 m² có ban công + bếp riêng ở Q2 cũ, chỉ 7tr trong 3 tháng đầu`
+- `☀️ Phòng 25 m² có ban công + tách bếp ở Q2 cũ, chỉ 7tr trong 3 tháng đầu`
 - `🎁 Ưu đãi mở bán: căn hộ dịch vụ Bình Trưng giảm 500k/tháng, phòng nào cũng có ban công`
 - `👨‍👩‍👧 Gia đình nhỏ tìm chỗ ở yên tĩnh gần Thủ Thiêm? Nhà 28 còn 4 phòng có ban công`
 - `🏠 Chủ nhà cho thuê trực tiếp, không qua môi giới: căn hộ dịch vụ Bình Trưng, có ban công`
 
-Ảnh kèm bài, theo thứ tự: phòng chụp từ cửa vào → ban công → bếp riêng / bếp chung → toilet → sân thượng → mặt tiền (6–8 ảnh).
+Ảnh kèm bài, theo thứ tự: phòng chụp từ cửa vào → ban công → bếp → toilet → sân thượng → mặt tiền (6–8 ảnh).
 Nhóm cấm link thì đặt link ở bình luận đầu tiên. Mỗi ngày chỉ đăng 2–3 nhóm.
 
 ## 2. Instagram
@@ -91,7 +93,7 @@ Reels 15 giây:
 
 ## 3. Quảng cáo Meta
 
-- **Văn bản chính:** Căn hộ dịch vụ 25 m² có ban công ở Bình Trưng (Q2 cũ), từ 6,5 triệu, phù hợp người đi làm và gia đình nhỏ. Bếp riêng hoặc bếp chung. Ưu đãi mở bán: giảm 500k/tháng trong 3 tháng đầu. Xem ảnh từng phòng và tự chọn giờ đi xem.
+- **Văn bản chính:** Căn hộ dịch vụ 25 m² có ban công ở Bình Trưng (Q2 cũ), từ 6,5 triệu, phù hợp người đi làm và gia đình nhỏ. Phòng nào cũng có bếp từ, tủ lạnh. Ưu đãi mở bán: giảm 500k/tháng trong 3 tháng đầu. Xem ảnh từng phòng và tự chọn giờ đi xem.
 - **Tiêu đề:** Giảm 500k/tháng · Còn 4 phòng có ban công
 - **Nút:** Tìm hiểu thêm
 - **Thiết lập đề xuất:**
@@ -110,9 +112,9 @@ Phần **[ngoặc vuông]** điền theo thực tế trước khi lưu.
 
 ```
 Dạ chào anh/chị, Nhà 28 còn 4 phòng 25 m², phòng nào cũng có ban công ạ:
-• Phòng bếp riêng: 7,5tr/tháng (còn 3 phòng)
-• Phòng bếp chung: 6,5tr/tháng (còn 1 phòng)
-🎁 Đang có ưu đãi mở bán: giảm 500k/tháng trong 3 tháng đầu nếu cọc trước [31/12].
+• Phòng tách bếp: 7,5tr/tháng (còn 3 phòng)
+• Phòng bếp trong phòng: 6,5tr/tháng (còn 1 phòng)
+🎁 Đang có ưu đãi mở bán: giảm 500k/tháng trong 3 tháng đầu nếu cọc trước 15/1/2027.
 Anh/chị xem ảnh từng phòng và tự chọn giờ đi xem ở đây nhé, chỉ mất 1 phút:
 👉 https://quanly-nha28.vercel.app/?utm_source=zalo&utm_medium=chat
 Anh/chị định ở mấy người và muốn dọn vào khoảng khi nào ạ?
@@ -122,33 +124,33 @@ Anh/chị định ở mấy người và muốn dọn vào khoảng khi nào ạ
 
 ```
 Dạ chi phí hằng tháng gồm:
-• Tiền phòng: 7,5tr (bếp riêng) / 6,5tr (bếp chung)
+• Tiền phòng: 7,5tr (tách bếp) / 6,5tr (bếp trong phòng)
   → 3 tháng đầu chỉ 7tr / 6tr (ưu đãi mở bán)
 • Điện: 3.500đ/số
 • Nước: 100k/người
 • Phí dịch vụ: 100k/phòng
 • Cọc: 1 tháng tiền phòng
-Ví dụ 2 người ở phòng bếp riêng, dùng khoảng 150 số điện: khoảng 8,3tr/tháng, 3 tháng đầu khoảng 7,8tr ạ.
+Ví dụ 2 người ở phòng tách bếp, dùng khoảng 150 số điện: khoảng 8,3tr/tháng, 3 tháng đầu khoảng 7,8tr ạ.
 ```
 
 **/bep**
 
 ```
-Dạ cả hai loại đều rộng 25 m², có ban công và đều nấu ăn được ạ. Phòng 7,5tr có bếp riêng tách trong phòng, hợp gia đình hoặc người nấu thường xuyên. Phòng 6,5tr dùng bếp chung của tầng [mô tả bếp chung: bếp từ/gas, bồn rửa, kệ], giá mềm hơn, hợp người đi làm ít nấu.
-Phòng bếp riêng: https://quanly-nha28.vercel.app/p/phong-101
-Phòng bếp chung: https://quanly-nha28.vercel.app/p/phong-203
+Dạ cả hai loại đều rộng 25 m², có ban công và có bếp riêng (bếp từ, bồn rửa, tủ lạnh) ạ. Phòng 7,5tr tách bếp: khu nấu ăn tách khỏi chỗ ngủ, không ám mùi, hợp gia đình hoặc người nấu thường xuyên. Phòng 6,5tr bếp nằm trong phòng, giá mềm hơn, hợp người đi làm ít nấu.
+Phòng tách bếp: https://quanly-nha28.vercel.app/p/phong-101
+Phòng bếp trong phòng: https://quanly-nha28.vercel.app/p/phong-203
 ```
 
 **/thangmay**
 
 ```
-Dạ tòa nhà đang hoàn thiện thang máy và bãi xe ra vào bằng vân tay, dự kiến xong [tháng 1–2/2027] ạ. Trong thời gian này Nhà 28 giảm 500k/tháng trong 3 tháng đầu cho khách vào ở sớm. Thi công [chỉ trong giờ hành chính, không làm ồn buổi tối] ạ.
+Dạ tòa nhà đang hoàn thiện thang máy và bãi xe ra vào bằng vân tay, dự kiến xong khoảng giữa tháng 2/2027 ạ. Trong thời gian này Nhà 28 giảm 500k/tháng trong 3 tháng đầu cho khách vào ở sớm. Thi công [chỉ trong giờ hành chính, không làm ồn buổi tối] ạ.
 ```
 
 **/uudai**
 
 ```
-Dạ Nhà 28 đang có ưu đãi mở bán: giảm 500k/tháng trong 3 tháng đầu (phòng bếp riêng còn 7tr, bếp chung còn 6tr), áp dụng cho khách cọc trước [31/12] ạ. Từ tháng thứ 4 tính giá bình thường. Anh/chị chọn giờ xem ở đây nhé: https://quanly-nha28.vercel.app/
+Dạ Nhà 28 đang có ưu đãi mở bán: giảm 500k/tháng trong 3 tháng đầu (phòng tách bếp còn 7tr, bếp trong phòng còn 6tr), áp dụng cho khách cọc trước 15/1/2027 ạ. Từ tháng thứ 4 tính giá bình thường. Anh/chị chọn giờ xem ở đây nhé: https://quanly-nha28.vercel.app/
 ```
 
 **/xem**
@@ -171,13 +173,13 @@ Bản đồ và các địa điểm xung quanh có ở cuối trang: https://qua
 **/quydinh**
 
 ```
-Dạ một phòng ở tối đa [2–3] người ạ. [Không nuôi thú cưng / Thú cưng nhỏ cần báo trước]. Giờ giấc tự do, ra vào bằng [vân tay/khoá cổng], có camera 24/7. Khách đến chơi [được, báo quản lý nếu ở lại qua đêm].
+Dạ mỗi phòng ở tối đa 2 người lớn và 1 trẻ em ạ. Nhà không nhận nuôi thú cưng. Giờ giấc tự do, có camera 24/7, bãi xe vân tay sẽ hoàn thiện khoảng giữa tháng 2/2027. Khách đến chơi [được, báo quản lý nếu ở lại qua đêm] ạ.
 ```
 
 **/coc**
 
 ```
-Dạ cọc 1 tháng tiền phòng. Hợp đồng tối thiểu [6/12] tháng, thanh toán tiền phòng [đầu tháng, chuyển khoản]. Nhà hỗ trợ đăng ký tạm trú cho anh/chị ạ. Anh/chị xem phòng trực tiếp rồi quyết định nhé.
+Dạ cọc 1 tháng tiền phòng. Hợp đồng thường 1 năm, cần ngắn hơn anh/chị cứ trao đổi ạ. Thanh toán tiền phòng [đầu tháng, chuyển khoản]. Nhà hỗ trợ đăng ký tạm trú cho anh/chị ạ. Anh/chị xem phòng trực tiếp rồi quyết định nhé.
 ```
 
 **/het**
