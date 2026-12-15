@@ -53,6 +53,9 @@ describe('parseTouch & sourceLabel', () => {
     expect(sourceLabel({ ref: 'l.facebook.com', at })).toBe('Facebook');
     expect(sourceLabel({ app: 'zalo', at })).toBe('Zalo');
     expect(sourceLabel({ ref: 'example.vn', at })).toBe('example.vn');
+    expect(sourceLabel({ s: 'threads', at })).toBe('Threads');
+    expect(sourceLabel({ ref: 'l.threads.net', at })).toBe('Threads');
+    expect(sourceLabel({ s: 'moigioi', at })).toBe('Môi giới');
   });
 });
 

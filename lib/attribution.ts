@@ -60,11 +60,11 @@ export function parseTouch(raw: string | undefined | null): Touch | null {
 const HOSTS: [RegExp, string][] = [
   [/(^|\.)instagram\.com$/, 'Instagram'], [/(^|\.)(facebook\.com|fb\.com|fb\.me|messenger\.com)$/, 'Facebook'],
   [/(^|\.)zalo\.(me|vn)$|zaloapp/, 'Zalo'], [/(^|\.)chotot\.com$/, 'Chợ Tốt'], [/(^|\.)google\./, 'Google'],
-  [/(^|\.)tiktok\.com$/, 'TikTok'], [/(^|\.)batdongsan\.com\.vn$/, 'Batdongsan'], [/(^|\.)t\.me$|telegram/, 'Telegram'],
+  [/(^|\.)tiktok\.com$/, 'TikTok'], [/(^|\.)batdongsan\.com\.vn$/, 'Batdongsan'], [/(^|\.)t\.me$|telegram/, 'Telegram'], [/(^|\.)threads\.(net|com)$/, 'Threads'],
 ];
 const NAMES: Record<string, string> = {
   facebook: 'Facebook', fb: 'Facebook', messenger: 'Facebook', instagram: 'Instagram', ig: 'Instagram', zalo: 'Zalo',
-  chotot: 'Chợ Tốt', google: 'Google', tiktok: 'TikTok', telegram: 'Telegram', batdongsan: 'Batdongsan',
+  chotot: 'Chợ Tốt', google: 'Google', tiktok: 'TikTok', telegram: 'Telegram', batdongsan: 'Batdongsan', threads: 'Threads', moigioi: 'Môi giới', banner: 'Băng rôn / QR',
 };
 
 /** Tên nguồn dễ đọc cho báo cáo: Facebook, Instagram, Zalo, Chợ Tốt, Google, TikTok, … hoặc "Trực tiếp". */
