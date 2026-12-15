@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { DEFAULT_BUILDING, getHomeData, type Building, type BuildingPhoto, type HomeRoom } from '@/lib/building';
+import { amenityList } from '@/lib/building-shared';
 import { HomeView } from './home-view';
 
 // Trang khách bấm từ quảng cáo: dựng sẵn và làm mới tối đa mỗi phút (đổi ảnh/thông tin trong trang quản lý thì làm mới ngay).
@@ -32,6 +33,34 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/** Dữ liệu có cấu trúc cho Google (tên, địa chỉ, toạ độ, ảnh, khoảng giá): giúp hiện đúng trên Google Tìm kiếm/Maps. */
+function structuredData({ building, photos, rooms }: Awaited<ReturnType<typeof load>>) {
+  const site = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://quanly-nha28.vercel.app').replace(/\/$/, '');
+  const prices = rooms.map((r) => r.price_vnd).filter((p): p is number => typeof p === 'number' && p > 0);
+  const fmt = (n: number) => `${(n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} triệu`;
+  const phone = /zalo\.me\/(0\d{9})/.exec(building.zalo_url ?? '')?.[1];
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ApartmentComplex',
+    name: building.name,
+    url: site,
+    description: (building.description ?? '').replace(/\s+/g, ' ').trim() || undefined,
+    image: photos.slice(0, 5).map((p) => p.url),
+    ...(building.address ? { address: { '@type': 'PostalAddress', streetAddress: building.address, addressLocality: 'TP. Thủ Đức', addressRegion: 'TP. Hồ Chí Minh', addressCountry: 'VN' } } : {}),
+    ...(building.map_lat != null && building.map_lng != null ? { geo: { '@type': 'GeoCoordinates', latitude: building.map_lat, longitude: building.map_lng } } : {}),
+    ...(phone ? { telephone: `+84${phone.slice(1)}` } : {}),
+    ...(prices.length ? { priceRange: prices.length > 1 ? `${fmt(Math.min(...prices))} – ${fmt(Math.max(...prices))}/tháng` : `${fmt(prices[0])}/tháng` } : {}),
+    numberOfAvailableAccommodationUnits: rooms.filter((r) => r.tone === 'ok').length,
+    amenityFeature: amenityList(building.amenities).map((a) => ({ '@type': 'LocationFeatureSpecification', name: a.label, value: true })),
+  };
+}
+
 export default async function Home() {
-  return <HomeView {...await load()} />;
+  const data = await load();
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(data)).replace(/</g, '\\u003c') }} />
+      <HomeView {...data} />
+    </>
+  );
 }
