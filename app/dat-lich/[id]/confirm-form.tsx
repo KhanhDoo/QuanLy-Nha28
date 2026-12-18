@@ -1,32 +1,69 @@
 'use client';
 
+import { useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { confirmBooking, type FormState } from '@/app/khach-actions';
+import { OCCUPANCY } from '@/lib/house';
 
 function Submit() {
   const { pending } = useFormStatus();
-  return <button className="btn btn-primary" type="submit" disabled={pending}>{pending ? 'Đang đặt…' : 'Đặt lịch'}</button>;
+  return <button className="bk-btn bk-btn-1 full" type="submit" disabled={pending}>{pending ? 'Đang đặt…' : 'Xác nhận lịch xem'}</button>;
 }
 
-export function ConfirmForm({ bookingId, name, phone, phoneLocked }: { bookingId: string; name: string; phone: string; phoneLocked?: boolean }) {
+export function ConfirmForm({ bookingId, name, phone, phoneLocked, today, reminders }: { bookingId: string; name: string; phone: string; phoneLocked?: boolean; today: string; reminders: string[] }) {
   const [rawState, action] = useFormState<FormState, FormData>(confirmBooking, {});
   const state = rawState ?? {}; // sau redirect cùng trang, Next.js trả undefined
+  const [adults, setAdults] = useState('2');
+  const [kids, setKids] = useState('0');
+  const over = +adults > OCCUPANCY.adults || +kids > OCCUPANCY.children;
   return (
-    <form action={action} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <h2 className="h2">Thông tin liên hệ</h2>
+    <form action={action}>
       <input type="hidden" name="booking_id" value={bookingId} />
-      <label className="field" htmlFor="full_name">Họ và tên<input id="full_name" name="full_name" className="input" defaultValue={name} required /></label>
-      <label className="field" htmlFor="phone">Số điện thoại
-        <input id="phone" name="phone" className="input" type="tel" inputMode="tel" defaultValue={phone} required readOnly={phoneLocked}
-          style={phoneLocked ? { background: 'var(--surface-sunken)', color: 'var(--ink-muted)' } : undefined} />
-        {phoneLocked && <span className="small" style={{ color: 'var(--success)', fontWeight: 600 }}>✓ Số đã xác minh qua Telegram — quản lý sẽ gọi số này</span>}
-      </label>
-      <label className="field" htmlFor="note">Ghi chú cho quản lý <span className="small muted" style={{ fontWeight: 400 }}>(không bắt buộc)</span>
-        <textarea id="note" name="note" className="input" rows={3} maxLength={500} placeholder="Ví dụ: có chỗ để xe máy không?" />
-      </label>
-      <p className="note" style={{ margin: 0 }}>Bấm “Đặt lịch” là chốt ngay; lịch hẹn được gửi qua email. Đổi hoặc huỷ trước 2 giờ để không bị tính vắng mặt. Bạn có thể đi một mình hoặc cùng 1 người.</p>
-      {state.error && <p className="error" role="alert">{state.error}</p>}
+      <div className="bk-field">
+        <label htmlFor="full_name">Họ và tên</label>
+        <input id="full_name" name="full_name" autoComplete="name" defaultValue={name} required />
+      </div>
+      <div className="bk-field">
+        <label htmlFor="phone">Số điện thoại</label>
+        <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" defaultValue={phone} required readOnly={phoneLocked} aria-describedby="phone-hint"
+          className={phoneLocked ? 'locked' : undefined} />
+        <p className="small muted" id="phone-hint" style={{ margin: '6px 0 0' }}>
+          {phoneLocked ? <span style={{ color: 'var(--success)', fontWeight: 600 }}>✓ Số đã xác minh. </span> : null}
+          Quản lý gọi số này để xác nhận và nhắc lịch.
+        </p>
+      </div>
+      <div className="bk-field">
+        <label htmlFor="viewers">Số người đi xem</label>
+        <select id="viewers" name="viewers" defaultValue="1"><option value="1">1 người</option><option value="2">2 người</option><option value="3">3 người</option></select>
+      </div>
+      <div className="bk-pair">
+        <div className="bk-field">
+          <label htmlFor="adults">Người lớn sẽ ở</label>
+          <select id="adults" name="adults" value={adults} onChange={(e) => setAdults(e.target.value)}><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4 trở lên</option></select>
+        </div>
+        <div className="bk-field">
+          <label htmlFor="kids">Trẻ em sẽ ở</label>
+          <select id="kids" name="kids" value={kids} onChange={(e) => setKids(e.target.value)}><option value="0">Không có</option><option value="1">1 bé</option><option value="2">2 bé trở lên</option></select>
+        </div>
+      </div>
+      {over && <p className="small" role="status" style={{ color: 'var(--warning)', margin: '-8px 0 20px' }}>Nhà nhận {OCCUPANCY.label.toLowerCase()} mỗi phòng. Bạn vẫn đặt xem được, quản lý sẽ trao đổi thêm.</p>}
+      <div className="bk-field">
+        <label htmlFor="move_in">Ngày muốn dọn vào <span className="muted" style={{ fontWeight: 400 }}>(không bắt buộc)</span></label>
+        <input id="move_in" name="move_in" type="date" min={today} />
+      </div>
+      <div className="bk-field">
+        <label htmlFor="note">Ghi chú <span className="muted" style={{ fontWeight: 400 }}>(không bắt buộc)</span></label>
+        <textarea id="note" name="note" rows={3} maxLength={500} placeholder="Ví dụ: tôi đi xe máy, muốn hỏi chỗ để xe" />
+      </div>
+      {reminders.length > 0 && (
+        <div className="bk-note" style={{ marginBottom: 20 }}>
+          <h3 className="bk-h3">Trước khi bạn đến</h3>
+          {reminders.map((r) => <p key={r} className="small" style={{ margin: '4px 0 0' }}>{r}</p>)}
+        </div>
+      )}
+      {state.error && <p className="error" role="alert" style={{ margin: '0 0 12px' }}>{state.error}</p>}
       <Submit />
+      <p className="small muted" style={{ textAlign: 'center', margin: '12px 0 0' }}>Xem phòng miễn phí, chưa cần đặt cọc.</p>
     </form>
   );
 }

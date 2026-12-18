@@ -33,6 +33,9 @@ export function parseVnDate(s: string): string | null {
 }
 /** "T3" và "01" cho ô chọn ngày */
 export const dayChip = (d: Date) => { const p = parts(d); return { short: SHORT[p.wd], num: p.d }; };
+const WD_TILE = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+/** Ô ngày kiểu "Thứ 7" + "19/12" */
+export const dayTile = (d: Date) => { const p = parts(d); return { wd: WD_TILE[p.wd], dm: `${+p.d}/${+p.m}` }; };
 /** Khoá ngày theo giờ Việt Nam: "2026-12-01" */
 export const dayKey = (d: Date) => { const p = parts(d); return `${p.y}-${p.m}-${p.d}`; };
 /** Giờ (0–23) theo giờ Việt Nam */

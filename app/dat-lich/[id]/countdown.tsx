@@ -17,5 +17,6 @@ export function Countdown({ until, expiredHref }: { until: string; expiredHref: 
     return () => clearInterval(t);
   }, [end, expiredHref, router]);
   const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
-  return <p className="timer" role="timer" aria-live="off">Đang giữ giờ cho bạn · còn {m}:{s.toString().padStart(2, '0')}</p>;
+  const tone = left === 0 ? ' bad' : left < 180_000 ? ' warn' : '';
+  return <p className={`bk-pill num${tone}`} role="timer" aria-live="off">{left ? `Giữ giờ cho bạn ${m}:${s.toString().padStart(2, '0')}` : 'Hết 15 phút giữ chỗ'}</p>;
 }

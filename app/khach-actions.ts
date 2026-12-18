@@ -1,4 +1,5 @@
 'use server';
+import { bookingNote } from '@/lib/booking/note';
 
 import { redirect } from 'next/navigation';
 import { createSupabaseServer } from '@/lib/supabase/server';
@@ -82,7 +83,7 @@ export async function confirmBooking(_prev: FormState, form: FormData): Promise<
     p_full_name: String(form.get('full_name') ?? ''),
     // Số đã xác minh (Telegram / SMS) không đổi được: luôn dùng số trong hồ sơ, bỏ qua số gửi từ trình duyệt.
     p_phone: c.phone_verified && c.phone ? c.phone : normPhone(String(form.get('phone') ?? '')),
-    p_note: String(form.get('note') ?? ''),
+    p_note: bookingNote(form),
   });
   if (error) {
     const code = bookingErrorCode(error.message);

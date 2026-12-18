@@ -1,18 +1,18 @@
 import type { Metadata } from 'next';
 import { TrackEvent } from '@/app/components/track-event';
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { requireCustomer } from '@/lib/auth/customer';
 import { getActiveBookingForRoom, getBookingForCustomer, getRoomBySlug, listSlots, roomBookable } from '@/lib/booking/queries';
-import { redirect } from 'next/navigation';
-import { CHANGE_CUTOFF_MS, fmtIsoDate } from '@/lib/booking/time';
-import { bookableDays, dayChip, dayKey, fmtDay, fmtTime, localHour } from '@/lib/booking/time';
+import { CHANGE_CUTOFF_MS, bookableDays, dayKey, fmtDay, fmtIsoDate, fmtTime, localHour } from '@/lib/booking/time';
 import { bookingErrorMessage } from '@/lib/booking/errors';
 import { holdSlot, rescheduleBooking } from '@/app/khach-actions';
-import { Icon } from '@/app/components/icons';
 import { Submit } from '@/app/components/submit';
+import { BkTop, RoomMini } from '@/app/components/room-mini';
+import { getBuilding } from '@/lib/building';
+import { zaloLink } from '@/lib/building-shared';
+import { countByDay, DayStrip } from '../day-strip';
 
-export const metadata: Metadata = { title: 'Chọn ngày & giờ' };
+export const metadata: Metadata = { title: 'Chọn giờ xem phòng' };
 export const dynamic = 'force-dynamic';
 
 export default async function PickTime({ params, searchParams }: { params: { slug: string }; searchParams: { ngay?: string; loi?: string; doi?: string } }) {
@@ -35,79 +35,70 @@ export default async function PickTime({ params, searchParams }: { params: { slu
 
   const now = new Date();
   const heldUntil = room.status === 'dang_giu' ? room.held_until : null;
-  const slots = await listSlots(room.id, customer.id, now, heldUntil);
+  const [slots, { building }] = await Promise.all([listSlots(room.id, customer.id, now, heldUntil), getBuilding()]);
   const days = bookableDays(now);
-  const counts = new Map<string, number>();
-  for (const s of slots) if (s.state !== 'held') counts.set(dayKey(s.starts_at), (counts.get(dayKey(s.starts_at)) ?? 0) + 1);
+  const counts = countByDay(slots);
+  const firstOpen = days.find((d) => counts.get(dayKey(d)));
   const selected = searchParams.ngay && days.some((d) => dayKey(d) === searchParams.ngay)
     ? searchParams.ngay
-    : (days.find((d) => counts.get(dayKey(d))) ? dayKey(days.find((d) => counts.get(dayKey(d)))!) : dayKey(days[0]));
+    : dayKey(firstOpen ?? days[0]);
   const daySlots = slots.filter((s) => dayKey(s.starts_at) === selected);
-  const morning = daySlots.filter((s) => localHour(s.starts_at) < 12);
-  const later = daySlots.filter((s) => localHour(s.starts_at) >= 12);
+  const groups = ([['Sáng', 0, 12], ['Chiều', 12, 18], ['Tối', 18, 24]] as const)
+    .map(([t, a, b]) => [t, daySlots.filter((s) => localHour(s.starts_at) >= a && localHour(s.starts_at) < b)] as const)
+    .filter(([, list]) => list.length > 0);
   const action = resched ? rescheduleBooking : holdSlot;
   const q = (d: string) => `?${resched ? `doi=${resched.id}&` : ''}ngay=${d}`;
+  const zalo = zaloLink(building.zalo_url ?? '');
 
   const Slot = ({ s }: { s: (typeof slots)[number] }) =>
     s.state === 'held' ? (
-      <span className="slot held" aria-disabled="true">{fmtTime(s.starts_at)}<small>Đang có người chọn</small></span>
+      <button type="button" className="bk-slot" disabled>{fmtTime(s.starts_at)}<br /><small>Đang giữ</small></button>
     ) : (
       <form action={action}>
         <input type="hidden" name="slug" value={room.slug} />
         <input type="hidden" name="slot_id" value={s.id} />
         <input type="hidden" name="ngay" value={selected} />
         {resched && <input type="hidden" name="booking_id" value={resched.id} />}
-        <Submit className={`slot${s.state === 'mine' ? ' mine' : ''}`} pending={fmtTime(s.starts_at)}>{fmtTime(s.starts_at)}</Submit>
+        <Submit className="bk-slot" aria-pressed={s.state === 'mine'} pending={fmtTime(s.starts_at)}>{fmtTime(s.starts_at)}</Submit>
       </form>
     );
 
   return (
-    <div className="shell">
+    <div className="bk">
       <TrackEvent name="slot_picker_viewed" props={{ room: room.slug, reschedule: !!resched }} />
-      <div className="topbar">
-        <Link className="round" href={resched ? `/lich-hen/${resched.id}` : `/p/${room.slug}`} aria-label="Quay lại"><Icon name="back" size={18} /></Link>
-        <div className="topbar-title">{resched ? 'Đổi giờ xem' : 'Chọn ngày & giờ'}</div>
-        <span style={{ width: 36 }} />
-      </div>
-      <main className="shell-body">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div className="ph" style={{ width: 56, height: 56, borderRadius: 12, flexShrink: 0, ...(room.photos[0] ? { backgroundImage: `url(${room.photos[0]})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}) }} />
-          <div><b>{room.name}</b><div className="small muted">Buổi xem 60 phút · đặt trước ít nhất 4 giờ</div></div>
+      <BkTop back={resched ? `/lich-hen/${resched.id}` : `/p/${room.slug}`} />
+      <main className="bk-main plain bk-wrap">
+        <div className="bk-narrow">
+          <RoomMini name={room.name} cover={room.photos[0] ?? null} price={room.price_vnd} />
+          <h1 className="bk-h1" style={{ margin: '24px 0 4px' }}>{resched ? 'Đổi sang giờ nào?' : 'Bạn muốn xem phòng lúc nào?'}</h1>
+          <p className="muted small" style={{ margin: '0 0 16px' }}>Mỗi buổi xem 60 phút · Giờ Việt Nam</p>
+          {resched && <div className="bk-note" style={{ marginBottom: 16 }}>Lịch hiện tại: <b>{fmtTime(resched.starts_at)}, {fmtDay(resched.starts_at)}</b>. Lịch cũ giữ nguyên tới khi giờ mới được chốt.</div>}
+          {heldUntil && <div className="bk-note" style={{ marginBottom: 16, color: 'var(--warning)' }}>Phòng đang được giữ cho khách khác tới hết ngày <b>{fmtIsoDate(heldUntil)}</b>. Bạn có thể chọn giờ xem từ ngày hôm sau.</div>}
+          {searchParams.loi && (
+            <div className="bk-alert" role="alert">
+              <h3 className="bk-h3">{searchParams.loi === 'SLOT_TAKEN' ? 'Giờ này vừa có người chọn' : 'Chưa giữ được giờ này'}</h3>
+              <p style={{ margin: 0 }}>{bookingErrorMessage(searchParams.loi)}</p>
+            </div>
+          )}
+          {firstOpen ? (
+            <>
+              <DayStrip now={now} counts={counts} selected={selected} href={q} />
+              {groups.length === 0 && <p className="muted" style={{ margin: '16px 0 0' }}>Ngày này không còn giờ trống. Chọn ngày khác nhé.</p>}
+              {groups.map(([t, list]) => (
+                <div key={t}>
+                  <h3 className="bk-period">{t}</h3>
+                  <div className="bk-slots">{list.map((s) => <Slot key={s.id} s={s} />)}</div>
+                </div>
+              ))}
+              <p className="small muted" style={{ margin: '20px 0 0' }}>{resched ? 'Bấm vào giờ mới để đổi lịch ngay.' : 'Bấm vào giờ là giờ đó được giữ cho bạn 15 phút để điền thông tin.'}</p>
+            </>
+          ) : (
+            <>
+              <p className="muted" style={{ margin: '0 0 16px' }}>Tuần này chưa mở giờ xem.</p>
+              {zalo && <a className="bk-btn bk-btn-2 full" href={zalo} target="_blank" rel="noreferrer">Nhắn quản lý để hẹn giờ khác</a>}
+            </>
+          )}
         </div>
-        {resched && <p className="note" style={{ margin: 0 }}>Lịch hiện tại: <b>{fmtTime(resched.starts_at)}, {fmtDay(resched.starts_at)}</b>. Lịch cũ giữ nguyên tới khi giờ mới được chốt.</p>}
-        {heldUntil && <p className="note" style={{ margin: 0, color: 'var(--warning)' }}>Phòng đang được giữ cho khách khác tới hết ngày <b>{fmtIsoDate(heldUntil)}</b>. Bạn có thể chọn giờ xem từ ngày hôm sau.</p>}
-        {searchParams.loi && <p className="error" role="alert">{bookingErrorMessage(searchParams.loi)}</p>}
-        {(() => {
-          const first = slots.find((x) => x.state === 'free');
-          if (!first || resched) return null;
-          return (
-            <form action={action} className="card" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12 }}>
-              <input type="hidden" name="slug" value={room.slug} />
-              <input type="hidden" name="slot_id" value={first.id} />
-              <input type="hidden" name="ngay" value={dayKey(first.starts_at)} />
-              <Icon name="bolt" size={22} />
-              <div style={{ flex: 1 }}><b>Giờ sớm nhất còn trống</b><div className="small muted">{fmtTime(first.starts_at)} · {fmtDay(first.starts_at)}</div></div>
-              <Submit className="btn btn-primary btn-sm" pending="Đang giữ…">Chọn</Submit>
-            </form>
-          );
-        })()}
-        <nav className="days" aria-label="Chọn ngày">
-          {days.map((d) => {
-            const k = dayKey(d); const c = dayChip(d); const n = counts.get(k) ?? 0;
-            return (
-              <Link key={k} href={q(k)} className={`day${n ? '' : ' empty'}`} aria-current={k === selected ? 'date' : undefined} aria-label={`${fmtDay(d)}, ${n} giờ trống`}>
-                <span>{c.short}</span><b>{c.num}</b>
-              </Link>
-            );
-          })}
-        </nav>
-        <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <h2 className="h2">Giờ trống · {fmtDay(new Date(`${selected}T05:00:00Z`))}</h2>
-          {daySlots.length === 0 && <p className="muted" style={{ margin: 0 }}>Ngày này chưa có giờ trống. Chọn ngày khác hoặc nhắn quản lý.</p>}
-          {morning.length > 0 && <><span className="small muted">Buổi sáng</span><div className="slots">{morning.map((s) => <Slot key={s.id} s={s} />)}</div></>}
-          {later.length > 0 && <><span className="small muted">Buổi chiều – tối</span><div className="slots">{later.map((s) => <Slot key={s.id} s={s} />)}</div></>}
-          <span className="small muted">{resched ? 'Bấm vào giờ mới để đổi lịch ngay.' : 'Chọn giờ là giờ đó được giữ cho bạn 15 phút.'}</span>
-        </section>
       </main>
     </div>
   );

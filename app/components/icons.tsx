@@ -34,6 +34,20 @@ const P: Record<string, React.ReactNode> = {
   wifi: <><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0" /><path d="M12 19.5h.01" /></>,
   scooter: <><circle cx="6" cy="17" r="2.5" /><circle cx="18" cy="17" r="2.5" /><path d="M8.5 17h7M15 6h2l2.5 11M6 14.5V12h6l2 5" /></>,
   fire: <path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-1.5-2-1.5-3C7 10 6 12.5 6 15a6 6 0 0 0 6 6z" />,
+  // Tiện ích phòng (trang phòng)
+  balcony: <path d="M3 12h18M3 20h18M5 12v8M9 12v8M15 12v8M19 12v8M7 12V4h10v8" />,
+  fridge: <><rect x="6" y="3" width="12" height="18" rx="2" /><path d="M6 10h12M9 6v1.5M9 13v3" /></>,
+  snow: <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9 4l3 2 3-2M9 20l3-2 3 2" />,
+  stove: <><rect x="4" y="4" width="16" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><circle cx="15" cy="10" r="2" /><path d="M8 16h8" /></>,
+  sink: <path d="M5 20h14M8 20V9a4 4 0 0 1 8 0v2M14 11h4" />,
+  bed: <path d="M3 19V7M3 15h18v4M21 15v-2a3 3 0 0 0-3-3h-8v5M6.5 12h.01" />,
+  wardrobe: <><rect x="5" y="3" width="14" height="17" rx="1" /><path d="M12 3v17M10 11v2M14 11v2" /></>,
+  desk: <path d="M3 9h18M5 9v10M19 9v10M13 9v5h6" />,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" /></>,
+  calcheck: <><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4" /></>,
+  nopet: <><circle cx="7" cy="10" r="1.5" /><circle cx="12" cy="7" r="1.5" /><circle cx="17" cy="10" r="1.5" /><path d="M12 12c-3 0-5 3-4 5s6 2 8 0-1-5-4-5zM4 4l16 16" /></>,
+  close: <path d="M6 6l12 12M18 6L6 18" />,
+  okcircle: <><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></>,
 };
 export function Icon({ name, size = 22, fill = 'none' }: { name: keyof typeof P | string; size?: number; fill?: string }) {
   return (
