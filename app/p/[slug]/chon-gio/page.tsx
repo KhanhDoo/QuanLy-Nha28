@@ -3,7 +3,7 @@ import { TrackEvent } from '@/app/components/track-event';
 import { notFound, redirect } from 'next/navigation';
 import { requireCustomer } from '@/lib/auth/customer';
 import { getActiveBookingForRoom, getBookingForCustomer, getRoomBySlug, listSlots, roomBookable } from '@/lib/booking/queries';
-import { CHANGE_CUTOFF_MS, bookableDays, dayKey, fmtDay, fmtIsoDate, fmtTime, localHour } from '@/lib/booking/time';
+import { CHANGE_CUTOFF_MS, bookableDays, dayKey, dayTile, fmtDay, fmtIsoDate, fmtTime, localHour } from '@/lib/booking/time';
 import { bookingErrorMessage } from '@/lib/booking/errors';
 import { holdSlot, rescheduleBooking } from '@/app/khach-actions';
 import { Submit } from '@/app/components/submit';
@@ -11,6 +11,7 @@ import { BkTop, RoomMini } from '@/app/components/room-mini';
 import { getBuilding } from '@/lib/building';
 import { zaloLink } from '@/lib/building-shared';
 import { countByDay, DayStrip } from '../day-strip';
+import { nearbySlots } from '@/lib/booking/nearby';
 
 export const metadata: Metadata = { title: 'Chọn giờ xem phòng' };
 export const dynamic = 'force-dynamic';
@@ -46,20 +47,21 @@ export default async function PickTime({ params, searchParams }: { params: { slu
   const groups = ([['Sáng', 0, 12], ['Chiều', 12, 18], ['Tối', 18, 24]] as const)
     .map(([t, a, b]) => [t, daySlots.filter((s) => localHour(s.starts_at) >= a && localHour(s.starts_at) < b)] as const)
     .filter(([, list]) => list.length > 0);
+  const near = searchParams.loi === 'SLOT_TAKEN' ? nearbySlots(slots, searchParams.ngay ?? '') : [];
   const action = resched ? rescheduleBooking : holdSlot;
   const q = (d: string) => `?${resched ? `doi=${resched.id}&` : ''}ngay=${d}`;
   const zalo = zaloLink(building.zalo_url ?? '');
 
-  const Slot = ({ s }: { s: (typeof slots)[number] }) =>
+  const Slot = ({ s, withDay }: { s: (typeof slots)[number]; withDay?: boolean }) =>
     s.state === 'held' ? (
       <button type="button" className="bk-slot" disabled>{fmtTime(s.starts_at)}<br /><small>Đang giữ</small></button>
     ) : (
       <form action={action}>
         <input type="hidden" name="slug" value={room.slug} />
         <input type="hidden" name="slot_id" value={s.id} />
-        <input type="hidden" name="ngay" value={selected} />
+        <input type="hidden" name="ngay" value={dayKey(s.starts_at)} />
         {resched && <input type="hidden" name="booking_id" value={resched.id} />}
-        <Submit className="bk-slot" aria-pressed={s.state === 'mine'} pending={fmtTime(s.starts_at)}>{fmtTime(s.starts_at)}</Submit>
+        <Submit className="bk-slot" aria-pressed={s.state === 'mine'} pending={fmtTime(s.starts_at)}>{fmtTime(s.starts_at)}{withDay && <><br /><small>{dayTile(s.starts_at).wd}, {dayTile(s.starts_at).dm}</small></>}</Submit>
       </form>
     );
 
@@ -78,6 +80,12 @@ export default async function PickTime({ params, searchParams }: { params: { slu
             <div className="bk-alert" role="alert">
               <h3 className="bk-h3">{searchParams.loi === 'SLOT_TAKEN' ? 'Giờ này vừa có người chọn' : 'Chưa giữ được giờ này'}</h3>
               <p style={{ margin: 0 }}>{bookingErrorMessage(searchParams.loi)}</p>
+              {near.length > 0 && (
+                <>
+                  <p className="small" style={{ margin: '12px 0 8px', fontWeight: 600 }}>Giờ trống gần nhất</p>
+                  <div className="bk-slots">{near.map((s) => <Slot key={s.id} s={s} withDay />)}</div>
+                </>
+              )}
             </div>
           )}
           {firstOpen ? (

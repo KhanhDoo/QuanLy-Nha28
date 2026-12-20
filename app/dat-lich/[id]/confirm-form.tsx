@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { confirmBooking, type FormState } from '@/app/khach-actions';
+import { DateInput } from '@/app/components/date-input';
+import { parseVnDate } from '@/lib/booking/time';
 import { OCCUPANCY } from '@/lib/house';
 
 function Submit() {
@@ -15,9 +17,16 @@ export function ConfirmForm({ bookingId, name, phone, phoneLocked, today, remind
   const state = rawState ?? {}; // sau redirect cùng trang, Next.js trả undefined
   const [adults, setAdults] = useState('2');
   const [kids, setKids] = useState('0');
+  const [badDate, setBadDate] = useState(false);
+  const check = (e: React.FormEvent<HTMLFormElement>) => {
+    const el = e.currentTarget.elements.namedItem('move_in') as HTMLInputElement;
+    const bad = el.value.trim() !== '' && (parseVnDate(el.value) ?? '') < today;
+    setBadDate(bad);
+    if (bad) { e.preventDefault(); el.focus(); }
+  };
   const over = +adults > OCCUPANCY.adults || +kids > OCCUPANCY.children;
   return (
-    <form action={action}>
+    <form action={action} onSubmit={check}>
       <input type="hidden" name="booking_id" value={bookingId} />
       <div className="bk-field">
         <label htmlFor="full_name">Họ và tên</label>
@@ -49,7 +58,8 @@ export function ConfirmForm({ bookingId, name, phone, phoneLocked, today, remind
       {over && <p className="small" role="status" style={{ color: 'var(--warning)', margin: '-8px 0 20px' }}>Nhà nhận {OCCUPANCY.label.toLowerCase()} mỗi phòng. Bạn vẫn đặt xem được, quản lý sẽ trao đổi thêm.</p>}
       <div className="bk-field">
         <label htmlFor="move_in">Ngày muốn dọn vào <span className="muted" style={{ fontWeight: 400 }}>(không bắt buộc)</span></label>
-        <input id="move_in" name="move_in" type="date" min={today} />
+        <DateInput id="move_in" name="move_in" className="" invalid={badDate} aria-describedby="move-in-error" onInput={() => setBadDate(false)} />
+        <p className="small" id="move-in-error" role="alert" style={{ color: 'var(--danger)', margin: badDate ? '6px 0 0' : 0 }}>{badDate ? 'Nhập ngày dạng dd/mm/yyyy, từ hôm nay trở đi.' : ''}</p>
       </div>
       <div className="bk-field">
         <label htmlFor="note">Ghi chú <span className="muted" style={{ fontWeight: 400 }}>(không bắt buộc)</span></label>

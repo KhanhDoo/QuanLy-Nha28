@@ -8,6 +8,7 @@ import { fmtDay, fmtDateTime, fmtTime } from '@/lib/booking/time';
 import { approvalDeadline, APPROVAL_HOURS } from '@/lib/booking/approval';
 import { Icon } from '@/app/components/icons';
 import { BkTop } from '@/app/components/room-mini';
+import { ScrollTop } from '@/app/components/scroll-top';
 import { ShareText } from '@/app/components/share-text';
 import { placeUrl, type MapPlace } from '@/lib/booking/links';
 import { getBuilding } from '@/lib/building';
@@ -33,6 +34,7 @@ export default async function Done({ params }: { params: { id: string } }) {
   const shareText = `Lịch xem ${b.room.name}, ${building.name}: ${when}.${b.room.address ? ` Địa chỉ: ${b.room.address}.` : ''}${map ? ` Bản đồ: ${map}` : ''}`;
   return (
     <div className="bk">
+      <ScrollTop />
       <TrackEvent name="booking_confirmed" props={{ room: b.room.slug, needs_approval: pending }} meta={{ name: 'Schedule' }} once={b.id} />
       <BkTop />
       <main className="bk-main plain bk-wrap">
