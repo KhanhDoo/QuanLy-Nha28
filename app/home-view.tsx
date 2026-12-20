@@ -3,7 +3,7 @@ import type { Building, BuildingPhoto, HomeRoom } from '@/lib/building';
 import { amenityList, bentoShapes } from '@/lib/building-shared';
 import { formatVnd } from '@/lib/booking/time';
 import { placeEmbed, placeUrl } from '@/lib/booking/links';
-import { heroPhotos, splitAbout } from '@/lib/home';
+import { heroPhotos, roomTypes, splitAbout } from '@/lib/home';
 import { NO_PETS, OCCUPANCY, PROMO, promoActive, promoPrice, UPCOMING, upcomingActive } from '@/lib/house';
 import { Icon } from '@/app/components/icons';
 import { Price } from '@/app/components/price';
@@ -27,7 +27,8 @@ export function HomeView({ building, photos, rooms }: { building: Building; phot
   const free = rooms.filter((r) => r.tone === 'ok');
   const prices = (free.length ? free : rooms).flatMap((r) => (r.price_vnd ? [promoPrice(r.price_vnd, now) ?? r.price_vnd] : []));
   const from = prices.length ? Math.min(...prices) : null;
-  const roomsTitle = free.length ? `${free.length} phòng còn trống` : 'Phòng';
+  const types = roomTypes(rooms);
+  const roomsTitle = types.length > 1 ? 'Chọn loại phòng' : 'Phòng';
 
   return (
     <div className="bk hm">
@@ -63,27 +64,31 @@ export function HomeView({ building, photos, rooms }: { building: Building; phot
           <section className="hm-sec" id="phong">
             <h2 className="bk-h2">{roomsTitle}</h2>
             {promo && <p className="hm-promo"><b>Giảm {formatVnd(PROMO.off_vnd)} mỗi tháng trong {PROMO.months} tháng đầu</b> cho khách đặt cọc trước {PROMO.untilLabel}.</p>}
-            <ul className="hm-rooms">
-              {rooms.map((r) => {
-                const facts = [r.area_m2 ? `${r.area_m2} m²` : null, ...(r.traits ?? [])].filter(Boolean).join(' · ');
-                const body = (
-                  <>
-                    <div className="hm-rimg">{r.cover ? <img src={r.cover} alt="" loading="lazy" /> : <div className="hm-noimg"><Icon name="image" size={28} /></div>}</div>
-                    <div className="hm-rtext">
-                      <h3 className="bk-h3">{r.name}</h3>
-                      {facts && <p className="small muted">{facts}</p>}
-                      {r.price_vnd != null && <p className="hm-price"><Price price={r.price_vnd} /></p>}
-                      <p className={`hm-state${r.tone === 'wait' ? ' is-wait' : ''}`}>{r.label}</p>
-                    </div>
-                  </>
-                );
+            <div className="hm-types">
+              {types.map((t) => {
+                const main = t.rooms.find((r) => r.clickable);
+                const pic = t.cover ? <img src={t.cover} alt={t.name} loading="lazy" /> : <div className="hm-noimg"><Icon name="image" size={28} /></div>;
                 return (
-                  <li key={r.slug}>
-                    {r.clickable ? <Link className="hm-room" href={`/p/${r.slug}`}>{body}</Link> : <div className="hm-room off">{body}</div>}
-                  </li>
+                  <article key={t.key} className="hm-type">
+                    {/* Ảnh bấm được cho tiện tay; trình đọc màn hình dùng các nút phòng bên cạnh. */}
+                    {main ? <Link className="hm-timg" href={`/p/${main.slug}`} tabIndex={-1} aria-hidden>{pic}</Link> : <div className="hm-timg">{pic}</div>}
+                    <div>
+                      <h3>{t.name}</h3>
+                      <p className="muted">{t.about}</p>
+                      {t.from != null && <p className="hm-price">{t.varied && 'Từ '}<Price price={t.from} /><span aria-hidden>/tháng</span></p>}
+                      {t.notes.map((n) => <p key={n.name} className="small muted">{n.name}{n.extra ? ` có ${n.extra}` : ''}: <span className="num">{formatVnd(promoPrice(n.price, now) ?? n.price)}</span></p>)}
+                      <p className={`hm-state${t.free ? '' : ' is-wait'}`}>{t.free ? `Còn ${t.free} phòng, chọn để xem` : 'Tạm hết phòng trống'}</p>
+                      <ul className="hm-chips">
+                        {t.rooms.map((r) => {
+                          const text = <>{r.name}{r.tone === 'wait' && <small>{r.label}</small>}</>;
+                          return <li key={r.slug}>{r.clickable ? <Link href={`/p/${r.slug}`}>{text}</Link> : <span>{text}</span>}</li>;
+                        })}
+                      </ul>
+                    </div>
+                  </article>
                 );
               })}
-            </ul>
+            </div>
             <p className="small muted hm-rule">Giá mỗi tháng, chưa gồm điện, nước, dịch vụ. {OCCUPANCY.label} mỗi phòng.{NO_PETS ? ' Không nuôi thú cưng.' : ''}</p>
           </section>
         )}

@@ -4,7 +4,6 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { requireEnv, supabaseUrl } from '@/lib/env';
 import { isSchemaMissing } from '@/lib/staff/scope';
-import { roomTraits } from './home';
 import { homeRoomState, type Nearby } from './building-shared';
 
 export interface Building {
@@ -20,7 +19,7 @@ export interface Building {
   nearby: Nearby[];
 }
 export interface BuildingPhoto { id: string; url: string; label: string | null; storage_path: string }
-export interface HomeRoom { slug: string; name: string; cover: string | null; price_vnd?: number | null; area_m2?: number | null; traits?: string[]; label: string; tone: 'ok' | 'wait'; clickable: boolean }
+export interface HomeRoom { slug: string; name: string; cover: string | null; price_vnd?: number | null; area_m2?: number | null; amenities?: string[]; label: string; tone: 'ok' | 'wait'; clickable: boolean }
 
 export const DEFAULT_BUILDING: Building = { name: 'Nhà 28', area_label: null, address: null, map_url: null, map_lat: null, map_lng: null, zalo_url: null, amenities: [], description: null, nearby: [] };
 export const BUILDING_PREFIX = 'building';
@@ -53,7 +52,7 @@ export async function listHomeRooms(db: SupabaseClient = createSupabaseAdmin()):
     const st = homeRoomState(r.status as string);
     if (!st) return [];
     const first = ((r.room_photos ?? []) as { storage_path: string; sort: number }[]).sort((a, b) => a.sort - b.sort)[0];
-    return [{ slug: r.slug as string, name: r.name as string, price_vnd: (r.price_vnd as number | null) ?? null, area_m2: (r.area_m2 as number | null) ?? null, traits: roomTraits((r.amenities as string[] | null) ?? []), cover: first ? publicUrl(first.storage_path) : null, ...st }];
+    return [{ slug: r.slug as string, name: r.name as string, price_vnd: (r.price_vnd as number | null) ?? null, area_m2: (r.area_m2 as number | null) ?? null, amenities: (r.amenities as string[] | null) ?? [], cover: first ? publicUrl(first.storage_path) : null, ...st }];
   }).sort((a, b) => rank[a.tone] - rank[b.tone] || Number(b.clickable) - Number(a.clickable));
 }
 
