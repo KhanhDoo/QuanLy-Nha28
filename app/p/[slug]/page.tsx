@@ -1,15 +1,22 @@
 import type { Metadata } from 'next';
-import { TrackEvent } from '@/app/components/track-event';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getActiveBookingForRoom, getRoomBySlug, isFavorite, roomBookable } from '@/lib/booking/queries';
+import { TrackEvent } from '@/app/components/track-event';
 import { HeartButton } from '@/app/components/heart-button';
-import { optionalCustomer } from '@/lib/auth/customer';
-import { fmtDay, fmtTime, fmtIsoDate } from '@/lib/booking/time';
-import { formatVnd } from '@/lib/booking/time';
-import { Icon } from '@/app/components/icons';
 import { ShareButton } from '@/app/components/share-button';
+import { Icon } from '@/app/components/icons';
+import { MessageLink, Price, TopBar } from '@/app/components/khach-ui';
+import { PhotoStrip } from '@/app/components/photo-strip';
+import { CostEstimate } from '@/app/components/cost-estimate';
+import { SlotPicker } from '@/app/components/slot-picker';
+import { Sheet } from '@/app/components/sheet';
+import { optionalCustomer } from '@/lib/auth/customer';
+import { getBuilding } from '@/lib/building';
+import { amenityList } from '@/lib/building-shared';
 import { placeEmbed, placeUrl } from '@/lib/booking/links';
+import { getActiveBookingForRoom, getRoomBySlug, isFavorite, listSlots, roomBookable } from '@/lib/booking/queries';
+import { fmtDay, fmtIsoDate, fmtTime, formatVnd } from '@/lib/booking/time';
+import { amenityIcon, cleanDescription, highlights, HOUSE, money, pickerDays, PROMO, promoActive, promoDeadline, roomTitle, soonest } from '@/lib/viewing';
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const r = await getRoomBySlug(params.slug);
@@ -33,103 +40,201 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
+const fee = (n: number | null, unit: string) => (n == null ? '—' : n === 0 ? 'Miễn phí' : `${money(n)}/${unit}`);
+
 export default async function RoomPage({ params }: { params: { slug: string } }) {
   const room = await getRoomBySlug(params.slug);
   if (!room) notFound();
   const customer = await optionalCustomer();
-  const [mine, saved] = customer ? await Promise.all([getActiveBookingForRoom(customer.id, room.id), isFavorite(customer.id, room.id)]) : [null, false];
-  if (!roomBookable(room) && !mine) {
+  const now = new Date();
+  const heldUntil = room.status === 'dang_giu' ? room.held_until : null;
+  const bookable = roomBookable(room);
+  const [mine, saved, slots, building] = await Promise.all([
+    customer ? getActiveBookingForRoom(customer.id, room.id) : null,
+    customer ? isFavorite(customer.id, room.id) : false,
+    bookable ? listSlots(room.id, customer?.id ?? null, now, heldUntil) : [],
+    getBuilding().then((b) => b.building, () => null),
+  ]);
+  const zalo = building?.zalo_url ?? null;
+  if (!bookable && !mine) {
     return (
-      <main className="page" style={{ justifyContent: 'center' }}>
-        <h1 className="h1">Đường dẫn đã tắt</h1>
-        <p className="muted" style={{ margin: 0 }}>Phòng {room.name} đã cho thuê hoặc tạm ngừng nhận lịch xem. Nhắn quản lý nếu bạn muốn xem phòng khác.</p>
-      </main>
+      <div className="k k-plain">
+        <TopBar />
+        <main className="k-wrap"><div className="k-narrow" style={{ display: 'grid', gap: 16, paddingTop: 32 }}>
+          <h1>{room.name} hiện không nhận lịch xem</h1>
+          <p className="muted">Phòng đã cho thuê hoặc tạm ngừng nhận lịch. Nhắn quản lý nếu bạn muốn xem phòng khác.</p>
+          <MessageLink zalo={zalo} slug={room.slug} />
+          <Link className="btn k-ghost" href="/">Xem phòng khác</Link>
+        </div></main>
+      </div>
     );
   }
-  const facts = [room.area_m2 ? `${room.area_m2} m²` : null, room.address].filter(Boolean).join(' · ');
+
+  const promo = promoActive(now) && room.price_vnd != null;
+  const days = pickerDays(slots, now);
+  const next = soonest(days);
+  const description = cleanDescription(room.description);
+  const myHref = mine && (mine.status === 'holding' ? `/dat-lich/${mine.id}` : `/lich-hen/${mine.id}`);
+  const myTime = mine && `${fmtTime(mine.starts_at)}, ${fmtDay(mine.starts_at)}`;
+  const deposit = room.price_vnd != null && room.deposit_months != null ? room.price_vnd * room.deposit_months : null;
+
+  // Thang máy, vân tay chưa làm xong nên tách riêng, không xếp chung với tiện ích đã có.
+  const unfinished = HOUSE.unfinished;
+  const shared = amenityList(building?.amenities ?? []).filter((a) => !unfinished.some((u) => u.key === a.key));
+  const inRoom = room.amenities.map((a) => ({ icon: amenityIcon(a), label: a }));
+  const ready = [...inRoom, ...shared.map((a) => ({ icon: a.icon, label: `${a.label} (tòa nhà)` }))];
+  const list = (items: { icon: string; label: string }[]) => items.map((a) => <li key={a.label}><Icon name={a.icon} size={24} /><span>{a.label}</span></li>);
+
   const costs: [string, string][] = [
-    ['Điện', room.electricity_vnd_kwh != null ? `${formatVnd(room.electricity_vnd_kwh)} / kWh` : '—'],
-    ['Nước', room.water_vnd_person != null ? `${formatVnd(room.water_vnd_person)} / người` : '—'],
-    ['Phí dịch vụ', room.service_fee_vnd != null ? `${formatVnd(room.service_fee_vnd)} / tháng` : '—'],
+    ['Tiền phòng', fee(room.price_vnd, 'tháng')],
+    ['Điện', fee(room.electricity_vnd_kwh, 'số')],
+    ['Nước', fee(room.water_vnd_person, 'người')],
+    ['Dịch vụ', fee(room.service_fee_vnd, 'phòng')],
     // Internet và gửi xe chỉ hiện khi chủ nhà có nhập (để trống = không hiện mục này).
-    ...(room.internet_vnd != null ? [['Internet', `${formatVnd(room.internet_vnd)} / tháng`] as [string, string]] : []),
-    ...(room.parking_vnd != null ? [['Gửi xe máy', `${formatVnd(room.parking_vnd)} / xe`] as [string, string]] : []),
+    ...(room.internet_vnd != null ? [['Internet', fee(room.internet_vnd, 'tháng')] as [string, string]] : []),
+    ...(room.parking_vnd != null ? [['Gửi xe máy', fee(room.parking_vnd, 'xe')] as [string, string]] : []),
+    ...(deposit ? [[`Cọc ${room.deposit_months} tháng, đóng một lần`, money(deposit)] as [string, string]] : []),
   ];
+  const canEstimate = [room.price_vnd, room.electricity_vnd_kwh, room.water_vnd_person, room.service_fee_vnd].every((n) => n != null);
+
+  const picker = (mode: 'inline' | 'card') => {
+    if (mine) {
+      return (
+        <>
+          <p style={{ marginBottom: 12 }}>{mine.status === 'holding' ? 'Bạn đang giữ giờ' : 'Bạn đã có lịch lúc'} {myTime}.</p>
+          <Link className={`btn k-block${mode === 'card' ? ' btn-primary' : ''}`} href={myHref!}>{mine.status === 'holding' ? 'Hoàn tất đặt lịch' : 'Xem lịch của bạn'}</Link>
+        </>
+      );
+    }
+    if (!next) {
+      return (
+        <>
+          <p className="muted" style={{ marginBottom: 16 }}>Tuần này chưa mở giờ xem.</p>
+          <MessageLink zalo={zalo} slug={room.slug} className="btn k-block">Nhắn quản lý để hẹn giờ khác</MessageLink>
+        </>
+      );
+    }
+    return <SlotPicker slug={room.slug} days={days} mode={mode} />;
+  };
+
   return (
-    <div className="shell">
+    <div className="k">
       <TrackEvent name="room_viewed" props={{ room: room.slug, price: room.price_vnd }} meta={{ name: 'ViewContent' }} />
-      <div style={{ position: 'relative' }}>
-        <div className="topbar" style={{ position: 'absolute', left: 0, right: 0, background: 'transparent', justifyContent: 'flex-end', gap: 8, zIndex: 2 }}>
-          <ShareButton title={room.name} />
-          <HeartButton slug={room.slug} initial={saved} />
-        </div>
-        {room.photos.length ? (
-          <div className="gallery" aria-label="Ảnh phòng — vuốt để xem thêm">
-            {room.photos.map((u, i) => (
-              <figure key={u}>
-                <img src={u} alt={`Ảnh ${room.name} ${i + 1}`} loading={i ? 'lazy' : 'eager'} fetchPriority={i ? 'auto' : 'high'} />
-                {room.photos.length > 1 && <span className="count">{i + 1} / {room.photos.length}</span>}
-              </figure>
-            ))}
-          </div>
-        ) : <div className="hero ph">Ảnh phòng</div>}
-      </div>
-      <main className="sheet shell-body" style={{ paddingTop: 24 }}>
-        {mine && (
-          <Link href={mine.status === 'holding' ? `/dat-lich/${mine.id}` : `/lich-hen/${mine.id}`} className="card" style={{ display: 'flex', gap: 12, alignItems: 'center', textDecoration: 'none', color: 'var(--ink)', borderColor: 'var(--success)' }}>
-            <Icon name={mine.status === 'holding' ? 'clock' : 'check'} size={24} />
-            <div style={{ flex: 1 }}>
-              <b>{mine.status === 'holding' ? 'Bạn đang giữ một giờ xem' : mine.status === 'room_held' ? 'Lịch của bạn đang tạm hoãn (phòng đang được giữ)' : mine.needs_owner_approval ? 'Bạn đã đặt lịch (chờ chủ nhà xác nhận)' : 'Bạn đã có lịch xem phòng này'}</b>
-              <div className="small muted">{fmtTime(mine.starts_at)} · {fmtDay(mine.starts_at)}{mine.status === 'holding' ? ' · bấm để hoàn tất đặt lịch' : ' · bấm để xem, đổi hoặc huỷ'}</div>
-            </div>
-          </Link>
-        )}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <h1 className="h1">{room.name}</h1>
-          {facts && <p className="muted" style={{ margin: 0 }}>{facts}</p>}
-          {room.status === 'dang_giu' && room.held_until && (
-            <p className="pill" style={{ color: 'var(--warning)', alignSelf: 'flex-start', margin: 0 }}>Phòng đang được giữ tới {fmtIsoDate(room.held_until)}</p>
-          )}
-        </div>
-        <hr className="hr" />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          <div className="feat"><Icon name="bolt" size={24} /><div><b>Đặt lịch xem ngay</b><span className="muted">Chọn giờ trống là chốt luôn, không cần chờ duyệt.</span></div></div>
-          <div className="feat"><Icon name="clock" size={24} /><div><b>Mỗi buổi xem 60 phút</b><span className="muted">Quản lý gọi nhắc bạn trước 1 giờ.</span></div></div>
-        </div>
-        {room.description && <><hr className="hr" /><p style={{ margin: 0, whiteSpace: 'pre-line' }}>{room.description}</p></>}
-        {placeEmbed(room) && (
-          <><hr className="hr" />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <b>Vị trí</b>
-              <iframe title={`Bản đồ ${room.name}`} src={placeEmbed(room)!} loading="lazy" referrerPolicy="no-referrer-when-downgrade"
-                style={{ width: '100%', height: 240, border: 0, borderRadius: 12, background: 'var(--surface-sunken)' }} />
-              {placeUrl(room) && <a className="btn btn-sm" href={placeUrl(room)!} target="_blank" rel="noreferrer">Chỉ đường bằng Google Maps</a>}
-            </div>
-          </>
-        )}
-        {room.amenities.length > 0 && (
-          <>
-            <hr className="hr" />
-            <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <h2 className="h2">Tiện ích trong phòng</h2>
-              <div className="amen">{room.amenities.map((a) => <span key={a}>• {a}</span>)}</div>
+      <TopBar>
+        <ShareButton title={room.name} />
+        <HeartButton slug={room.slug} initial={saved} />
+      </TopBar>
+      <main>
+        <PhotoStrip name={room.name} photos={room.photos} />
+        <div className="k-wrap k-cols">
+          <div style={{ minWidth: 0 }}>
+            <section className="k-first">
+              <h1>{roomTitle(room)}</h1>
+              <p className="k-facts">{[room.area_m2 ? `${room.area_m2} m²` : null, HOUSE.capacity].filter(Boolean).join(' · ')}</p>
+              {room.status === 'trong' && <span className="k-pill k-ok">Còn trống, vào ở ngay</span>}
+              {heldUntil && <span className="k-pill k-warn">Phòng đang được giữ tới {fmtIsoDate(heldUntil)}</span>}
+              {mine && (
+                <Link href={myHref!} className="k-mine">
+                  <Icon name={mine.status === 'holding' ? 'clock' : 'check'} size={24} />
+                  <span>
+                    <b>{mine.status === 'holding' ? 'Bạn đang giữ một giờ xem' : mine.status === 'room_held' ? 'Lịch của bạn đang tạm hoãn (phòng đang được giữ)' : mine.needs_owner_approval ? 'Bạn đã đặt lịch (chờ chủ nhà xác nhận)' : 'Bạn đã có lịch xem phòng này'}</b>
+                    <br /><span className="small muted">{myTime}{mine.status === 'holding' ? ' · bấm để hoàn tất đặt lịch' : ' · bấm để xem, đổi hoặc huỷ'}</span>
+                  </span>
+                </Link>
+              )}
             </section>
-          </>
-        )}
-        <hr className="hr" />
-        <section>
-          <h2 className="h2" style={{ marginBottom: 6 }}>Chi phí hằng tháng</h2>
-          {costs.map(([k, v]) => <div className="cost" key={k}><span>{k}</span><span>{v}</span></div>)}
-        </section>
+
+            <section>
+              <h2 className="k-sr">Điểm nổi bật</h2>
+              <ul className="k-points">
+                {highlights(room).map((p) => <li key={p.title}><Icon name={p.icon} size={24} /><div><h3>{p.title}</h3><p className="muted small">{p.text}</p></div></li>)}
+              </ul>
+              {promo && (
+                <div className="k-note">
+                  <h3>Giảm {money(PROMO.discount)} mỗi tháng trong {PROMO.months} tháng đầu</h3>
+                  <p className="small muted">Dành cho khách đặt cọc trước {promoDeadline()}.</p>
+                </div>
+              )}
+            </section>
+
+            {description && (
+              <section>
+                <h2>Về căn phòng</h2>
+                <p className="k-desc k-clamp">{description}</p>
+                <Sheet title="Về căn phòng" label="Hiện thêm" className="btn k-ghost">
+                  <p className="k-desc">{description}</p>
+                  {building?.description && <><h3 className="k-sub">Tòa nhà</h3><p className="k-desc">{building.description}</p></>}
+                </Sheet>
+              </section>
+            )}
+
+            <section>
+              <h2>Phòng có gì</h2>
+              <ul className="k-amen">
+                {list(ready.slice(0, 10))}
+                {unfinished.map((u) => <li key={u.key}><Icon name={u.icon} size={24} /><div>{u.label}<p className="small k-warn">Đang hoàn thiện · {HOUSE.unfinishedNote}</p></div></li>)}
+              </ul>
+              <div style={{ marginTop: 16 }}>
+                <Sheet title="Tất cả tiện ích" label={`Hiện tất cả ${ready.length + unfinished.length} tiện ích`}>
+                  {inRoom.length > 0 && <><h3 className="k-sub">Trong phòng</h3><ul className="k-amen">{list(inRoom)}</ul></>}
+                  {shared.length > 0 && <><h3 className="k-sub">Tòa nhà</h3><ul className="k-amen">{list(shared)}</ul></>}
+                  <h3 className="k-sub">Đang hoàn thiện, {HOUSE.unfinishedNote}</h3>
+                  <ul className="k-amen">{list(unfinished)}</ul>
+                  <h3 className="k-sub">Không có</h3>
+                  <p>{HOUSE.pets}.</p>
+                </Sheet>
+              </div>
+            </section>
+
+            <section>
+              <h2>Chi phí hằng tháng</h2>
+              <table className="k-cost"><tbody>{costs.map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody></table>
+              {canEstimate && <CostEstimate promo={promo} fees={{ price: room.price_vnd!, deposit: deposit ?? 0, kwh: room.electricity_vnd_kwh!, water: room.water_vnd_person!, service: room.service_fee_vnd!, internet: room.internet_vnd ?? 0 }} />}
+            </section>
+
+            <section className="k-inline">
+              <h2>Chọn giờ xem phòng</h2>
+              {picker('inline')}
+            </section>
+
+            <section>
+              <h2>Điều cần biết</h2>
+              <div className="k-know">
+                <div><h3>Nội quy</h3><p className="muted">{HOUSE.capacity}. {HOUSE.pets}.</p></div>
+                <div><h3>An toàn</h3><p className="muted">{HOUSE.safety}</p></div>
+                <div><h3>Đổi, huỷ lịch xem</h3><p className="muted">{HOUSE.changes}</p></div>
+              </div>
+            </section>
+
+            {(room.address || placeEmbed(room)) && (
+              <section>
+                <h2>Vị trí</h2>
+                {room.address && <p>{room.address}</p>}
+                {!!building?.nearby.length && <p className="muted">Gần {building.nearby.map((n) => (n.note ? `${n.name} (${n.note})` : n.name)).join(', ')}.</p>}
+                {placeEmbed(room) && <iframe className="k-map" title={`Bản đồ ${room.name}`} src={placeEmbed(room)!} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />}
+                {placeUrl(room) && <a className="btn" href={placeUrl(room)!} target="_blank" rel="noreferrer">Chỉ đường</a>}
+              </section>
+            )}
+          </div>
+
+          <aside className="k-aside" aria-label="Đặt lịch xem phòng">
+            <p className="k-price" style={{ font: 'var(--text-h2)' }}><Price vnd={room.price_vnd} promo={promo} /></p>
+            <p className="small muted" style={{ marginBottom: 16 }}>{promo ? `mỗi tháng trong ${PROMO.months} tháng đầu, nếu cọc trước ${promoDeadline()}` : room.deposit_months != null && `Cọc ${room.deposit_months} tháng`}</p>
+            {picker('card')}
+            <p className="small muted" style={{ marginTop: 12 }}>Xem phòng miễn phí, chưa cần đặt cọc.</p>
+          </aside>
+        </div>
       </main>
-      <div className="bar">
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ whiteSpace: 'nowrap' }}><b style={{ fontSize: 17 }}>{formatVnd(room.price_vnd)}</b> <span className="muted">/ tháng</span></span>
-          {room.deposit_months != null && <div className="small muted">Cọc {room.deposit_months} tháng</div>}
+      <div className="k-bar">
+        <div>
+          <p className="k-price"><Price vnd={room.price_vnd} promo={promo} /></p>
+          <p className="muted">{mine ? `${mine.status === 'holding' ? 'Đang giữ giờ' : 'Đã có lịch'} ${myTime}` : next ? `Giờ trống gần nhất: ${next}` : 'Chưa mở giờ xem tuần này'}</p>
         </div>
         {mine
-          ? <Link className="btn btn-primary" href={mine.status === 'holding' ? `/dat-lich/${mine.id}` : `/lich-hen/${mine.id}`}>{mine.status === 'holding' ? 'Hoàn tất đặt lịch' : 'Xem lịch của bạn'}</Link>
-          : <Link className="btn btn-primary" href={`/p/${room.slug}/chon-gio`}>Chọn giờ xem</Link>}
+          ? <Link className="btn btn-primary" href={myHref!}>{mine.status === 'holding' ? 'Hoàn tất' : 'Xem lịch'}</Link>
+          : next
+            ? <Link className="btn btn-primary" href={`/p/${room.slug}/chon-gio`}>Chọn giờ xem</Link>
+            : <MessageLink zalo={zalo} slug={room.slug} className="btn btn-primary" />}
       </div>
     </div>
   );

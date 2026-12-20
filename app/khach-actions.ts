@@ -11,6 +11,7 @@ import { inBackground } from '@/lib/notify/background';
 import { bookingEvent, forwardCustomerMessage } from '@/lib/notify/events';
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
+import { visitNote } from '@/lib/viewing';
 import { COOKIE_FIRST, COOKIE_LAST, parseTouch } from '@/lib/attribution';
 
 export type FormState = { error?: string; ok?: boolean };
@@ -82,7 +83,7 @@ export async function confirmBooking(_prev: FormState, form: FormData): Promise<
     p_full_name: String(form.get('full_name') ?? ''),
     // Số đã xác minh (Telegram / SMS) không đổi được: luôn dùng số trong hồ sơ, bỏ qua số gửi từ trình duyệt.
     p_phone: c.phone_verified && c.phone ? c.phone : normPhone(String(form.get('phone') ?? '')),
-    p_note: String(form.get('note') ?? ''),
+    p_note: visitNote(form),
   });
   if (error) {
     const code = bookingErrorCode(error.message);

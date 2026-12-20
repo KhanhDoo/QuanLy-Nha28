@@ -1,16 +1,18 @@
 import type { Metadata } from 'next';
-import { TrackEvent } from '@/app/components/track-event';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { TrackEvent } from '@/app/components/track-event';
+import { ScrollTop } from '@/app/components/scroll-top';
+import { RoomMini, TopBar } from '@/app/components/khach-ui';
 import { requireCustomer } from '@/lib/auth/customer';
-import { getActiveBookingForRoom, getBookingForCustomer } from '@/lib/booking/queries';
-import { fmtDay, fmtTime, formatVnd } from '@/lib/booking/time';
 import { bookingErrorMessage } from '@/lib/booking/errors';
-import { Icon } from '@/app/components/icons';
+import { getActiveBookingForRoom, getBookingForCustomer } from '@/lib/booking/queries';
+import { dayKey, fmtDay, fmtTime } from '@/lib/booking/time';
+import { promoActive } from '@/lib/viewing';
 import { ConfirmForm } from './confirm-form';
 import { Countdown } from './countdown';
 
-export const metadata: Metadata = { title: 'Xem lại & đặt lịch' };
+export const metadata: Metadata = { title: 'Xác nhận lịch xem phòng' };
 export const dynamic = 'force-dynamic';
 
 export default async function Review({ params, searchParams }: { params: { id: string }; searchParams: { loi?: string } }) {
@@ -23,37 +25,40 @@ export default async function Review({ params, searchParams }: { params: { id: s
     if (other) redirect(other.status === 'holding' ? `/dat-lich/${other.id}` : `/lich-hen/${other.id}`);
   }
   const expired = b.status !== 'holding' || !b.hold_expires_at || b.hold_expires_at <= new Date() || searchParams.loi === 'HOLD_EXPIRED';
+  const pick = `/p/${b.room.slug}/chon-gio?ngay=${dayKey(b.starts_at)}`;
   if (expired) {
     return (
-      <main className="page" style={{ justifyContent: 'center' }}>
-        <h1 className="h1">Hết thời gian giữ chỗ</h1>
-        <p className="muted" style={{ margin: 0 }}>{bookingErrorMessage('HOLD_EXPIRED')}</p>
-        <Link className="btn btn-primary" href={`/p/${b.room.slug}/chon-gio`}>Chọn lại giờ</Link>
-      </main>
+      <div className="k k-plain">
+        <TopBar back={`/p/${b.room.slug}`} />
+        <main className="k-wrap"><div className="k-narrow" style={{ display: 'grid', gap: 16, paddingTop: 32 }}>
+          <h1>Hết 15 phút giữ chỗ</h1>
+          <p className="muted">{bookingErrorMessage('HOLD_EXPIRED')}</p>
+          <Link className="btn btn-primary" href={pick}>Chọn lại giờ</Link>
+        </div></main>
+      </div>
     );
   }
+  const now = new Date();
   return (
-    <div className="shell">
+    <div className="k k-plain">
       <TrackEvent name="slot_held" props={{ room: b.room.slug }} once={b.id} />
-      <div className="topbar">
-        <Link className="round" href={`/p/${b.room.slug}/chon-gio`} aria-label="Quay lại"><Icon name="back" size={18} /></Link>
-        <div className="topbar-title">Xem lại & đặt lịch</div>
-        <span style={{ width: 36 }} />
-      </div>
-      <main className="shell-body">
-        <div className="card" style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-          <div className="ph" style={{ width: 96, height: 80, borderRadius: 12, flexShrink: 0, ...(b.room.cover ? { backgroundImage: `url(${b.room.cover})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}) }} />
-          <div><div className="small muted">{b.room.address ?? 'Phòng riêng'}</div><b style={{ fontSize: 16 }}>{b.room.name}</b><div>{formatVnd(b.room.price_vnd)} / tháng</div></div>
-        </div>
+      <ScrollTop />
+      <TopBar back={pick} />
+      <main className="k-wrap"><div className="k-narrow">
+        <h1 style={{ margin: '8px 0 12px' }}>Xác nhận lịch xem phòng</h1>
         <Countdown until={b.hold_expires_at!.toISOString()} expiredHref={`/dat-lich/${b.id}?loi=HOLD_EXPIRED`} />
-        <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <h2 className="h2">Lịch xem của bạn</h2>
-          <div className="row-line"><div><b>Thời gian</b><span className="muted">{fmtTime(b.starts_at)} – {fmtTime(b.ends_at)}, {fmtDay(b.starts_at)}</span></div><Link className="u" href={`/p/${b.room.slug}/chon-gio`}>Sửa</Link></div>
-          {b.room.address && <div className="row-line"><div><b>Địa chỉ</b><span className="muted">{b.room.address}</span></div></div>}
+        <section className="k-first">
+          <div className="k-sum" style={{ alignItems: 'center', marginBottom: 16, padding: 0 }}>
+            <div><p className="muted small">Giờ xem</p><h2>{fmtTime(b.starts_at)}, {fmtDay(b.starts_at).replace('Thứ ', 'Thứ\u00a0')}</h2></div>
+            <Link className="btn k-ghost" href={pick} aria-label="Sửa giờ xem">Sửa</Link>
+          </div>
+          <RoomMini name={b.room.name} cover={b.room.cover} price={b.room.price_vnd} promo={promoActive(now)} />
         </section>
-        <hr className="hr" />
-        <ConfirmForm bookingId={b.id} name={c.full_name ?? ''} phone={c.phone ?? ''} phoneLocked={!!c.phone_verified} />
-      </main>
+        <section>
+          <h2>Thông tin của bạn</h2>
+          <ConfirmForm bookingId={b.id} name={c.full_name ?? ''} phone={c.phone ?? ''} phoneLocked={!!c.phone_verified} today={dayKey(now)} />
+        </section>
+      </div></main>
     </div>
   );
 }

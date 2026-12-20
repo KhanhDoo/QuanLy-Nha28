@@ -5,7 +5,7 @@ import { Suspense } from 'react';
 import { siteUrl } from '@/lib/env';
 import { Analytics } from '@/app/components/analytics';
 
-const font = Be_Vietnam_Pro({ subsets: ['latin', 'vietnamese'], weight: ['400', '600', '700'], variable: '--font-be-vietnam', display: 'swap' });
+const font = Be_Vietnam_Pro({ subsets: ['latin', 'vietnamese'], weight: ['400', '500', '600', '700'], variable: '--font-be-vietnam', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),

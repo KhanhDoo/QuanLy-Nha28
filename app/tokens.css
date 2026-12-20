@@ -1,0 +1,148 @@
+/* Nhà 28 · Token thiết kế. NGUỒN DUY NHẤT cho màu, chữ, khoảng cách.
+   Website chép nguyên file này thành app/tokens.css. Sửa ở đây trước, chạy kiem-tra.py, rồi chép sang.
+   Thành phần chỉ dùng token dưới đây, không ghi mã màu hay số px riêng. */
+
+:root {
+  color-scheme: light;
+
+  /* Chữ */
+  --ink: #1a1a1a;
+  --ink-muted: #4a4f57;
+  --ink-subtle: #646972;
+  --ink-inverse: #ffffff;
+
+  /* Nền */
+  --surface: #ffffff;
+  --surface-sunken: #f6f7f8;
+  --surface-note: #f1f2f4;
+
+  /* Viền */
+  --border: #7d828b;
+  --border-subtle: #e6e7ea;
+
+  /* Nhận diện: vàng ban công. Chỉ làm NỀN, không làm màu chữ. */
+  --accent: #f6c21c;
+  --accent-hover: #e8b40c;
+  --on-accent: #1a1a1a;
+
+  /* Liên kết và viền focus */
+  --brand: #2f5bea;
+  --brand-soft: #eef2fe;
+
+  /* Trạng thái */
+  --success: #16794a;
+  --warning: #8f5400;
+  --danger: #c2362f;
+
+  --shadow-card: 0 6px 20px rgba(0, 0, 0, .07);
+  --scrim: rgba(0, 0, 0, .55);
+
+  /* Chữ: cỡ/dòng. Dòng cao tối thiểu 1,25 vì dấu tiếng Việt xếp chồng (Ễ, Ậ). */
+  --font-sans: var(--font-be-vietnam, "Be Vietnam Pro"), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-display: 700 32px/40px var(--font-sans);
+  --text-h1: 600 22px/28px var(--font-sans);
+  --text-h2: 600 20px/28px var(--font-sans);
+  --text-h3: 600 16px/24px var(--font-sans);
+  --text-body: 400 16px/24px var(--font-sans);
+  --text-body-strong: 600 16px/24px var(--font-sans);
+  --text-small: 400 14px/20px var(--font-sans);
+  --text-micro: 500 12px/16px var(--font-sans);
+
+  /* Khoảng cách, lưới 4px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
+  --space-9: 64px;
+  --gutter: 24px;
+
+  /* Bo góc */
+  --radius-sm: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
+
+  /* Kích thước */
+  --size-tap: 44px;
+  --size-button: 48px;
+  --size-control: 52px;
+  --size-appbar: 56px;
+  --size-bar: 80px;
+  --size-content: 1120px;
+  --size-prose: 680px;
+
+  /* Chuyển động */
+  --motion-fast: 120ms ease-out;
+  --motion-base: 200ms ease-out;
+
+  /* Lớp */
+  --z-sticky: 10;
+  --z-bar: 20;
+  --z-sheet: 30;
+  --z-toast: 40;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ink: #f2f3f5;
+    --ink-muted: #a3a8b1;
+    --ink-subtle: #8d929b;
+    --ink-inverse: #121316;
+    --surface: #121316;
+    --surface-sunken: #1a1c20;
+    --surface-note: #20232a;
+    --border: #717782;
+    --border-subtle: #2a2d33;
+    --accent: #f6c21c;
+    --accent-hover: #ffd54a;
+    --on-accent: #1a1a1a;
+    --brand: #7b9bff;
+    --brand-soft: #1c2442;
+    --success: #4cc38a;
+    --warning: #e0a84a;
+    --danger: #ff7a70;
+    --shadow-card: 0 0 0 1px #2a2d33;
+  }
+}
+
+/* Giống khối trên, để ép chế độ tối bằng data-theme. kiem-tra.py báo lỗi nếu hai khối lệch nhau. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f2f3f5;
+  --ink-muted: #a3a8b1;
+  --ink-subtle: #8d929b;
+  --ink-inverse: #121316;
+  --surface: #121316;
+  --surface-sunken: #1a1c20;
+  --surface-note: #20232a;
+  --border: #717782;
+  --border-subtle: #2a2d33;
+  --accent: #f6c21c;
+  --accent-hover: #ffd54a;
+  --on-accent: #1a1a1a;
+  --brand: #7b9bff;
+  --brand-soft: #1c2442;
+  --success: #4cc38a;
+  --warning: #e0a84a;
+  --danger: #ff7a70;
+  --shadow-card: 0 0 0 1px #2a2d33;
+}
+
+@media (min-width: 744px) {
+  :root { --gutter: 40px; }
+}
+
+@media (min-width: 1128px) {
+  :root {
+    --gutter: max(80px, calc((100vw - var(--size-content)) / 2));
+    --size-button: 44px;
+    --text-display: 700 48px/56px var(--font-sans);
+    --text-h1: 600 26px/32px var(--font-sans);
+    --text-h2: 600 22px/28px var(--font-sans);
+  }
+}
