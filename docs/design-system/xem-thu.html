@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nhà 28 · Xem thử design system</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="thanh-phan.css">
+<style>
+main { padding: var(--space-7) var(--gutter) var(--space-9); }
+section { padding: var(--space-7) 0; border-top: 1px solid var(--border-subtle); display: grid; gap: var(--space-4); }
+header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); padding-bottom: var(--space-7); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: var(--space-4); }
+.colors i { display: block; height: 64px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); margin-bottom: var(--space-2); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-6); }
+.narrow { max-width: 420px; }
+.phone { max-width: 420px; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; }
+.phone .bar { padding-inline: var(--space-4); border-top: 0; }
+</style>
+</head>
+<body>
+<main>
+<header><h1>Nhà 28 · Design system</h1><button class="btn" id="theme" type="button">Đổi sáng/tối</button></header>
+
+<section><h2>Màu</h2><div class="colors" id="colors"></div></section>
+
+<section><h2>Chữ</h2>
+<p style="font:var(--text-display)">Nhà 28, Bình Trưng</p>
+<p style="font:var(--text-h1)">Phòng 201, bếp tách riêng</p>
+<p style="font:var(--text-h2)">Chi phí hằng tháng</p>
+<p style="font:var(--text-h3)">Ban công riêng</p>
+<p>Phòng 25 m² có ban công, bếp từ, bồn rửa, tủ lạnh và máy lạnh.</p>
+<p class="small muted">Giờ trống gần nhất: Thứ 6, 17:00</p>
+</section>
+
+<section><h2>Nút</h2><div class="row">
+<button class="btn btn-primary" type="button">Chọn giờ xem</button>
+<button class="btn" type="button">Nhắn quản lý</button>
+<button class="btn btn-danger" type="button">Huỷ lịch</button>
+<button class="btn btn-ghost" type="button">Xem tất cả ảnh</button>
+<button class="btn btn-primary" type="button" disabled>Chọn giờ xem</button>
+</div></section>
+
+<section><h2>Bộ lọc và trạng thái</h2>
+<div class="row"><button class="chip" type="button" aria-pressed="true">Tất cả</button><button class="chip" type="button" aria-pressed="false">Tách bếp</button><button class="chip" type="button" disabled>Đã có máy giặt (0)</button></div>
+<div class="row"><span class="pill ok">Còn trống</span><span class="pill warn">Đang giữ</span><span class="pill">Đã thuê</span><span class="pill bad">Đã huỷ</span></div>
+</section>
+
+<section><h2>Thẻ phòng</h2><div class="cards">
+<a class="room-card" href="#"><div class="photo"><img src="../../marketing/anh/IMG_0735.jpg" alt="Phòng tách bếp có cửa kính lớn"><span class="pill ok">Còn trống</span></div><div><h3>Phòng 201 · Tách bếp</h3><p class="small muted">25 m² · Ban công</p><p class="price">7 tr <s>7,5 tr</s></p><p class="small muted">3 tháng đầu, cọc trước 15/1/2027</p></div></a>
+<a class="room-card" href="#"><div class="photo"><img src="../../marketing/anh/IMG_0783.jpg" alt="Phòng 203 có bàn cạnh cửa sổ"><span class="pill ok">Còn trống</span></div><div><h3>Phòng 203 · Bếp trong phòng</h3><p class="small muted">25 m² · Ban công · Tủ đồ gỗ</p><p class="price">6 tr <s>6,5 tr</s></p><p class="small muted">3 tháng đầu, cọc trước 15/1/2027</p></div></a>
+</div></section>
+
+<section><h2>Chọn giờ</h2><div class="narrow slots">
+<button type="button" aria-pressed="false">09:00</button><button type="button" aria-pressed="true">10:00</button><button type="button" disabled>11:00 đang giữ</button>
+</div></section>
+
+<section><h2>Chi phí</h2><table class="cost narrow">
+<tr><th scope="row">Tiền phòng</th><td>7.500.000 ₫</td></tr>
+<tr><th scope="row">Điện (150 số)</th><td>525.000 ₫</td></tr>
+<tr><th scope="row">Nước (2 người)</th><td>200.000 ₫</td></tr>
+<tr><th scope="row">Dịch vụ</th><td>100.000 ₫</td></tr>
+<tr><th scope="row">Một tháng</th><td>8.325.000 ₫</td></tr>
+</table></section>
+
+<section><h2>Ô nhập và thông báo</h2><div class="narrow" style="display:grid;gap:var(--space-4)">
+<div class="field"><label for="ten">Họ tên</label><input id="ten" autocomplete="name"></div>
+<div class="field"><label for="sdt">Số điện thoại</label><input id="sdt" inputmode="tel" autocomplete="tel" aria-invalid="true" aria-describedby="sdt-loi" value="0375"><p class="error" id="sdt-loi">Số điện thoại cần đủ 10 số.</p></div>
+<div class="note"><h3>Ưu đãi</h3><p>Giảm 500.000 ₫/tháng trong 3 tháng đầu khi cọc trước 15/1/2027.</p></div>
+<div class="alert"><h3>Giờ này vừa có người đặt</h3><p>Chọn giờ khác để giữ lịch xem.</p></div>
+</div></section>
+
+<section><h2>Thanh dưới trên điện thoại</h2><div class="phone"><div class="bar"><div><p class="price">7.000.000 ₫</p><p class="small muted">Trống: Thứ 6, 17:00</p></div><button class="btn btn-primary" type="button">Chọn giờ xem</button></div></div></section>
+</main>
+<script>
+const names = ["ink","ink-muted","ink-subtle","surface","surface-sunken","surface-note","border","border-subtle","accent","brand","success","warning","danger"];
+document.getElementById("colors").innerHTML = names.map(n => `<div><i style="background:var(--${n})"></i><p class="small">--${n}</p></div>`).join("");
+document.getElementById("theme").onclick = () => {
+  const r = document.documentElement;
+  const dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme = dark ? "light" : "dark";
+};
+document.querySelectorAll('a[href="#"]').forEach(a => a.onclick = e => e.preventDefault());
+</script>
+</body>
+</html>

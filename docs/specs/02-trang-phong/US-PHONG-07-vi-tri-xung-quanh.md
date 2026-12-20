@@ -1,0 +1,86 @@
+# US-PHONG-07 · Vị trí, địa điểm xung quanh và thời gian đi làm
+
+| Trang | Phía | Ưu tiên | Đợt | Trạng thái |
+|---|---|---|---|---|
+| [Trang phòng](README.md) (`/p/[slug]`) | Khách | Trung bình | 6D | Nháp |
+
+## Mục tiêu kinh doanh
+
+**Vấn đề kinh doanh:** Người đi làm quyết định theo đường đi; không có thời gian di chuyển thì họ tự tra hoặc bỏ qua vì nghĩ Bình Trưng xa.
+
+**Đóng góp vào mục tiêu chung:** lấp đủ 4 phòng trống (101, 201, 301, 203) bằng khách đặt cọc trước 15/1/2027. Xem [specs/README.md](../README.md#mục-tiêu-kinh-doanh).
+
+| Kết quả đo được | Mục tiêu |
+|---|---|
+| Tỉ lệ đặt lịch của khách nhóm B (người đi làm) | tăng 15% so với nền |
+| Câu hỏi "đi … mất bao lâu" qua tin nhắn | giảm 50% |
+
+Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
+
+## User story
+
+Là người đi làm ở Thủ Thiêm/Quận 1/Cát Lái hoặc BV Lê Văn Thịnh, tôi muốn biết đi mất bao lâu và gần đó có siêu thị, TTTM gì, để đánh giá vị trí.
+
+## Mô tả vấn đề (sản phẩm)
+
+Trang phòng chỉ có bản đồ. Địa điểm xung quanh mới có ở trang chủ và chưa có thời gian di chuyển.
+
+## Hành vi
+
+- Bản đồ nhúng (giữ như hiện tại) + địa chỉ `28 Đường 39, Bình Trưng (Quận 2 cũ), TP. Thủ Đức` + nút `Sao chép địa chỉ` và `Chỉ đường`.
+- Danh sách xung quanh: icon theo loại + tên + thời gian (`5 phút đi bộ`, `7 phút xe máy`), sắp theo khoảng cách. Gồm Kingfood, Vincom+ Quận 2 (307 Nguyễn Duy Trinh), BV Lê Văn Thịnh, đường Nguyễn Duy Trinh.
+- Khối "Đi làm (xe máy, giờ cao điểm, ước tính)": Thủ Thiêm, Quận 1, Cát Lái.
+- Đoạn "Khu phố" 2–3 câu do chủ nhà viết.
+
+## Tiêu chí chấp nhận
+
+### AC-PHONG-07.1
+
+- **Given** chủ nhà chưa nhập số phút tới Kingfood
+- **When** khách xem mục xung quanh
+- **Then** Kingfood hiện tên, không có số phút
+
+### AC-PHONG-07.2
+
+- **Given** khách bấm `Chỉ đường`
+- **When** nút được bấm
+- **Then** Google Maps mở ở tab mới với `rel=noopener`
+
+### AC-PHONG-07.3
+
+- **Given** khách bấm `Sao chép địa chỉ`
+- **When** nút được bấm
+- **Then** địa chỉ vào clipboard và có toast "Đã sao chép"
+
+### AC-PHONG-07.4
+
+- **Given** bản đồ hiển thị
+- **When** khách xem
+- **Then** không có số phòng hay tầng trên bản đồ
+
+## Performance
+
+| Chỉ số | Mục tiêu | Cách đo |
+|---|---|---|
+| Dung lượng tải trước khi bấm bản đồ (điện thoại) | ≤ 80 KB (ảnh tĩnh) | DevTools Network |
+| Iframe bản đồ | chỉ tải khi bấm hoặc gần màn hình | DevTools Network |
+
+## Dữ liệu
+
+- `building.nearby` thêm `type`, `minutes`, `mode`; thêm `building.commute`, `building.neighborhood`.
+
+## Truy vết test
+
+| AC | Test | Trạng thái |
+|---|---|---|
+| AC-PHONG-07.1 | — | Chưa có test |
+| AC-PHONG-07.2 | — | Chưa có test |
+| AC-PHONG-07.3 | — | Chưa có test |
+| AC-PHONG-07.4 | — | Chưa có test |
+
+Đặt mã AC vào tên test, ví dụ `test('AC-PHONG-07.1 …')`. Cập nhật cả bảng [truy-vet-ac.md](../truy-vet-ac.md).
+
+## Tham chiếu
+
+- Hệ thống thiết kế: [design-system](../../design-system/README.md)
+- Quy ước chung và dữ liệu: [specs/README.md](../README.md)

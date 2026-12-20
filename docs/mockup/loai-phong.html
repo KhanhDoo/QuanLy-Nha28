@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cách thể hiện phòng: 3 phương án · Nhà 28</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#1a1a1a; --muted:#4a4f57; --surface:#fff; --sunken:#f6f7f8; --note:#f1f2f4; --line:#e6e7ea; --border:#8e939c; --ok:#16794a; --brand:#2f5bea; --cta:#f6c21c; --gut:24px; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--surface); color:var(--ink); font:400 16px/24px "Be Vietnam Pro",system-ui,sans-serif; }
+h2,h3,h4,p,ul { margin:0; padding:0; } ul { list-style:none; }
+h2 { font-size:22px; line-height:28px; font-weight:600; }
+h3 { font-size:20px; line-height:28px; font-weight:600; }
+img { display:block; width:100%; height:100%; object-fit:cover; }
+a { color:inherit; text-decoration:none; }
+a:focus-visible { outline:3px solid var(--brand); outline-offset:2px; border-radius:8px; }
+.small { font-size:14px; line-height:20px; } .muted, s { color:var(--muted); } s { font-weight:400; font-size:14px; }
+.num { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.tag { background:var(--ink); color:#fff; padding:10px var(--gut); font-weight:600; }
+.pa { padding:40px var(--gut) 56px; }
+.promo { background:var(--note); border-radius:12px; padding:12px 16px; margin:16px 0 20px; }
+.promo b { font-weight:600; }
+.img { border-radius:12px; overflow:hidden; background:var(--sunken); aspect-ratio:4/3; }
+.from { margin-top:12px; } .from b { font-size:20px; line-height:28px; font-weight:600; }
+.con { color:var(--ok); font-weight:500; }
+.rule { margin-top:20px; }
+/* dòng chọn phòng trong mỗi loại */
+.rows { margin-top:16px; border-top:1px solid var(--line); }
+.rows a { display:flex; align-items:center; gap:12px; min-height:60px; padding:8px 0; border-bottom:1px solid var(--line); }
+.rows a:hover { background:var(--sunken); }
+.rows .t { flex:1; } .rows .t b { font-weight:600; display:block; }
+.rows .p { text-align:right; } .rows .p b { font-weight:600; display:block; } .rows .p s { display:block; line-height:18px; }
+.rows svg { flex:none; }
+/* A: hai thẻ */
+.two { display:grid; gap:40px; }
+.two .h { margin-top:16px; }
+/* B: hàng ngang */
+.line { display:grid; gap:16px; padding:24px 0; border-top:1px solid var(--line); }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+.chips a { border:1px solid var(--border); border-radius:8px; min-height:44px; padding:0 16px; display:inline-flex; align-items:center; font-weight:500; }
+.chips a:hover { border-color:var(--ink); }
+/* C: bảng so sánh */
+table { width:100%; border-collapse:collapse; } th,td { text-align:left; vertical-align:top; padding:12px 16px 12px 0; border-bottom:1px solid var(--line); font-weight:400; }
+thead th { width:40%; } thead .img { margin-bottom:12px; } tbody th { color:var(--muted); width:20%; }
+td b { font-weight:600; }
+.btn { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border:1px solid var(--ink); border-radius:8px; font-weight:600; }
+@media (max-width:743px) { th,td { padding-right:10px; font-size:14px; line-height:20px; } tbody th { width:24%; } thead th { width:38%; } .btn { padding:0 10px; } }
+@media (min-width:744px) { :root { --gut:40px; } .two { grid-template-columns:1fr 1fr; gap:32px; } .line { grid-template-columns:300px 1fr; gap:28px; } .promo { display:inline-block; } }
+@media (min-width:1128px) { :root { --gut:max(80px,calc((100vw - 1120px)/2)); } .line { grid-template-columns:400px 1fr; gap:40px; } .two .img { aspect-ratio:3/2; } table .img { aspect-ratio:16/9; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></symbol></svg>
+
+<p class="tag">Phương án A: hai thẻ lớn, chọn phòng ngay trong thẻ</p>
+<section class="pa" id="a">
+  <h2>Chọn loại phòng</h2>
+  <p class="promo"><b>Giảm 500.000 đ mỗi tháng trong 3 tháng đầu</b> cho khách đặt cọc trước 15/1/2027.</p>
+  <div class="two">
+    <article>
+      <div class="img"><img src="https://virhbmgimxukrqsrkxac.supabase.co/storage/v1/object/public/room-photos/03a05f01-0d30-4e07-9a70-a6437151df31/1796890866467-bde94ceb.jpg" alt="Phòng tách bếp"></div>
+      <h3 class="h">Phòng tách bếp</h3>
+      <p class="muted">25 m², ban công. Bếp ngăn riêng, không ám mùi vào chỗ ngủ.</p>
+      <p class="small con" style="margin-top:8px">Còn 3 phòng</p>
+      <div class="rows">
+        <a href="#"><span class="t"><b>Phòng 101</b></span><span class="p num"><b>7.000.000 đ</b><s>7.500.000 đ</s></span><svg width="20" height="20"><use href="#r"/></svg></a>
+        <a href="#"><span class="t"><b>Phòng 201</b></span><span class="p num"><b>7.000.000 đ</b><s>7.500.000 đ</s></span><svg width="20" height="20"><use href="#r"/></svg></a>
+        <a href="#"><span class="t"><b>Phòng 301</b><span class="small muted">Có máy giặt riêng</span></span><span class="p num"><b>7.500.000 đ</b><s>8.000.000 đ</s></span><svg width="20" height="20"><use href="#r"/></svg></a>
+      </div>
+    </article>
+    <article>
+      <div class="img"><img src="https://virhbmgimxukrqsrkxac.supabase.co/storage/v1/object/public/room-photos/079d2bc3-93e8-481a-a4fe-c9a73f0c5c8c/1796359939874-6a127a64.jpg" alt="Phòng có bếp trong phòng"></div>
+      <h3 class="h">Phòng có bếp trong phòng</h3>
+      <p class="muted">25 m², ban công. Bếp cùng không gian ngủ, giá thấp hơn.</p>
+      <p class="small con" style="margin-top:8px">Còn 1 phòng</p>
+      <div class="rows">
+        <a href="#"><span class="t"><b>Phòng 203</b><span class="small muted">Có tủ đồ gỗ</span></span><span class="p num"><b>6.000.000 đ</b><s>6.500.000 đ</s></span><svg width="20" height="20"><use href="#r"/></svg></a>
+      </div>
+    </article>
+  </div>
+  <p class="small muted rule">Giá mỗi tháng, chưa gồm điện, nước, dịch vụ. Tối đa 2 người lớn + 1 trẻ em mỗi phòng.</p>
+</section>
+
+<p class="tag">Phương án B: hàng ngang, ảnh trái, chữ phải</p>
+<section class="pa" id="b">
+  <h2 style="margin-bottom:20px">Chọn loại phòng</h2>
+  <article class="line">
+    <div class="img"><img src="https://virhbmgimxukrqsrkxac.supabase.co/storage/v1/object/public/room-photos/03a05f01-0d30-4e07-9a70-a6437151df31/1796890866467-bde94ceb.jpg" alt="Phòng tách bếp"></div>
+    <div>
+      <h3>Phòng tách bếp</h3>
+      <p class="muted">25 m², ban công. Bếp ngăn riêng, không ám mùi vào chỗ ngủ.</p>
+      <p class="from">Từ <b class="num">7.000.000 đ</b>/tháng <s class="num">7.500.000 đ</s></p>
+      <p class="small muted">Phòng 301 có máy giặt riêng: 7.500.000 đ</p>
+      <p class="small con" style="margin-top:16px">Còn 3 phòng, chọn để xem</p>
+      <div class="chips" style="margin-top:8px"><a href="#">Phòng 101</a><a href="#">Phòng 201</a><a href="#">Phòng 301</a></div>
+    </div>
+  </article>
+  <article class="line">
+    <div class="img"><img src="https://virhbmgimxukrqsrkxac.supabase.co/storage/v1/object/public/room-photos/079d2bc3-93e8-481a-a4fe-c9a73f0c5c8c/1796359939874-6a127a64.jpg" alt="Phòng có bếp trong phòng"></div>
+    <div>
+      <h3>Phòng có bếp trong phòng</h3>
+      <p class="muted">25 m², ban công. Bếp cùng không gian ngủ, có tủ đồ gỗ.</p>
+      <p class="from">Từ <b class="num">6.000.000 đ</b>/tháng <s class="num">6.500.000 đ</s></p>
+      <p class="small con" style="margin-top:16px">Còn 1 phòng, chọn để xem</p>
+      <div class="chips" style="margin-top:8px"><a href="#">Phòng 203</a></div>
+    </div>
+  </article>
+</section>
+
+<p class="tag">Phương án C: bảng so sánh hai loại</p>
+<section class="pa" id="c">
+  <h2 style="margin-bottom:20px">So sánh hai loại phòng</h2>
+  <table>
+    <thead><tr><td></td>
+      <th scope="col"><div class="img"><img src="https://virhbmgimxukrqsrkxac.supabase.co/storage/v1/object/public/room-photos/03a05f01-0d30-4e07-9a70-a6437151df31/1796890866467-bde94ceb.jpg" alt=""></div><h3>Tách bếp</h3></th>
+      <th scope="col"><div class="img"><img src="https://virhbmgimxukrqsrkxac.supabase.co/storage/v1/object/public/room-photos/079d2bc3-93e8-481a-a4fe-c9a73f0c5c8c/1796359939874-6a127a64.jpg" alt=""></div><h3>Bếp trong phòng</h3></th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Giá 3 tháng đầu</th><td><b class="num">Từ 7.000.000 đ</b></td><td><b class="num">6.000.000 đ</b></td></tr>
+      <tr><th scope="row">Sau đó</th><td class="num">Từ 7.500.000 đ</td><td class="num">6.500.000 đ</td></tr>
+      <tr><th scope="row">Bếp</th><td>Ngăn riêng với chỗ ngủ</td><td>Cùng không gian ngủ</td></tr>
+      <tr><th scope="row">Diện tích</th><td>25 m², ban công</td><td>25 m², ban công</td></tr>
+      <tr><th scope="row">Máy giặt</th><td>Khu giặt chung; riêng 301 có máy trong phòng</td><td>Khu giặt chung</td></tr>
+      <tr><th scope="row">Còn trống</th><td>101, 201, 301</td><td>203</td></tr>
+      <tr><td></td><td><a class="btn" href="#">Xem 3 phòng</a></td><td><a class="btn" href="#">Xem phòng 203</a></td></tr>
+    </tbody>
+  </table>
+</section>
+</body>
+</html>
