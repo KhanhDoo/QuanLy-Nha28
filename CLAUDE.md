@@ -58,4 +58,9 @@ Repo chỉ chứa những gì cần để làm website. Giá phòng, quy trình 
 
 - Chủ nhà: mở lịch rảnh 14 ngày; thêm link Google Maps cho từng phòng; ảnh/thông tin thật.
 - Thử đăng nhập Telegram bằng điện thoại thật (luồng share contact chưa thử end-to-end).
-- Sau này: Zalo OA/ZNS hoặc SMS trả phí; tên miền riêng; staging + Sentry + CI.
+- Sau này: Zalo OA/ZNS hoặc SMS trả phí; tên miền riêng; Sentry.
+
+## Kiểm tra tự động và bản thử
+
+- GitHub Actions `.github/workflows/kiem-tra.yml` chạy typecheck và test trên mỗi PR. PR đỏ thì sửa trước khi merge.
+- Mỗi PR có bản thử (Vercel Preview), link nằm trong bình luận của Vercel trên PR. Xem bản thử trước khi merge vào nhánh chính.
