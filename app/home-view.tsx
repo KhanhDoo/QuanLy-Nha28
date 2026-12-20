@@ -1,106 +1,141 @@
 import Link from 'next/link';
 import type { Building, BuildingPhoto, HomeRoom } from '@/lib/building';
 import { amenityList, bentoShapes } from '@/lib/building-shared';
+import { formatVnd } from '@/lib/booking/time';
 import { placeEmbed, placeUrl } from '@/lib/booking/links';
+import { heroPhotos, splitAbout } from '@/lib/home';
+import { NO_PETS, OCCUPANCY, PROMO, promoActive, promoPrice, UPCOMING, upcomingActive } from '@/lib/house';
 import { Icon } from '@/app/components/icons';
+import { Price } from '@/app/components/price';
 import { ShareButton } from '@/app/components/share-button';
 
-/** Giao diện trang chủ tòa nhà (không đọc dữ liệu) — trang `/` truyền dữ liệu vào. */
+/**
+ * Giao diện trang chủ tòa nhà (không đọc dữ liệu) — trang `/` truyền dữ liệu vào.
+ * Thứ tự theo câu hỏi của khách: đây là đâu, giá từ bao nhiêu → phòng nào hợp → nhà trông thế nào → có gì → ở đâu.
+ */
 export function HomeView({ building, photos, rooms }: { building: Building; photos: BuildingPhoto[]; rooms: HomeRoom[] }) {
+  const now = new Date();
+  const promo = promoActive(now);
   const cover = photos[0]?.url ?? rooms.find((r) => r.cover)?.cover ?? null;
-  const spaces = photos.slice(1);
+  const { side, spaces } = heroPhotos(photos);
   const shapes = bentoShapes(spaces.length);
+  const { intro, points } = splitAbout(building.description, now);
   const amenities = amenityList(building.amenities);
+  const upcoming = upcomingActive(now) ? UPCOMING.items.filter((u) => !amenities.some((a) => a.icon === u.icon)) : [];
   const hasMap = building.map_lat != null && building.map_lng != null;
   const directions = placeUrl(building);
-  const [first, ...rest] = building.name.split(' ');
+  const free = rooms.filter((r) => r.tone === 'ok');
+  const prices = (free.length ? free : rooms).flatMap((r) => (r.price_vnd ? [promoPrice(r.price_vnd, now) ?? r.price_vnd] : []));
+  const from = prices.length ? Math.min(...prices) : null;
+  const roomsTitle = free.length ? `${free.length} phòng còn trống` : 'Phòng';
 
   return (
-    <div className="home">
-      <header className="home-hero">
-        {cover ? <img src={cover} alt="" fetchPriority="high" /> : <div className="home-hero-empty" />}
-        <div className="home-top">
-          <span className="home-mark">{building.name.toUpperCase()}</span>
-          <ShareButton title={building.name} label="Chia sẻ trang" className="home-share" />
-        </div>
-        <div className="home-hb">
-          <h1>{rest.length ? <>{first}<br />{rest.join(' ')}</> : building.name}</h1>
-          {building.area_label && <p>{building.area_label}</p>}
-          {rooms.length > 0 && <a className="home-cta" href="#phong">Xem phòng <Icon name="arrow" size={18} /></a>}
-        </div>
+    <div className="bk hm">
+      <header className="bk-top">
+        <Link href="/" className="bk-brand">{building.name}</Link>
+        <nav className="hm-nav" aria-label="Các mục trong trang">
+          {rooms.length > 0 && <a href="#phong">Phòng</a>}
+          {spaces.length > 0 && <a href="#khong-gian">Không gian</a>}
+          {hasMap && <a href="#vi-tri">Vị trí</a>}
+        </nav>
+        <ShareButton title={building.name} label="Chia sẻ trang" className="bk-icon-btn hm-tap" />
       </header>
 
-      {building.description && (
-        <section className="home-sec">
-          <p className="home-about">{building.description}</p>
-        </section>
-      )}
-
-      {spaces.length > 0 && (
-        <section className="home-sec">
-          <h2 className="home-lab">Không gian</h2>
-          <div className="home-bento">
-            {spaces.map((p, i) => (
-              <figure key={p.id} className={`home-ph ${shapes[i]}`}>
-                <img src={p.url} alt={p.label ?? ''} loading="lazy" />
-                {p.label && <figcaption>{p.label}</figcaption>}
-              </figure>
-            ))}
+      <main>
+        <section className="hm-hero">
+          <div className={`hm-photos${side.length ? '' : ' one'}`}>
+            {cover ? <img src={cover} alt={`Tòa nhà ${building.name}`} fetchPriority="high" /> : <div className="hm-noimg"><Icon name="image" size={28} /></div>}
+            {side.map((p) => <img key={p.id} src={p.url} alt={p.label ?? ''} />)}
+          </div>
+          <div className="hm-lead">
+            <h1>{building.name}</h1>
+            {building.area_label && <p className="hm-area"><Icon name="pin" size={18} />{building.area_label}</p>}
+            {intro && <p className="hm-intro">{intro}</p>}
+            {from != null && (
+              <p className="hm-from">Từ <b className="num">{formatVnd(from)}</b>/tháng{promo && <span className="small muted">Giá {PROMO.months} tháng đầu, cọc trước {PROMO.untilLabel}</span>}</p>
+            )}
+            {rooms.length > 0 && <a className="bk-btn bk-btn-1" href="#phong">{free.length ? `Xem ${free.length} phòng trống` : 'Xem phòng'}</a>}
+            {rooms.length > 0 && <p className="small muted hm-calm">Xem phòng miễn phí, chưa cần đặt cọc.</p>}
           </div>
         </section>
-      )}
 
-      {amenities.length > 0 && (
-        <section className="home-sec">
-          <h2 className="home-lab">Tiện ích</h2>
-          <ul className="home-am">
-            {amenities.map((a) => <li key={a.key}><Icon name={a.icon} size={26} />{a.label}</li>)}
-          </ul>
-        </section>
-      )}
-
-      {rooms.length > 0 && (
-        <section className="home-sec" id="phong">
-          <h2 className="home-lab">Phòng</h2>
-          <div className="home-rooms">
-            {rooms.map((r) => {
-              const body = (
-                <>
-                  <div className="home-rim">
-                    {r.cover ? <img src={r.cover} alt="" loading="lazy" /> : <div className="home-noimg"><Icon name="image" size={28} /></div>}
-                    <span className={`home-st ${r.tone}`}><i />{r.label}</span>
-                  </div>
-                  <div className="home-rn">{r.name}{r.clickable && <Icon name="arrow" size={20} />}</div>
-                </>
-              );
-              return r.clickable
-                ? <Link key={r.slug} className="home-room" href={`/p/${r.slug}`}>{body}</Link>
-                : <div key={r.slug} className="home-room off">{body}</div>;
-            })}
-          </div>
-        </section>
-      )}
-
-      {hasMap && (
-        <section className="home-sec">
-          <h2 className="home-lab">Vị trí</h2>
-          <a className="home-map" href={directions ?? undefined} target="_blank" rel="noopener noreferrer" aria-label={`Chỉ đường đến ${building.name} trên Google Maps`}>
-            {/* Bản đồ nhúng Google Maps (cùng cách trang phòng, không cần khoá API). Chỉ để xem: bấm vào mở Google Maps. */}
-            <iframe className="home-mapframe" title={`Bản đồ ${building.name}`} src={placeEmbed({ ...building, address: building.address })!.replace('z=17', 'z=16')} loading="lazy" tabIndex={-1} aria-hidden referrerPolicy="no-referrer-when-downgrade" />
-            <div className="home-pin" aria-hidden><b>{building.name.replace(/^\D+/, '') || building.name.slice(0, 2)}</b><i /></div>
-            <span className="home-dir">Chỉ đường</span>
-          </a>
-          {building.nearby.length > 0 && (
-            <ul className="home-near">
-              {building.nearby.map((n, i) => <li key={i}><span>{n.name}</span>{n.note && <span>{n.note}</span>}</li>)}
+        {rooms.length > 0 && (
+          <section className="hm-sec" id="phong">
+            <h2 className="bk-h2">{roomsTitle}</h2>
+            {promo && <p className="hm-promo"><b>Giảm {formatVnd(PROMO.off_vnd)} mỗi tháng trong {PROMO.months} tháng đầu</b> cho khách đặt cọc trước {PROMO.untilLabel}.</p>}
+            <ul className="hm-rooms">
+              {rooms.map((r) => {
+                const facts = [r.area_m2 ? `${r.area_m2} m²` : null, ...(r.traits ?? [])].filter(Boolean).join(' · ');
+                const body = (
+                  <>
+                    <div className="hm-rimg">{r.cover ? <img src={r.cover} alt="" loading="lazy" /> : <div className="hm-noimg"><Icon name="image" size={28} /></div>}</div>
+                    <div className="hm-rtext">
+                      <h3 className="bk-h3">{r.name}</h3>
+                      {facts && <p className="small muted">{facts}</p>}
+                      {r.price_vnd != null && <p className="hm-price"><Price price={r.price_vnd} /></p>}
+                      <p className={`hm-state${r.tone === 'wait' ? ' is-wait' : ''}`}>{r.label}</p>
+                    </div>
+                  </>
+                );
+                return (
+                  <li key={r.slug}>
+                    {r.clickable ? <Link className="hm-room" href={`/p/${r.slug}`}>{body}</Link> : <div className="hm-room off">{body}</div>}
+                  </li>
+                );
+              })}
             </ul>
-          )}
-        </section>
-      )}
+            <p className="small muted hm-rule">Giá mỗi tháng, chưa gồm điện, nước, dịch vụ. {OCCUPANCY.label} mỗi phòng.{NO_PETS ? ' Không nuôi thú cưng.' : ''}</p>
+          </section>
+        )}
 
-      <footer className="home-foot">
-        <div><b>{building.name}</b>{building.address && <p>{building.address}</p>}<p><Link href="/chinh-sach-bao-mat" className="home-legal">Chính sách bảo mật</Link></p></div>
-        {building.zalo_url && <a className="home-zalo" href={building.zalo_url} target="_blank" rel="noopener noreferrer">Zalo</a>}
+        {spaces.length > 0 && (
+          <section className="hm-sec" id="khong-gian">
+            <h2 className="bk-h2">Không gian</h2>
+            <div className="hm-bento">
+              {spaces.map((p, i) => (
+                <figure key={p.id} className={shapes[i]}>
+                  <img src={p.url} alt={p.label ?? ''} loading="lazy" />
+                  {p.label && <figcaption>{p.label}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {(amenities.length > 0 || upcoming.length > 0 || points.length > 0) && (
+          <section className="hm-sec hm-split">
+            <div>
+              <h2 className="bk-h2">Tòa nhà có gì</h2>
+              {points.length > 0 && <ul className="hm-points muted">{points.map((p) => <li key={p}>{p}</li>)}</ul>}
+            </div>
+            <ul className="hm-amen">
+              {amenities.map((a) => <li key={a.key}><Icon name={a.icon} size={24} /><span>{a.label}</span></li>)}
+              {upcoming.map((a) => <li key={a.label}><Icon name={a.icon} size={24} /><span>{a.label}<small>Đang hoàn thiện, dự kiến {UPCOMING.eta}</small></span></li>)}
+            </ul>
+          </section>
+        )}
+
+        {hasMap && (
+          <section className="hm-sec hm-split" id="vi-tri">
+            <div>
+              <h2 className="bk-h2">Vị trí</h2>
+              {building.address && <p>{building.address}</p>}
+              {building.nearby.length > 0 && (
+                <ul className="hm-near">
+                  {building.nearby.map((n, i) => <li key={i}><span>{n.name}</span>{n.note && <span className="muted">{n.note}</span>}</li>)}
+                </ul>
+              )}
+              {directions && <a className="bk-btn bk-btn-2" href={directions} target="_blank" rel="noopener noreferrer">Chỉ đường bằng Google Maps</a>}
+            </div>
+            {/* Bản đồ nhúng Google Maps (cùng cách trang phòng, không cần khoá API). */}
+            <iframe className="hm-map" title={`Bản đồ ${building.name}`} src={placeEmbed({ ...building, address: building.address })!.replace('z=17', 'z=16')} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+          </section>
+        )}
+      </main>
+
+      <footer className="hm-foot">
+        <div><b>{building.name}</b>{building.address && <p className="small muted">{building.address}</p>}<Link href="/chinh-sach-bao-mat" className="small muted hm-legal">Chính sách bảo mật</Link></div>
+        {building.zalo_url && <a className="bk-btn bk-btn-2" href={building.zalo_url} target="_blank" rel="noopener noreferrer">Nhắn Zalo cho quản lý</a>}
       </footer>
     </div>
   );

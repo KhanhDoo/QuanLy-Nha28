@@ -4,6 +4,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { requireEnv, supabaseUrl } from '@/lib/env';
 import { isSchemaMissing } from '@/lib/staff/scope';
+import { roomTraits } from './home';
 import { homeRoomState, type Nearby } from './building-shared';
 
 export interface Building {
@@ -19,7 +20,7 @@ export interface Building {
   nearby: Nearby[];
 }
 export interface BuildingPhoto { id: string; url: string; label: string | null; storage_path: string }
-export interface HomeRoom { slug: string; name: string; cover: string | null; price_vnd?: number | null; label: string; tone: 'ok' | 'wait'; clickable: boolean }
+export interface HomeRoom { slug: string; name: string; cover: string | null; price_vnd?: number | null; area_m2?: number | null; traits?: string[]; label: string; tone: 'ok' | 'wait'; clickable: boolean }
 
 export const DEFAULT_BUILDING: Building = { name: 'Nhà 28', area_label: null, address: null, map_url: null, map_lat: null, map_lng: null, zalo_url: null, amenities: [], description: null, nearby: [] };
 export const BUILDING_PREFIX = 'building';
@@ -45,14 +46,14 @@ export const getBuilding = cache(async (db: SupabaseClient = createSupabaseAdmin
 
 /** Phòng hiện ở trang chủ: đường dẫn đang bật và chưa cho thuê; phòng trống trước, rồi theo tên. */
 export async function listHomeRooms(db: SupabaseClient = createSupabaseAdmin()): Promise<HomeRoom[]> {
-  const { data, error } = await db.from('rooms').select('slug, name, status, link_enabled, price_vnd, room_photos(storage_path, sort)').eq('link_enabled', true).neq('status', 'da_thue').order('name');
+  const { data, error } = await db.from('rooms').select('slug, name, status, link_enabled, price_vnd, area_m2, amenities, room_photos(storage_path, sort)').eq('link_enabled', true).neq('status', 'da_thue').order('name');
   if (error) throw new Error(`Không đọc được danh sách phòng: ${error.message}`);
   const rank = { ok: 0, wait: 1 } as const;
   return (data ?? []).flatMap((r) => {
     const st = homeRoomState(r.status as string);
     if (!st) return [];
     const first = ((r.room_photos ?? []) as { storage_path: string; sort: number }[]).sort((a, b) => a.sort - b.sort)[0];
-    return [{ slug: r.slug as string, name: r.name as string, price_vnd: (r.price_vnd as number | null) ?? null, cover: first ? publicUrl(first.storage_path) : null, ...st }];
+    return [{ slug: r.slug as string, name: r.name as string, price_vnd: (r.price_vnd as number | null) ?? null, area_m2: (r.area_m2 as number | null) ?? null, traits: roomTraits((r.amenities as string[] | null) ?? []), cover: first ? publicUrl(first.storage_path) : null, ...st }];
   }).sort((a, b) => rank[a.tone] - rank[b.tone] || Number(b.clickable) - Number(a.clickable));
 }
 
