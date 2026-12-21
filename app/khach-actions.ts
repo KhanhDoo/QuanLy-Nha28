@@ -7,6 +7,7 @@ import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { siteUrl } from '@/lib/env';
 import { requireCustomer } from '@/lib/auth/customer';
 import { safeNextPath } from '@/lib/safe-redirect';
+import { pickReturnPath } from '@/lib/booking/pick-return';
 import { bookingErrorCode, bookingErrorMessage } from '@/lib/booking/errors';
 import { inBackground } from '@/lib/notify/background';
 import { bookingEvent, forwardCustomerMessage } from '@/lib/notify/events';
@@ -54,7 +55,8 @@ export async function holdSlot(form: FormData) {
   const slotId = String(form.get('slot_id'));
   const day = String(form.get('ngay') ?? '');
   const back = `/p/${encodeURIComponent(slug)}/chon-gio${day ? `?ngay=${day}` : ''}`;
-  const c = await requireCustomer(back);
+  // Khách chưa đăng nhập (hoặc thiếu SĐT/họ tên): đăng nhập xong quay về đúng giờ đã chọn, bấm một lần là giữ (AC-DATLICH-01.3).
+  const c = await requireCustomer(pickReturnPath(slug, day, slotId));
   const { data, error } = await createSupabaseAdmin().rpc('hold_slot', { p_customer: c.id, p_slot: slotId });
   if (error) redirect(`${back}${day ? '&' : '?'}loi=${bookingErrorCode(error.message)}`);
   redirect(`/dat-lich/${data}`);

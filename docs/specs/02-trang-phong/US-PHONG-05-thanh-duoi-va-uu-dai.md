@@ -1,8 +1,10 @@
 # US-PHONG-05 · Thanh dưới hiện giá ưu đãi và giờ xem gần nhất
 
+> **Ghi chú rà soát 21/12/2026:** Code đã có thanh dưới với giá ưu đãi, giá gốc gạch ngang, giờ trống gần nhất và khối Ưu đãi. Việc còn lại: viết test theo mã AC rồi đánh `Xong`.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Trang phòng](README.md) (`/p/[slug]`) | Khách | Cao | 6A | Nháp |
+| [Trang phòng](README.md) (`/p/[slug]`) | Khách | Cao | 6A | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -12,9 +14,7 @@
 
 | Kết quả đo được | Mục tiêu |
 |---|---|
-| Tỉ lệ bấm nút thanh dưới / lượt xem trang phòng | tăng 20% so với nền |
-
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
+| Lượt mở trang chọn giờ (`slot_picker_viewed`) mỗi tuần | đếm theo tuần (số tuyệt đối) |
 
 ## User story
 

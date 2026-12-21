@@ -1,8 +1,10 @@
 # US-PHONG-03 · Tiện ích có icon, trạng thái và "Hiện tất cả"
 
+> **Ghi chú rà soát 21/12/2026:** Code đã có tiện ích có icon, trạng thái "Đang hoàn thiện" và sheet "Hiện tất cả". Bỏ bảng `room_amenities` và AC-PHONG-03.4 (chuyển dữ liệu chữ tự do). Việc còn lại: viết test theo mã AC rồi đánh `Xong`.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Trang phòng](README.md) (`/p/[slug]`) | Khách | Cao | 6A | Nháp |
+| [Trang phòng](README.md) (`/p/[slug]`) | Khách | Cao | 6A | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -12,10 +14,7 @@
 
 | Kết quả đo được | Mục tiêu |
 |---|---|
-| Tỉ lệ trang phòng → chọn giờ | tăng 10% so với nền |
-| Câu hỏi "có … không" về tiện ích qua tin nhắn | giảm 50% |
-
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
+| Câu hỏi "có … không" về tiện ích qua tin nhắn | đếm tay theo tuần, giảm dần |
 
 ## User story
 
@@ -27,7 +26,7 @@ Tiện ích trong phòng hiện là chữ tự do có dấu chấm đầu dòng,
 
 ## Hành vi
 
-- Tiện ích lưu dạng mã cố định (danh mục trong `design-system/icon.md`), mỗi mã có icon, nhãn, nhóm (Phòng, Bếp, Giặt, An toàn, Tòa nhà, Kết nối).
+- Tiện ích là danh sách mã cố định trong code (danh mục icon trong `design-system/icon.md`), không lưu bảng riêng, mỗi mã có icon, nhãn, nhóm (Phòng, Bếp, Giặt, An toàn, Tòa nhà, Kết nối).
 - Mỗi tiện ích có trạng thái `co` / `dang_hoan_thien` (kèm ngày dự kiến) / `khong_co`.
 - Trang phòng hiện 10 tiện ích đầu theo thứ tự ưu tiên (ban công, bếp, máy lạnh, máy giặt, tủ lạnh, camera, PCCC, chỗ để xe, sân thượng, wifi), lưới 2 cột máy tính / 1 cột điện thoại.
 - Nút `Hiện tất cả N tiện ích` mở sheet chia nhóm; cuối sheet nhóm "Không có" với icon gạch chéo (ví dụ "Không nuôi thú cưng").
@@ -53,12 +52,6 @@ Tiện ích trong phòng hiện là chữ tự do có dấu chấm đầu dòng,
 - **When** trình đọc màn hình đọc
 - **Then** đọc nhãn chữ, icon bị bỏ qua (`aria-hidden`)
 
-### AC-PHONG-03.4
-
-- **Given** phòng có tiện ích chữ tự do cũ không khớp mã
-- **When** chạy migration chuyển dữ liệu
-- **Then** tiện ích đó hiện ở nhóm "Khác" trong trang quản lý
-
 ## Performance
 
 | Chỉ số | Mục tiêu | Cách đo |
@@ -67,7 +60,7 @@ Tiện ích trong phòng hiện là chữ tự do có dấu chấm đầu dòng,
 
 ## Dữ liệu
 
-- Bảng mới `room_amenities (room_id, code, state, expected_date, note)`.
+- Không thêm bảng `room_amenities`. Danh mục và trạng thái tiện ích là hằng số trong code (`lib/house.ts`).
 
 ## Truy vết test
 
@@ -76,7 +69,6 @@ Tiện ích trong phòng hiện là chữ tự do có dấu chấm đầu dòng,
 | AC-PHONG-03.1 | — | Chưa có test |
 | AC-PHONG-03.2 | — | Chưa có test |
 | AC-PHONG-03.3 | — | Chưa có test |
-| AC-PHONG-03.4 | — | Chưa có test |
 
 Đặt mã AC vào tên test, ví dụ `test('AC-PHONG-03.1 …')`. Cập nhật cả bảng [truy-vet-ac.md](../truy-vet-ac.md).
 

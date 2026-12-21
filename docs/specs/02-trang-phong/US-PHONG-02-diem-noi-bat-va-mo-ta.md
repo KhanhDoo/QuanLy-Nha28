@@ -1,8 +1,10 @@
 # US-PHONG-02 · Điểm nổi bật và mô tả rút gọn
 
+> **Ghi chú rà soát 21/12/2026:** Code đã có điểm nổi bật và mô tả rút gọn với sheet `Hiện thêm`. Story chỉ còn: sinh điểm nổi bật từ tiện ích của phòng (301 có máy giặt riêng) thay vì hai điểm giống nhau ở mọi phòng. Bỏ cột `highlights`; bỏ khối "Không gian trong phòng" và AC-PHONG-02.4 (cần nhãn khu vực ảnh của US-ANH-01, đang hoãn).
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Trang phòng](README.md) (`/p/[slug]`) | Khách | Cao | 6A | Nháp |
+| [Trang phòng](README.md) (`/p/[slug]`) | Khách | Cao | 6A | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -12,10 +14,8 @@
 
 | Kết quả đo được | Mục tiêu |
 |---|---|
-| Tỉ lệ trang phòng → chọn giờ | tăng 15% so với nền |
+| Lượt mở trang chọn giờ (`slot_picker_viewed`) mỗi tuần | đếm theo tuần (số tuyệt đối) |
 | Độ sâu cuộn trung bình trang phòng | ≥ 60% |
-
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
 
 ## User story
 
@@ -23,22 +23,21 @@ Là khách đọc trên điện thoại, tôi muốn thấy 3 điểm hay nhất
 
 ## Mô tả vấn đề (sản phẩm)
 
-Mô tả hiện hiện toàn bộ, dài, đẩy tiện ích và chi phí xuống xa. Hai điểm nổi bật hiện tại (đặt ngay, 60 phút) giống nhau ở mọi phòng nên không giúp khách phân biệt phòng.
+Hai điểm nổi bật hiện tại (đặt ngay, 60 phút) giống nhau ở mọi phòng nên không giúp khách phân biệt phòng. Phòng 301 có máy giặt riêng nhưng không được nêu.
 
 ## Hành vi
 
-- Tối đa 3 điểm nổi bật chọn từ danh sách mã (ví dụ `ban_cong_nang_som`, `may_giat_rieng`, `bep_tach_rieng`, `dat_lich_ngay`), mỗi điểm icon + tiêu đề + 1 dòng.
-- Phòng 301 mặc định có "Máy giặt riêng trong phòng".
-- Mô tả hiện 6 dòng đầu, nút `Hiện thêm` mở sheet đủ nội dung, chia đoạn Phòng / Tòa nhà / Đi lại.
-- Khối "Không gian trong phòng": thẻ cuộn ngang Phòng ngủ, Bếp, Ban công, Phòng tắm, mỗi thẻ 1 ảnh (ảnh đầu của khu vực đó, US-ANH-01) và 1 dòng.
+- **Còn thiếu:** tối đa 3 điểm nổi bật sinh tự động từ tiện ích và loại bếp của phòng (ví dụ ban công, máy giặt riêng, tách bếp), mỗi điểm icon + tiêu đề + 1 dòng. Không thêm cột `highlights`.
+- Phòng 301 có "Máy giặt riêng trong phòng" vì có tiện ích máy giặt riêng.
+- Mô tả hiện 6 dòng đầu, nút `Hiện thêm` mở sheet đủ nội dung (đã có).
 
 ## Tiêu chí chấp nhận
 
 ### AC-PHONG-02.1
 
-- **Given** phòng có 5 mã điểm nổi bật trong dữ liệu
+- **Given** tiện ích của phòng sinh được nhiều hơn 3 điểm nổi bật
 - **When** khách mở trang phòng
-- **Then** chỉ hiện 3 điểm đầu
+- **Then** chỉ hiện 3 điểm đầu theo thứ tự ưu tiên
 
 ### AC-PHONG-02.2
 
@@ -51,12 +50,6 @@ Mô tả hiện hiện toàn bộ, dài, đẩy tiện ích và chi phí xuống
 - **Given** sheet mô tả đang mở
 - **When** khách bấm Esc
 - **Then** sheet đóng, focus về nút `Hiện thêm`
-
-### AC-PHONG-02.4
-
-- **Given** phòng chưa có ảnh khu vực Phòng tắm
-- **When** khách xem khối "Không gian trong phòng"
-- **Then** không có thẻ Phòng tắm
 
 ## Performance
 
@@ -71,7 +64,6 @@ Mô tả hiện hiện toàn bộ, dài, đẩy tiện ích và chi phí xuống
 | AC-PHONG-02.1 | — | Chưa có test |
 | AC-PHONG-02.2 | — | Chưa có test |
 | AC-PHONG-02.3 | — | Chưa có test |
-| AC-PHONG-02.4 | — | Chưa có test |
 
 Đặt mã AC vào tên test, ví dụ `test('AC-PHONG-02.1 …')`. Cập nhật cả bảng [truy-vet-ac.md](../truy-vet-ac.md).
 

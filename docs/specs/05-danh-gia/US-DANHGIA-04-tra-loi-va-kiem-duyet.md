@@ -1,8 +1,10 @@
 # US-DANHGIA-04 · Chủ nhà trả lời và kiểm duyệt đánh giá
 
+> **Ghi chú rà soát 21/12/2026:** **Hoãn.** Làm lại khi có ≥ 10 buổi xem thật (cùng gói đánh giá 6E).
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Đánh giá](README.md) (`/p/[slug] (mục đánh giá), /danh-gia/[bookingId]`) | Khách + Quản lý | Trung bình | 6E | Nháp |
+| [Đánh giá](README.md) (`/p/[slug] (mục đánh giá), /danh-gia/[bookingId]`) | Khách + Quản lý | Trung bình | 6E | Hoãn |
 
 ## Mục tiêu kinh doanh
 
@@ -54,7 +56,7 @@ Không có công cụ quản lý đánh giá.
 
 | Chỉ số | Mục tiêu | Cách đo |
 |---|---|---|
-| Huy hiệu chờ duyệt trên Hôm nay | cập nhật ≤ 60 s | Kiểm thử tay |
+| Huy hiệu chờ duyệt trên Việc cần làm | cập nhật ≤ 60 s | Kiểm thử tay |
 
 ## Truy vết test
 

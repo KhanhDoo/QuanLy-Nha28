@@ -1,8 +1,10 @@
 # US-CHUNHA-03 · Nội quy, chính sách huỷ lịch và an toàn
 
+> **Ghi chú rà soát 21/12/2026:** Code đã có nội quy, chính sách đổi/huỷ và an toàn. Story chỉ còn: thêm dòng cảnh báo lừa đảo cọc. Phần hút thuốc, khách ngủ lại chờ chủ nhà trả lời câu hỏi mở 2.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Chủ nhà, nội quy và an toàn](README.md) (`/p/[slug] (mục Chủ nhà, Điều cần biết), /chu-nha, /noi-quy`) | Khách | Cao | 6D | Nháp |
+| [Chủ nhà, nội quy và an toàn](README.md) (`/p/[slug] (mục Chủ nhà, Điều cần biết), /chu-nha, /noi-quy`) | Khách | Cao | 6D | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -15,23 +17,20 @@
 | Lịch xem của khách không hợp nội quy | 0 lượt |
 | Tỉ lệ huỷ muộn | ≤ 10% |
 
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
-
 ## User story
 
 Là khách, tôi muốn đọc rõ nội quy (số người, thú cưng), chính sách đổi/huỷ lịch xem và các biện pháp an toàn, để không mất công đi xem một phòng không hợp.
 
 ## Mô tả vấn đề (sản phẩm)
 
-Quy định "không nuôi thú cưng, kể cả mèo" và "tối đa 2 người lớn + 1 trẻ em" chưa có trên web; khách có mèo vẫn đặt lịch.
+Nội quy (số người, không thú cưng) và chính sách đổi/huỷ đã có trên web. Còn thiếu cảnh báo lừa đảo cọc trong phần An toàn, và chưa có quy định hút thuốc, khách ngủ lại.
 
 ## Hành vi
 
-- Trang phòng có khối "Điều cần biết" 3 cột: Nội quy · An toàn · Đổi/huỷ lịch xem, mỗi cột 3 dòng + `Xem thêm`.
-- Nội quy (chủ nhà sửa được): tối đa 2 người lớn + 1 trẻ em; không nuôi thú cưng; giờ giấc; hút thuốc và khách ở lại (chờ chủ nhà xác nhận).
-- An toàn: camera 24/7 khu vực chung, PCCC, vân tay (đang hoàn thiện), cảnh báo lừa đảo cọc.
-- Đổi/huỷ: trước 2 tiếng; trong 2 tiếng vẫn huỷ được nhưng ghi huỷ muộn; tối đa 2 lần đổi; vắng mặt không báo thì lần sau cần chủ nhà xác nhận.
-- Trang `/noi-quy` đầy đủ.
+- Khối "Điều cần biết": Nội quy · An toàn · Đổi/huỷ lịch xem (đã có).
+- Nội quy: tối đa 2 người lớn + 1 trẻ em; không nuôi thú cưng; giờ giấc (đã có). Hút thuốc và khách ngủ lại: chờ chủ nhà trả lời (câu hỏi mở 2), chưa ghi.
+- An toàn: camera 24/7 khu vực chung, PCCC, vân tay (đang hoàn thiện). **Còn thiếu:** dòng "Đừng chuyển tiền cọc trước khi xem phòng và ký hợp đồng."
+- Đổi/huỷ: trước 2 tiếng; trong 2 tiếng vẫn huỷ được nhưng ghi huỷ muộn; tối đa 2 lần đổi; vắng mặt không báo thì lần sau cần chủ nhà xác nhận (đã có).
 
 ## Tiêu chí chấp nhận
 
@@ -53,6 +52,12 @@ Quy định "không nuôi thú cưng, kể cả mèo" và "tối đa 2 người 
 - **When** cuộn tới "Điều cần biết"
 - **Then** thấy 3 cột Nội quy, An toàn, Đổi/huỷ lịch xem
 
+### AC-CHUNHA-03.4
+
+- **Given** khách mở trang phòng
+- **When** đọc phần An toàn
+- **Then** có dòng "Đừng chuyển tiền cọc trước khi xem phòng và ký hợp đồng."
+
 ## Performance
 
 | Chỉ số | Mục tiêu | Cách đo |
@@ -70,6 +75,7 @@ Quy định "không nuôi thú cưng, kể cả mèo" và "tối đa 2 người 
 | AC-CHUNHA-03.1 | — | Chưa có test |
 | AC-CHUNHA-03.2 | — | Chưa có test |
 | AC-CHUNHA-03.3 | — | Chưa có test |
+| AC-CHUNHA-03.4 | — | Chưa có test |
 
 Đặt mã AC vào tên test, ví dụ `test('AC-CHUNHA-03.1 …')`. Cập nhật cả bảng [truy-vet-ac.md](../truy-vet-ac.md).
 

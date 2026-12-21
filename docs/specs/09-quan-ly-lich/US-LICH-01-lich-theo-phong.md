@@ -1,8 +1,10 @@
 # US-LICH-01 · Lịch theo phòng: "mở tới ngày nào"
 
+> **Ghi chú rà soát 21/12/2026:** **Hoãn.** Chip "mở tới dd/mm" đã có; 4 phòng chưa cần lưới lịch theo phòng.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Quản lý: Lịch](README.md) (`/quan-ly/lich`) | Quản lý | Cao | 6B | Nháp |
+| [Quản lý: Lịch](README.md) (`/quan-ly/lich`) | Quản lý | Cao | 6B | Hoãn |
 
 ## Mục tiêu kinh doanh
 

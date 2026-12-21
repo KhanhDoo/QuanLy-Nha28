@@ -1,12 +1,14 @@
-# US-PHONG-09 · Phòng khác và báo sai thông tin
+# US-PHONG-09 · Phòng khác ở Nhà 28
+
+> **Ghi chú rà soát 21/12/2026:** Chỉ duyệt phần "Phòng khác". Bỏ phần báo sai thông tin và AC-PHONG-09.2.
 
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Trang phòng](README.md) (`/p/[slug]`) | Khách | Thấp | 6F | Nháp |
+| [Trang phòng](README.md) (`/p/[slug]`) | Khách | Thấp | 6F | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
-**Vấn đề kinh doanh:** Khách xem xong một phòng không hợp thì rời đi, trong khi phòng khác cùng tòa có thể hợp hơn. Thông tin sai không ai báo nên tiếp tục gây hiểu lầm.
+**Vấn đề kinh doanh:** Khách xem xong một phòng không hợp thì rời đi, trong khi phòng khác cùng tòa có thể hợp hơn.
 
 **Đóng góp vào mục tiêu chung:** lấp đủ 4 phòng trống (101, 201, 301, 203) bằng khách đặt cọc trước 15/1/2027. Xem [specs/README.md](../README.md#mục-tiêu-kinh-doanh).
 
@@ -14,20 +16,17 @@
 |---|---|
 | Tỉ lệ trang phòng → mở phòng khác | ≥ 10% |
 
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
-
 ## User story
 
-Là khách xem xong một phòng, tôi muốn thấy các phòng khác cùng tòa và báo được nếu thông tin sai, để so sánh và giúp chủ nhà sửa.
+Là khách xem xong một phòng, tôi muốn thấy các phòng khác cùng tòa, để so sánh và chọn phòng hợp hơn.
 
 ## Mô tả vấn đề (sản phẩm)
 
-Trang phòng là ngõ cụt: không dẫn sang phòng khác, không có cách báo sai.
+Trang phòng là ngõ cụt: không dẫn sang phòng khác.
 
 ## Hành vi
 
-- Cuối trang: "Phòng khác ở Nhà 28" với thẻ US-CHU-03 của các phòng còn trống khác.
-- Link nhỏ "Thông tin chưa đúng? Báo cho chúng tôi" mở form nhắn tin (US hiện có `/nhan-tin`) với chủ đề có sẵn.
+- Cuối trang: "Phòng khác ở Nhà 28" với thẻ phòng như trang chủ (ảnh, tên, giá, trạng thái) của các phòng còn trống khác, ưu tiên cùng loại bếp.
 
 ## Tiêu chí chấp nhận
 
@@ -36,12 +35,6 @@ Trang phòng là ngõ cụt: không dẫn sang phòng khác, không có cách b�
 - **Given** khách ở trang phòng 201 và còn 3 phòng trống khác
 - **When** cuộn tới cuối
 - **Then** thấy tối đa 3 thẻ phòng khác, không có phòng 201
-
-### AC-PHONG-09.2
-
-- **Given** khách bấm "Thông tin chưa đúng?" và gửi
-- **When** quản lý mở tin nhắn
-- **Then** tin có nhãn "Báo sai thông tin"
 
 ## Performance
 
@@ -54,7 +47,6 @@ Trang phòng là ngõ cụt: không dẫn sang phòng khác, không có cách b�
 | AC | Test | Trạng thái |
 |---|---|---|
 | AC-PHONG-09.1 | — | Chưa có test |
-| AC-PHONG-09.2 | — | Chưa có test |
 
 Đặt mã AC vào tên test, ví dụ `test('AC-PHONG-09.1 …')`. Cập nhật cả bảng [truy-vet-ac.md](../truy-vet-ac.md).
 

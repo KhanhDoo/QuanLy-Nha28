@@ -1,8 +1,10 @@
 # US-KHACH-04 · So sánh hai phòng
 
+> **Ghi chú rà soát 21/12/2026:** **Bỏ.** Chỉ có 2 loại phòng; thay bằng 1 câu so sánh trong FAQ (US-CHU-06).
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Tài khoản khách: lịch hẹn, yêu thích, chia sẻ](README.md) (`/lich-hen, /yeu-thich, /tai-khoan`) | Khách | Thấp | 6F | Nháp |
+| [Tài khoản khách: lịch hẹn, yêu thích, chia sẻ](README.md) (`/lich-hen, /yeu-thich, /tai-khoan`) | Khách | Thấp | 6F | Bỏ |
 
 ## Mục tiêu kinh doanh
 

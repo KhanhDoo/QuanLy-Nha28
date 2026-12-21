@@ -1,8 +1,10 @@
 # US-CHU-03 · Thẻ phòng có ảnh trượt, giá và trạng thái
 
+> **Ghi chú rà soát 21/12/2026:** **Bỏ.** Trang chủ nay gom phòng theo loại bếp (commit 849bc24), bố cục mới đã thay thế thẻ phòng có ảnh trượt.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Trang chủ tòa nhà](README.md) (`/`) | Khách | Cao | 6A | Nháp |
+| [Trang chủ tòa nhà](README.md) (`/`) | Khách | Cao | 6A | Bỏ |
 
 ## Mục tiêu kinh doanh
 

@@ -1,8 +1,10 @@
 # US-CHU-06 · Câu hỏi thường gặp
 
+> **Ghi chú rà soát 21/12/2026:** Chưa có FAQ. Bỏ AC-CHU-06.2 (Google không còn hiện FAQ cho web thường, không cần `FAQPage`). Câu về ô tô chờ chủ nhà trả lời câu hỏi mở 3. Thêm 1 câu so sánh hai loại phòng (thay US-KHACH-04 đã bỏ).
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Trang chủ tòa nhà](README.md) (`/`) | Khách | Trung bình | 6D | Nháp |
+| [Trang chủ tòa nhà](README.md) (`/`) | Khách | Trung bình | 6D | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -12,10 +14,8 @@
 
 | Kết quả đo được | Mục tiêu |
 |---|---|
-| Tin nhắn hỏi các câu đã có trong FAQ | giảm 50% so với nền |
+| Tin nhắn hỏi các câu đã có trong FAQ | đếm tay theo tuần |
 | Lịch xem của khách có thú cưng | 0 lượt |
-
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
 
 ## User story
 
@@ -28,7 +28,7 @@ Quản lý trả lời lặp lại cùng câu hỏi qua Zalo, Threads, Facebook.
 ## Hành vi
 
 - Accordion 5–8 câu ở cuối trang chủ, chủ nhà sửa được.
-- Câu mặc định: Hợp đồng bao lâu? Cọc mấy tháng? Tối đa mấy người? Nuôi thú cưng được không? Có chỗ để xe không? Điện, nước tính thế nào? Xem phòng có mất phí không? Bao lâu thì vào ở được?
+- Câu mặc định: Hợp đồng bao lâu? Cọc mấy tháng? Tối đa mấy người? Nuôi thú cưng được không? Có chỗ để xe không? (phần ô tô chờ câu hỏi mở 3) Điện, nước tính thế nào? Xem phòng có mất phí không? Bao lâu thì vào ở được? Phòng tách bếp và phòng bếp trong phòng khác nhau thế nào?
 - Câu trả lời chỉ dùng thông tin gốc đã xác nhận (cọc 1 tháng, hợp đồng thường 1 năm, tối đa 2 người lớn + 1 trẻ em, không nuôi thú cưng, điện 3.500đ/số, nước 100k/người, dịch vụ 100k/phòng).
 
 ## Tiêu chí chấp nhận
@@ -38,12 +38,6 @@ Quản lý trả lời lặp lại cùng câu hỏi qua Zalo, Threads, Facebook.
 - **Given** câu hỏi đang đóng
 - **When** khách Tab tới và bấm Enter
 - **Then** câu trả lời mở ra, `aria-expanded` đổi thành `true`
-
-### AC-CHU-06.2
-
-- **Given** trang chủ có 8 câu hỏi
-- **When** chạy Rich Results Test
-- **Then** nhận đủ 8 câu `FAQPage`, khớp nội dung hiển thị
 
 ### AC-CHU-06.3
 
@@ -68,7 +62,6 @@ Quản lý trả lời lặp lại cùng câu hỏi qua Zalo, Threads, Facebook.
 | AC | Test | Trạng thái |
 |---|---|---|
 | AC-CHU-06.1 | — | Chưa có test |
-| AC-CHU-06.2 | — | Chưa có test |
 | AC-CHU-06.3 | — | Chưa có test |
 | AC-CHU-06.4 | — | Chưa có test |
 

@@ -1,8 +1,10 @@
 # US-DATLICH-04 · Màn xác nhận có dự định ở và chính sách huỷ
 
+> **Ghi chú rà soát 21/12/2026:** Code đã có đồng hồ giữ chỗ, khối giờ hẹn, thẻ phòng và chính sách đổi/huỷ. Story chỉ còn: báo "Lịch của bạn cần chủ nhà xác nhận" ngay trên màn xác nhận (BR-26); lỗi SĐT hiện đúng dưới ô. Số người, trẻ em, ngày muốn vào ở ghi trong ô ghi chú, không thêm cột vào `bookings`; bỏ AC-DATLICH-04.3 (cảnh báo khi nhập 3 người lớn, cần trường riêng).
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Chọn giờ và đặt lịch xem](README.md) (`/p/[slug]/chon-gio, /dang-nhap, /dat-lich/[id]`) | Khách | Cao | 6A | Nháp |
+| [Chọn giờ và đặt lịch xem](README.md) (`/p/[slug]/chon-gio, /dang-nhap, /dat-lich/[id]`) | Khách | Cao | 6A | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -14,9 +16,7 @@
 |---|---|
 | Tỉ lệ vắng mặt | ≤ 15% |
 | Tỉ lệ huỷ muộn | ≤ 10% |
-| Cuộc gọi hỏi thông tin trước buổi xem | giảm 50% |
-
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
+| Cuộc gọi hỏi thông tin trước buổi xem | đếm tay theo tuần |
 
 ## User story
 
@@ -24,17 +24,16 @@ Là khách, tôi muốn xem lại giờ hẹn, điền thông tin ngắn và bi�
 
 ## Mô tả vấn đề (sản phẩm)
 
-Màn xác nhận hiện thiếu chính sách huỷ và không hỏi dự định ở (số người, trẻ em, ngày muốn vào), nên quản lý phải hỏi lại qua điện thoại.
+Màn xác nhận đã có chính sách huỷ và ô ghi chú. Còn hai chỗ: khách từng vắng mặt chỉ biết lịch cần chủ nhà xác nhận sau khi bấm; lỗi thiếu SĐT không hiện ngay dưới ô SĐT.
 
 ## Hành vi
 
-- Đồng hồ giữ chỗ 15 phút dạng pill; chỉ đổi màu cảnh báo khi < 3 phút.
-- Khối "Chuyến xem của bạn": ngày, giờ, nút `Sửa`.
-- Thông tin: họ tên, SĐT (điền sẵn), số người đi xem (1–3), số người sẽ ở, có trẻ em không, ngày muốn vào ở, ghi chú.
-- Thẻ phòng (ảnh, tên, giá) + tóm tắt chi phí.
-- Chính sách: "Đổi hoặc huỷ miễn phí trước giờ xem 2 tiếng. Tối đa 2 lần đổi."
-- Khách từng vắng mặt (BR-26): thay "chốt luôn" bằng "Lịch của bạn cần chủ nhà xác nhận".
-- Số người ở > 2 người lớn + 1 trẻ em: cảnh báo nhẹ theo nội quy (không chặn đặt xem).
+- Đồng hồ giữ chỗ 15 phút dạng pill; chỉ đổi màu cảnh báo khi < 3 phút (đã có).
+- Khối "Chuyến xem của bạn": ngày, giờ, nút `Sửa` (đã có).
+- Thông tin: họ tên, SĐT (điền sẵn), ghi chú. Ô ghi chú có gợi ý "Mấy người sẽ ở, có trẻ em không, muốn vào ở từ ngày nào" để quản lý đọc; không thêm cột vào `bookings`.
+- Thẻ phòng (ảnh, tên, giá) + chính sách: "Đổi hoặc huỷ miễn phí trước giờ xem 2 tiếng. Tối đa 2 lần đổi." (đã có).
+- **Còn thiếu:** khách từng vắng mặt (BR-26): trên màn xác nhận, trước khi bấm, ghi "Lịch của bạn cần chủ nhà xác nhận" thay cho câu chốt luôn.
+- **Còn thiếu:** thiếu hoặc sai SĐT thì lỗi hiện dưới ô SĐT và focus nhảy tới ô đó.
 
 ## Tiêu chí chấp nhận
 
@@ -50,12 +49,6 @@ Màn xác nhận hiện thiếu chính sách huỷ và không hỏi dự định
 - **When** form gửi
 - **Then** lỗi hiện dưới ô SĐT, focus nhảy tới ô đó
 
-### AC-DATLICH-04.3
-
-- **Given** khách nhập 3 người lớn sẽ ở
-- **When** rời ô
-- **Then** hiện cảnh báo nội quy tối đa 2 người lớn + 1 trẻ em, vẫn cho xác nhận
-
 ### AC-DATLICH-04.4
 
 - **Given** khách từng vắng mặt
@@ -64,9 +57,9 @@ Màn xác nhận hiện thiếu chính sách huỷ và không hỏi dự định
 
 ### AC-DATLICH-04.5
 
-- **Given** khách xác nhận xong
+- **Given** khách ghi "2 người ở, vào ở từ 01/01/2027" trong ô ghi chú và xác nhận xong
 - **When** quản lý mở chi tiết lịch
-- **Then** thấy số người, trẻ em, ngày muốn vào ở
+- **Then** thấy nguyên ghi chú đó
 
 ## Performance
 
@@ -76,7 +69,7 @@ Màn xác nhận hiện thiếu chính sách huỷ và không hỏi dự định
 
 ## Dữ liệu
 
-- `bookings`: thêm `party_size`, `planned_occupants`, `has_children`, `move_in_date`.
+- Không thêm cột vào `bookings`. Dự định ở nằm trong ghi chú của lịch.
 
 ## Truy vết test
 
@@ -84,7 +77,6 @@ Màn xác nhận hiện thiếu chính sách huỷ và không hỏi dự định
 |---|---|---|
 | AC-DATLICH-04.1 | — | Chưa có test |
 | AC-DATLICH-04.2 | — | Chưa có test |
-| AC-DATLICH-04.3 | — | Chưa có test |
 | AC-DATLICH-04.4 | — | Chưa có test |
 | AC-DATLICH-04.5 | — | Chưa có test |
 

@@ -1,8 +1,10 @@
 # US-PHONG-01 · Tóm tắt phòng có cấu trúc
 
+> **Ghi chú rà soát 21/12/2026:** Code đã có diện tích, sức chứa (hằng số `OCCUPANCY`) và pill trạng thái. Story chỉ còn: thêm loại bếp và tầng vào dòng tóm tắt. Bỏ dòng sao đánh giá (gói đánh giá hoãn), cột `max_adults`, `max_children` và `headline`.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Trang phòng](README.md) (`/p/[slug]`) | Khách | Cao | 6A | Nháp |
+| [Trang phòng](README.md) (`/p/[slug]`) | Khách | Cao | 6A | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -12,10 +14,8 @@
 
 | Kết quả đo được | Mục tiêu |
 |---|---|
-| Kết quả "Không thích vì không hợp nhu cầu" | giảm 50% so với nền |
+| Kết quả "Không thích vì không hợp nhu cầu" | đếm theo tuần (số tuyệt đối) |
 | Tỉ lệ vắng mặt | ≤ 15% |
-
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
 
 ## User story
 
@@ -23,14 +23,15 @@ Là khách, tôi muốn đọc ngay dưới tên phòng: diện tích, sức ch�
 
 ## Mô tả vấn đề (sản phẩm)
 
-Hiện chỉ hiện diện tích và địa chỉ. Sức chứa (2 người lớn + 1 trẻ em), loại bếp, tầng nằm lẫn trong mô tả chữ, khách đọc lướt sẽ bỏ qua và hỏi lại.
+Dòng tóm tắt đã có diện tích và sức chứa, nhưng loại bếp và tầng vẫn nằm lẫn trong mô tả chữ; khách đọc lướt sẽ bỏ qua và hỏi lại.
 
 ## Hành vi
 
-- Tiêu đề `h1`: tên + dòng ngắn, ví dụ `Phòng 201 · Tách bếp, ban công nắng sớm` (trường `headline`, ≤ 50 ký tự).
-- Dòng tóm tắt: `25 m² · Tối đa 2 người lớn + 1 trẻ em · Tách bếp · Tầng 2`.
-- Pill trạng thái: `Còn trống, vào ở ngay` / `Trống từ 01/01/2027` / `Đang giữ tới 20/12` / `Đang sửa`.
-- Dòng đánh giá rút gọn (`★ 4,9 · 12 đánh giá` hoặc `Phòng mới · Chưa có đánh giá`), bấm cuộn tới mục đánh giá.
+- Tiêu đề `h1`: tên phòng như hiện tại (không thêm trường `headline`).
+- Dòng tóm tắt: `25 m² · Tối đa 2 người lớn + 1 trẻ em · Tách bếp · Tầng 2`. Sức chứa lấy từ hằng số `OCCUPANCY` trong `lib/house.ts` (đã có).
+- **Còn thiếu:** loại bếp và tầng, lấy từ trường `kitchen_type`, `floor` của phòng (nhập ở US-QLPHONG-02). Trường nào trống thì bỏ mục đó.
+- Pill trạng thái: `Còn trống, vào ở ngay` / `Trống từ 01/01/2027` / `Đang giữ tới 20/12` / `Đang sửa` (đã có).
+- Không làm dòng sao đánh giá cho tới khi gói đánh giá (US-DANHGIA-xx) được làm.
 
 ## Tiêu chí chấp nhận
 
@@ -67,7 +68,7 @@ Hiện chỉ hiện diện tích và địa chỉ. Sức chứa (2 người lớ
 
 ## Dữ liệu
 
-- `rooms`: thêm `floor`, `kitchen_type`, `max_adults`, `max_children`, `available_from`, `headline`.
+- `rooms`: thêm `floor`, `kitchen_type`, `available_from` (nhập ở US-QLPHONG-02). Không thêm `max_adults`, `max_children`, `headline`.
 
 ## Truy vết test
 
