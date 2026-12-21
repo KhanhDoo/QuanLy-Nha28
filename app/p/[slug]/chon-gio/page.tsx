@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { TrackEvent } from '@/app/components/track-event';
 import { notFound, redirect } from 'next/navigation';
-import { requireCustomer } from '@/lib/auth/customer';
+import { optionalCustomer, requireCustomer } from '@/lib/auth/customer';
 import { getActiveBookingForRoom, getBookingForCustomer, getRoomBySlug, listSlots, roomBookable } from '@/lib/booking/queries';
 import { CHANGE_CUTOFF_MS, bookableDays, dayKey, dayTile, fmtDay, fmtIsoDate, fmtTime, localHour } from '@/lib/booking/time';
 import { bookingErrorMessage } from '@/lib/booking/errors';
@@ -20,10 +20,11 @@ export default async function PickTime({ params, searchParams }: { params: { slu
   const room = await getRoomBySlug(params.slug);
   if (!room) notFound();
   const here = `/p/${room.slug}/chon-gio${searchParams.doi ? `?doi=${searchParams.doi}` : ''}`;
-  const customer = await requireCustomer(here);
-  let resched = searchParams.doi ? await getBookingForCustomer(searchParams.doi, customer.id) : null;
+  // Xem giờ trống không cần đăng nhập; chỉ khi bấm giữ một giờ mới phải đăng nhập (holdSlot). Đổi giờ thì cần.
+  const customer = searchParams.doi ? await requireCustomer(here) : await optionalCustomer();
+  let resched = searchParams.doi && customer ? await getBookingForCustomer(searchParams.doi, customer.id) : null;
   if (resched && resched.status !== 'confirmed') resched = null;
-  if (!resched) {
+  if (!resched && customer) {
     // Khách đã có lịch phòng này: không bắt đặt lại. Còn đổi được thì chuyển sang đổi giờ, không thì về chi tiết lịch.
     const mine = await getActiveBookingForRoom(customer.id, room.id);
     if (mine && mine.status !== 'holding') {
@@ -36,7 +37,7 @@ export default async function PickTime({ params, searchParams }: { params: { slu
 
   const now = new Date();
   const heldUntil = room.status === 'dang_giu' ? room.held_until : null;
-  const [slots, { building }] = await Promise.all([listSlots(room.id, customer.id, now, heldUntil), getBuilding()]);
+  const [slots, { building }] = await Promise.all([listSlots(room.id, customer?.id ?? null, now, heldUntil), getBuilding()]);
   const days = bookableDays(now);
   const counts = countByDay(slots);
   const firstOpen = days.find((d) => counts.get(dayKey(d)));
@@ -73,7 +74,7 @@ export default async function PickTime({ params, searchParams }: { params: { slu
         <div className="bk-narrow">
           <RoomMini name={room.name} cover={room.photos[0] ?? null} price={room.price_vnd} />
           <h1 className="bk-h1" style={{ margin: '24px 0 4px' }}>{resched ? 'Đổi sang giờ nào?' : 'Bạn muốn xem phòng lúc nào?'}</h1>
-          <p className="muted small" style={{ margin: '0 0 16px' }}>Mỗi buổi xem 60 phút · Giờ Việt Nam</p>
+          <p className="muted small" style={{ margin: '0 0 16px' }}>Mỗi buổi xem 60 phút · Giờ Việt Nam{!customer && ' · Xem giờ không cần đăng nhập'}</p>
           {resched && <div className="bk-note" style={{ marginBottom: 16 }}>Lịch hiện tại: <b>{fmtTime(resched.starts_at)}, {fmtDay(resched.starts_at)}</b>. Lịch cũ giữ nguyên tới khi giờ mới được chốt.</div>}
           {heldUntil && <div className="bk-note" style={{ marginBottom: 16, color: 'var(--warning)' }}>Phòng đang được giữ cho khách khác tới hết ngày <b>{fmtIsoDate(heldUntil)}</b>. Bạn có thể chọn giờ xem từ ngày hôm sau.</div>}
           {searchParams.loi && (
@@ -98,7 +99,7 @@ export default async function PickTime({ params, searchParams }: { params: { slu
                   <div className="bk-slots">{list.map((s) => <Slot key={s.id} s={s} />)}</div>
                 </div>
               ))}
-              <p className="small muted" style={{ margin: '20px 0 0' }}>{resched ? 'Bấm vào giờ mới để đổi lịch ngay.' : 'Bấm vào giờ là giờ đó được giữ cho bạn 15 phút để điền thông tin.'}</p>
+              <p className="small muted" style={{ margin: '20px 0 0' }}>{resched ? 'Bấm vào giờ mới để đổi lịch ngay.' : customer ? 'Bấm vào giờ là giờ đó được giữ cho bạn 15 phút để điền thông tin.' : 'Bấm vào giờ, đăng nhập nhanh một bước, giờ đó sẽ được giữ cho bạn 15 phút.'}</p>
             </>
           ) : (
             <>

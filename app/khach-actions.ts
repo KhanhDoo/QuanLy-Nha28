@@ -13,6 +13,8 @@ import { bookingEvent, forwardCustomerMessage } from '@/lib/notify/events';
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { COOKIE_FIRST, COOKIE_LAST, parseTouch } from '@/lib/attribution';
+import { holdAndNext } from '@/lib/booking/hold';
+import { PENDING_HOLD_COOKIE, PENDING_HOLD_MAX_AGE, encodePendingHold, resumePath } from '@/lib/booking/pending-hold';
 
 export type FormState = { error?: string; ok?: boolean };
 
@@ -53,11 +55,12 @@ export async function holdSlot(form: FormData) {
   const slug = String(form.get('slug'));
   const slotId = String(form.get('slot_id'));
   const day = String(form.get('ngay') ?? '');
-  const back = `/p/${encodeURIComponent(slug)}/chon-gio${day ? `?ngay=${day}` : ''}`;
-  const c = await requireCustomer(back);
-  const { data, error } = await createSupabaseAdmin().rpc('hold_slot', { p_customer: c.id, p_slot: slotId });
-  if (error) redirect(`${back}${day ? '&' : '?'}loi=${bookingErrorCode(error.message)}`);
-  redirect(`/dat-lich/${data}`);
+  // Nhớ giờ vừa bấm: nếu khách phải đăng nhập (hoặc điền số điện thoại) trước, quay lại sẽ tự giữ đúng giờ này.
+  const jar = cookies();
+  jar.set(PENDING_HOLD_COOKIE, encodePendingHold({ slug, slotId, day }), { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: PENDING_HOLD_MAX_AGE, path: '/' });
+  const c = await requireCustomer(resumePath(slug));
+  jar.delete(PENDING_HOLD_COOKIE);
+  redirect(await holdAndNext(c.id, slug, slotId, day));
 }
 
 /** Ghi nguồn khách (cookie do trình duyệt đặt khi vào trang) vào lịch hẹn và hồ sơ khách. Lỗi thì bỏ qua: không cản việc đặt lịch. */

@@ -76,7 +76,7 @@ Khách phải bấm `Chọn giờ xem` sang trang khác mới biết có giờ n
 |---|---|---|
 | AC-DATLICH-01.1 | — | Chưa có test |
 | AC-DATLICH-01.2 | — | Chưa có test |
-| AC-DATLICH-01.3 | — | Chưa có test |
+| AC-DATLICH-01.3 | `tests/pending-hold.test.ts` (nhớ giờ qua đăng nhập) + bấm thử tay | Có test một phần |
 | AC-DATLICH-01.4 | — | Chưa có test |
 | AC-DATLICH-01.5 | — | Chưa có test |
 
