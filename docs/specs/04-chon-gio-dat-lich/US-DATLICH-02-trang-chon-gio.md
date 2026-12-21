@@ -1,8 +1,10 @@
 # US-DATLICH-02 · Trang chọn giờ chia buổi
 
+> **Ghi chú rà soát 21/12/2026:** Code đã đủ: `app/p/[slug]/chon-gio/page.tsx` có ảnh, tên, giá ở đầu trang; giờ chia Sáng / Chiều / Tối; ghi chú "Mỗi buổi xem 60 phút · Giờ Việt Nam"; hết giờ thì có nút `Nhắn quản lý để hẹn giờ khác`. Phần "Báo tôi khi có giờ mới" chuyển sang [US-PHONG-08](../02-trang-phong/US-PHONG-08-phong-khong-dat-duoc.md).
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Chọn giờ và đặt lịch xem](README.md) (`/p/[slug]/chon-gio, /dang-nhap, /dat-lich/[id]`) | Khách | Trung bình | 6A | Nháp |
+| [Chọn giờ và đặt lịch xem](README.md) (`/p/[slug]/chon-gio, /dang-nhap, /dat-lich/[id]`) | Khách | Trung bình | 6A | Xong |
 
 ## Mục tiêu kinh doanh
 
@@ -13,8 +15,6 @@
 | Kết quả đo được | Mục tiêu |
 |---|---|
 | Tỉ lệ mở trang chọn giờ → giữ chỗ | ≥ 60% |
-
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
 
 ## User story
 
@@ -29,7 +29,7 @@ Trang chọn giờ hiện là danh sách dài, không có ảnh/giá phòng ở 
 - Đầu trang: ảnh nhỏ + tên phòng + giá.
 - Dải ngày như US-DATLICH-01; lưới giờ chia Sáng (trước 12:00), Chiều (12:00–17:59), Tối (từ 18:00).
 - Ghi chú: "Mỗi buổi xem 60 phút · Giờ Việt Nam".
-- Không còn giờ nào: `Nhắn quản lý để hẹn giờ khác` và `Báo tôi khi có giờ mới`.
+- Không còn giờ nào: `Nhắn quản lý để hẹn giờ khác`. Nút `Báo tôi khi có giờ mới` làm ở US-PHONG-08.
 
 ## Tiêu chí chấp nhận
 
@@ -49,7 +49,7 @@ Trang chọn giờ hiện là danh sách dài, không có ảnh/giá phòng ở 
 
 - **Given** không còn giờ nào trong 7 ngày
 - **When** khách mở trang
-- **Then** thấy `Nhắn quản lý để hẹn giờ khác` và `Báo tôi khi có giờ mới`
+- **Then** thấy `Nhắn quản lý để hẹn giờ khác`
 
 ## Performance
 

@@ -1,8 +1,10 @@
 # US-KHACH-01 · Lịch hẹn của tôi: Sắp tới / Đã qua
 
+> **Ghi chú rà soát 21/12/2026:** Code đã có hai tab Sắp tới / Đã qua và các nút trên thẻ. Sửa AC-KHACH-01.2 cho khớp code và US-CHUNHA-03: trong 2 giờ trước giờ xem chỉ khoá Đổi, vẫn cho Huỷ (ghi huỷ muộn). Nút `Viết đánh giá` hoãn cùng gói đánh giá. Việc còn lại: viết test theo mã AC.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Tài khoản khách: lịch hẹn, yêu thích, chia sẻ](README.md) (`/lich-hen, /yeu-thich, /tai-khoan`) | Khách | Trung bình | 6D | Nháp |
+| [Tài khoản khách: lịch hẹn, yêu thích, chia sẻ](README.md) (`/lich-hen, /yeu-thich, /tai-khoan`) | Khách | Trung bình | 6D | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -15,8 +17,6 @@
 | Tỉ lệ vắng mặt | ≤ 15% |
 | Tỉ lệ đổi lịch tự làm trên web / tổng đổi lịch | ≥ 70% |
 
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
-
 ## User story
 
 Là khách, tôi muốn thấy các lịch sắp tới và đã qua với nút đổi, huỷ, chỉ đường, viết đánh giá, để tự xử lý mà không phải nhắn.
@@ -27,8 +27,10 @@ Danh sách lịch hiện không tách sắp tới/đã qua và chưa có lối v
 
 ## Hành vi
 
-- Hai tab Sắp tới / Đã qua.
-- Thẻ: ảnh phòng, ngày giờ, trạng thái (Đang giữ / Đã đặt / Chờ chủ nhà xác nhận / Đã huỷ / Đã xem), nút Đổi · Huỷ · Chỉ đường · Nhắn tin; đã xem thì `Viết đánh giá`.
+- Hai tab Sắp tới / Đã qua (đã có).
+- Thẻ: ảnh phòng, ngày giờ, trạng thái (Đang giữ / Đã đặt / Chờ chủ nhà xác nhận / Đã huỷ / Đã xem), nút Đổi · Huỷ · Chỉ đường · Nhắn tin.
+- Còn dưới 2 giờ tới giờ xem: nút Đổi thay bằng Gọi/Nhắn quản lý; nút Huỷ vẫn còn, huỷ lúc này ghi là huỷ muộn.
+- Nút `Viết đánh giá` cho lịch đã xem: hoãn cùng US-DANHGIA-01.
 
 ## Tiêu chí chấp nhận
 
@@ -36,13 +38,13 @@ Danh sách lịch hiện không tách sắp tới/đã qua và chưa có lối v
 
 - **Given** khách có 1 lịch sắp tới và 2 lịch đã xem
 - **When** mở `/lich-hen`
-- **Then** tab Sắp tới có 1 thẻ, tab Đã qua có 2 thẻ với nút `Viết đánh giá`
+- **Then** tab Sắp tới có 1 thẻ, tab Đã qua có 2 thẻ
 
 ### AC-KHACH-01.2
 
 - **Given** lịch còn 90 phút
 - **When** khách xem thẻ
-- **Then** nút Đổi/Huỷ thay bằng Gọi/Nhắn quản lý
+- **Then** nút Đổi thay bằng Gọi/Nhắn quản lý; nút Huỷ vẫn còn và huỷ được ghi là huỷ muộn
 
 ## Performance
 

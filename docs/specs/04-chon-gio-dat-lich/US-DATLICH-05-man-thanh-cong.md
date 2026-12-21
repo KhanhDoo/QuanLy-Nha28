@@ -1,8 +1,12 @@
 # US-DATLICH-05 · Màn thành công "Điều gì xảy ra tiếp theo"
 
+> **Ghi chú rà soát 21/12/2026:** Code đã đủ: `app/dat-lich/[id]/thanh-cong/page.tsx` có 4 nút Thêm vào lịch (.ics), Chỉ đường, Nhắn quản lý, Chia sẻ cho người đi cùng; khối "Điều gì xảy ra tiếp theo"; cảnh báo không chuyển tiền cọc trước; sự kiện `booking_confirmed` chỉ ghi 1 lần cho mỗi lịch (`once={b.id}`).
+>
+> **Cập nhật sau PR 37:** chủ nhà đã đổi màn đặt xong theo trạng thái: chờ xác nhận chỉ còn Nhắn quản lý; đã xác nhận có Chỉ đường, Nhắn quản lý; bỏ Thêm vào lịch, Chia sẻ và khối "Điều gì xảy ra tiếp theo". Các AC nói về 4 nút và khối đó không còn áp dụng.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Chọn giờ và đặt lịch xem](README.md) (`/p/[slug]/chon-gio, /dang-nhap, /dat-lich/[id]`) | Khách | Cao | 6A | Nháp |
+| [Chọn giờ và đặt lịch xem](README.md) (`/p/[slug]/chon-gio, /dang-nhap, /dat-lich/[id]`) | Khách | Cao | 6A | Xong |
 
 ## Mục tiêu kinh doanh
 
@@ -14,8 +18,6 @@
 |---|---|
 | Tỉ lệ vắng mặt | ≤ 15% |
 | Tỉ lệ khách bấm Thêm vào lịch | ≥ 30% |
-
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
 
 ## User story
 

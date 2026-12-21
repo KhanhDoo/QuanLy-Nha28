@@ -1,8 +1,10 @@
 # US-CHUNG-05 · Trợ năng toàn site (WCAG 2.2 AA)
 
+> **Ghi chú rà soát 21/12/2026:** Yêu cầu chung. Việc đầu tiên là cài axe + Playwright cho 3 luồng; kiểm tay VoiceOver/TalkBack chỉ trước đợt phát hành lớn.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Yêu cầu chung toàn site](README.md) (`mọi trang`) | Khách + Quản lý | Cao | mọi đợt | Nháp |
+| [Yêu cầu chung toàn site](README.md) (`mọi trang`) | Khách + Quản lý | Cao | mọi đợt | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -13,8 +15,6 @@
 | Kết quả đo được | Mục tiêu |
 |---|---|
 | Lỗi trợ năng mức serious/critical | 0 ở mọi lần phát hành |
-
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](US-CHUNG-03-do-luong-phieu.md)).
 
 ## User story
 
@@ -27,8 +27,8 @@ Các màn mới (sheet, lịch, xem ảnh) dễ vi phạm trợ năng nếu khô
 ## Hành vi
 
 - Áp dụng đầy đủ `design-system/tro-nang.md` cho mọi màn.
-- Kiểm thử axe tự động trong Playwright cho 3 luồng: xem phòng, đặt lịch, huỷ lịch.
-- Kiểm thử tay VoiceOver (iPhone) và TalkBack (Android) trước mỗi đợt phát hành.
+- Việc đầu tiên: cài axe + Playwright, chạy tự động cho 3 luồng xem phòng, đặt lịch, huỷ lịch (chưa cài).
+- Kiểm thử tay VoiceOver (iPhone) và TalkBack (Android) chỉ trước đợt phát hành lớn.
 
 ## Tiêu chí chấp nhận
 

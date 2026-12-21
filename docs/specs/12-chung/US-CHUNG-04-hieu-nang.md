@@ -1,5 +1,7 @@
 # US-CHUNG-04 · Hiệu năng trang khách
 
+> **Ghi chú rà soát 21/12/2026:** Chờ chủ nhà trả lời: bật Vercel Speed Insights không? Lighthouse có chặn deploy không? Đề xuất: bật Speed Insights; Lighthouse chạy tay, chỉ cảnh báo, không chặn deploy.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
 | [Yêu cầu chung toàn site](README.md) (`mọi trang`) | Khách + Quản lý | Cao | 6A | Nháp |
@@ -13,8 +15,6 @@
 | Kết quả đo được | Mục tiêu |
 |---|---|
 | Tỉ lệ phiên rời đi trước khi trang hiện xong | ≤ 10% |
-
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](US-CHUNG-03-do-luong-phieu.md)).
 
 ## User story
 

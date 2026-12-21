@@ -1,8 +1,10 @@
-# US-QLPHONG-02 · Form phòng mở rộng
+# US-QLPHONG-02 · Form phòng: tầng, loại bếp, ngày trống
+
+> **Ghi chú rà soát 21/12/2026:** Phạm vi gọn: chỉ thêm tầng, loại bếp, trống từ ngày. Bỏ bảng `promotions` (ưu đãi là hằng số, US-CHU-02), tiêu đề ngắn, sức chứa, điểm nổi bật, tiện ích theo trạng thái và nút `Xem trước`; bỏ AC-QLPHONG-02.1, 02.3, 02.4.
 
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Quản lý: Phòng](README.md) (`/quan-ly/phong`) | Quản lý | Cao | 6A | Nháp |
+| [Quản lý: Phòng](README.md) (`/quan-ly/phong`) | Quản lý | Cao | 6A | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -12,32 +14,24 @@
 
 | Kết quả đo được | Mục tiêu |
 |---|---|
-| Thời gian chủ nhà tự đổi ưu đãi hoặc trạng thái tiện ích | ≤ 2 phút, không cần lập trình viên |
-
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
+| Phòng có đủ tầng, loại bếp trên trang khách | 4/4 phòng |
 
 ## User story
 
-Là chủ nhà, tôi muốn nhập tầng, loại bếp, sức chứa, ngày trống, tiện ích theo trạng thái và ưu đãi trong form phòng, để trang khách tự hiển thị đúng mà không cần sửa code.
+Là chủ nhà, tôi muốn nhập tầng, loại bếp và ngày trống trong form phòng, để trang khách tự hiển thị đúng mà không cần sửa code.
 
 ## Mô tả vấn đề (sản phẩm)
 
-Form hiện chỉ có giá, chi phí, tiện ích chữ tự do, mô tả, ảnh.
+Form hiện chỉ có giá, chi phí, tiện ích chữ tự do, mô tả, ảnh. Tầng, loại bếp, ngày trống chưa có chỗ nhập nên trang phòng (US-PHONG-01) không hiện được.
 
 ## Hành vi
 
-- Thêm trường: tiêu đề ngắn (≤ 50), tầng, loại bếp, tối đa người lớn/trẻ em, trống từ ngày, 3 điểm nổi bật (chọn mã).
-- Tiện ích: danh sách mã có ô chọn trạng thái Có / Đang hoàn thiện (+ ngày) / Không có.
-- Ưu đãi: số tiền giảm/tháng, số tháng, hạn; áp dụng cho phòng này hoặc cả tòa.
-- Ảnh: nhãn khu vực + mô tả (US-ANH-01).
+- Thêm 3 trường, đặt dưới Tên phòng: Tầng (số), Loại bếp (Tách bếp / Bếp trong phòng), Trống từ (ngày, dd/mm/yyyy).
+- Trang phòng hiện `Phòng 201 · Tầng 2 · Tách bếp · 25 m² · Tối đa 2 người lớn + 1 trẻ em` và `Trống từ 05/01/2027`.
+- Để trống trường nào thì trang khách bỏ mục đó.
+- Ô giá vẫn chỉ chủ nhà sửa được (giữ như hiện tại).
 
 ## Tiêu chí chấp nhận
-
-### AC-QLPHONG-02.1
-
-- **Given** quản lý nhập tiêu đề 60 ký tự
-- **When** rời ô
-- **Then** lỗi "Tối đa 50 ký tự" hiện dưới ô
 
 ### AC-QLPHONG-02.2
 
@@ -45,17 +39,17 @@ Form hiện chỉ có giá, chi phí, tiện ích chữ tự do, mô tả, ảnh
 - **When** mở form phòng
 - **Then** ô giá bị khoá
 
-### AC-QLPHONG-02.3
+### AC-QLPHONG-02.5
 
-- **Given** chủ nhà tạo ưu đãi 500.000 ₫, 3 tháng, hạn 15/1/2027
+- **Given** chủ nhà nhập tầng 2, Tách bếp, trống từ 05/01/2027 cho phòng 201
 - **When** lưu
-- **Then** trang phòng và trang chủ hiện ưu đãi
+- **Then** trang phòng 201 ghi "Tầng 2 · Tách bếp" và "Trống từ 05/01/2027"
 
-### AC-QLPHONG-02.4
+### AC-QLPHONG-02.6
 
-- **Given** chủ nhà bấm `Xem trước`
-- **When** trước khi lưu
-- **Then** thấy trang khách với dữ liệu đang sửa
+- **Given** chủ nhà để trống ô Tầng
+- **When** lưu
+- **Then** lưu được; trang phòng bỏ mục tầng, không hiện "—"
 
 ## Performance
 
@@ -63,14 +57,17 @@ Form hiện chỉ có giá, chi phí, tiện ích chữ tự do, mô tả, ảnh
 |---|---|---|
 | Thời gian lưu form | ≤ 800 ms p75 | Log máy chủ |
 
+## Dữ liệu
+
+- `rooms`: thêm `floor`, `kitchen_type ('tach_rieng','trong_phong')`, `available_from`.
+
 ## Truy vết test
 
 | AC | Test | Trạng thái |
 |---|---|---|
-| AC-QLPHONG-02.1 | — | Chưa có test |
 | AC-QLPHONG-02.2 | — | Chưa có test |
-| AC-QLPHONG-02.3 | — | Chưa có test |
-| AC-QLPHONG-02.4 | — | Chưa có test |
+| AC-QLPHONG-02.5 | — | Chưa có test |
+| AC-QLPHONG-02.6 | — | Chưa có test |
 
 Đặt mã AC vào tên test, ví dụ `test('AC-QLPHONG-02.1 …')`. Cập nhật cả bảng [truy-vet-ac.md](../truy-vet-ac.md).
 

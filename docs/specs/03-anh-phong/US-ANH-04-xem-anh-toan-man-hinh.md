@@ -1,8 +1,10 @@
 # US-ANH-04 · Xem ảnh toàn màn hình
 
+> **Ghi chú rà soát 21/12/2026:** Chưa có xem ảnh toàn màn hình. Thêm AC-ANH-04.5 "bấm ảnh thứ n thì mở tại ảnh n" (chuyển từ US-ANH-02).
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Ảnh phòng](README.md) (`/p/[slug] (thư viện) và /p/[slug]/anh`) | Khách + Quản lý | Trung bình | 6C | Nháp |
+| [Ảnh phòng](README.md) (`/p/[slug] (thư viện) và /p/[slug]/anh`) | Khách + Quản lý | Trung bình | 6C | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -13,8 +15,6 @@
 | Kết quả đo được | Mục tiêu |
 |---|---|
 | Tỉ lệ khách mở xem toàn màn hình → đặt lịch | cao hơn khách không mở |
-
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
 
 ## User story
 
@@ -56,6 +56,12 @@ Hiện không có chế độ xem lớn; ảnh chỉ to bằng chiều rộng đ
 - **When** dùng nút trước/sau
 - **Then** chuyển ảnh được
 
+### AC-ANH-04.5
+
+- **Given** khách Tab tới ảnh thứ 3 trên trang phòng (lưới hoặc ảnh trượt)
+- **When** bấm Enter hoặc bấm vào ảnh
+- **Then** xem toàn màn hình mở tại ảnh thứ 3
+
 ## Performance
 
 | Chỉ số | Mục tiêu | Cách đo |
@@ -71,6 +77,7 @@ Hiện không có chế độ xem lớn; ảnh chỉ to bằng chiều rộng đ
 | AC-ANH-04.2 | — | Chưa có test |
 | AC-ANH-04.3 | — | Chưa có test |
 | AC-ANH-04.4 | — | Chưa có test |
+| AC-ANH-04.5 | — | Chưa có test |
 
 Đặt mã AC vào tên test, ví dụ `test('AC-ANH-04.1 …')`. Cập nhật cả bảng [truy-vet-ac.md](../truy-vet-ac.md).
 

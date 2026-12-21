@@ -8,8 +8,8 @@ Nơi chủ nhà/quản lý nhập dữ liệu nuôi toàn bộ trang khách. D�
 
 | Mã | Tên | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [US-QLPHONG-01](US-QLPHONG-01-diem-hoan-thien-tin-dang.md) | Điểm hoàn thiện tin đăng | Trung bình | 6C | Nháp |
-| [US-QLPHONG-02](US-QLPHONG-02-form-phong-mo-rong.md) | Form phòng mở rộng | Cao | 6A | Nháp |
-| [US-QLPHONG-03](US-QLPHONG-03-so-lieu-tung-phong.md) | Số liệu từng phòng | Thấp | 6F | Nháp |
+| [US-QLPHONG-01](US-QLPHONG-01-diem-hoan-thien-tin-dang.md) | Điểm hoàn thiện tin đăng | Trung bình | 6C | Hoãn |
+| [US-QLPHONG-02](US-QLPHONG-02-form-phong-mo-rong.md) | Form phòng: tầng, loại bếp, ngày trống | Cao | 6A | Đã duyệt |
+| [US-QLPHONG-03](US-QLPHONG-03-so-lieu-tung-phong.md) | Số liệu từng phòng | Thấp | 6F | Bỏ |
 
 [← Tất cả trang](../README.md)

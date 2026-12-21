@@ -1,8 +1,10 @@
 # US-HOMNAY-04 · Khách cần theo dõi
 
+> **Ghi chú rà soát 21/12/2026:** Chờ chủ nhà trả lời: nhắc liên hệ lại khách "đang cân nhắc" sau 3 hay 7 ngày? (code đang 7). Đề xuất: 3 ngày trong đợt ưu đãi, tối đa 5 khách trên màn Việc cần làm.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Quản lý: Hôm nay](README.md) (`/quan-ly (tab đầu)`) | Quản lý | Trung bình | 6B | Nháp |
+| [Quản lý: Việc cần làm](README.md) (`/quan-ly (tab đầu)`) | Quản lý | Trung bình | 6B | Nháp |
 
 ## Mục tiêu kinh doanh
 
@@ -14,8 +16,6 @@
 |---|---|
 | Tỉ lệ khách cân nhắc được liên hệ lại trong 3 ngày | 100% |
 | Tỉ lệ cân nhắc → cọc | ≥ 25% |
-
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
 
 ## User story
 
@@ -36,7 +36,7 @@ Khách cân nhắc dễ bị quên; khách chờ phòng không được báo khi
 ### AC-HOMNAY-04.1
 
 - **Given** khách kết quả `considering`, liên hệ lần cuối 4 ngày trước
-- **When** quản lý mở Hôm nay
+- **When** quản lý mở Việc cần làm
 - **Then** khách nằm trong "Khách cần theo dõi"
 
 ### AC-HOMNAY-04.2

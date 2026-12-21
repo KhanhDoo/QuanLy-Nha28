@@ -1,8 +1,10 @@
 # US-QLPHONG-01 · Điểm hoàn thiện tin đăng
 
+> **Ghi chú rà soát 21/12/2026:** **Hoãn.** Làm lại sau 15/1/2027. Chỉ tiêu "4/4 đạt 100% trước 31/12" phụ thuộc các story đợt 6C, 6D.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Quản lý: Phòng](README.md) (`/quan-ly/phong`) | Quản lý | Trung bình | 6C | Nháp |
+| [Quản lý: Phòng](README.md) (`/quan-ly/phong`) | Quản lý | Trung bình | 6C | Hoãn |
 
 ## Mục tiêu kinh doanh
 

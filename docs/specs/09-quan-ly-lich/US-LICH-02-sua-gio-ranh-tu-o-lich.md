@@ -1,8 +1,10 @@
 # US-LICH-02 · Sửa giờ rảnh ngay từ ô lịch
 
+> **Ghi chú rà soát 21/12/2026:** Code đã có sheet sửa giờ rảnh với giờ chọn nhanh 09:00–19:00 (bản cũ ghi sai 08:00–20:00; giờ bắt đầu hợp lệ là 09:00–19:00). Story chỉ còn: bấm một ô lịch thì mở đúng phòng và ngày đó.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Quản lý: Lịch](README.md) (`/quan-ly/lich`) | Quản lý | Trung bình | 6B | Nháp |
+| [Quản lý: Lịch](README.md) (`/quan-ly/lich`) | Quản lý | Trung bình | 6B | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -15,20 +17,19 @@
 | Thời gian mở thêm giờ cho 1 phòng 7 ngày | ≤ 1 phút |
 | Số giờ rảnh buổi tối và cuối tuần mỗi phòng/tuần | ≥ 6 |
 
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
-
 ## User story
 
 Là quản lý, tôi muốn bấm vào một ngày của một phòng để thêm/bớt giờ rảnh ngay, để không phải đi qua trang Lịch rảnh riêng.
 
 ## Mô tả vấn đề (sản phẩm)
 
-Mở thêm giờ cần sang trang `mo-lich` và chọn lại phòng, ngày.
+Sửa giờ rảnh đã làm được trong sheet, nhưng bấm một ô trên lịch chưa mở đúng phòng và ngày đó, quản lý phải chọn lại.
 
 ## Hành vi
 
-- Sheet ngày: danh sách giờ rảnh, lịch đã đặt (tên khách, trạng thái), nút `Thêm giờ` (chọn nhanh 08:00…20:00), xoá giờ chưa có lịch.
+- Sheet ngày: danh sách giờ rảnh, lịch đã đặt (tên khách, trạng thái), nút `Thêm giờ` (chọn nhanh 09:00…19:00, đúng giờ bắt đầu hợp lệ), xoá giờ chưa có lịch (đã có).
 - Nút `Sao chép sang các ngày tới` (7 ngày).
+- **Còn thiếu:** bấm ô của một phòng, một ngày trên lịch thì sheet mở đúng phòng và ngày đó.
 
 ## Tiêu chí chấp nhận
 
@@ -50,6 +51,12 @@ Mở thêm giờ cần sang trang `mo-lich` và chọn lại phòng, ngày.
 - **When** lưu
 - **Then** ô lịch cập nhật ngay và có bản ghi `audit_log`
 
+### AC-LICH-02.4
+
+- **Given** quản lý ở `/quan-ly/lich`
+- **When** bấm ô ngày 20/12 của phòng 203
+- **Then** sheet sửa giờ mở với phòng 203, ngày 20/12/2026; giờ chọn nhanh từ 09:00 tới 19:00
+
 ## Performance
 
 | Chỉ số | Mục tiêu | Cách đo |
@@ -63,6 +70,7 @@ Mở thêm giờ cần sang trang `mo-lich` và chọn lại phòng, ngày.
 | AC-LICH-02.1 | — | Chưa có test |
 | AC-LICH-02.2 | — | Chưa có test |
 | AC-LICH-02.3 | — | Chưa có test |
+| AC-LICH-02.4 | — | Chưa có test |
 
 Đặt mã AC vào tên test, ví dụ `test('AC-LICH-02.1 …')`. Cập nhật cả bảng [truy-vet-ac.md](../truy-vet-ac.md).
 

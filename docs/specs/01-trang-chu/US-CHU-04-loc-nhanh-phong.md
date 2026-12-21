@@ -1,8 +1,10 @@
 # US-CHU-04 · Lọc nhanh phòng
 
+> **Ghi chú rà soát 21/12/2026:** **Bỏ.** Chỉ có 4 phòng, 2 loại bếp, và trang chủ đã chia thành 2 hàng riêng nên không cần bộ lọc.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Trang chủ tòa nhà](README.md) (`/`) | Khách | Trung bình | 6A | Nháp |
+| [Trang chủ tòa nhà](README.md) (`/`) | Khách | Trung bình | 6A | Bỏ |
 
 ## Mục tiêu kinh doanh
 

@@ -1,8 +1,10 @@
 # US-DATLICH-06 · Thông báo lỗi giữ chỗ dễ hiểu
 
+> **Ghi chú rà soát 21/12/2026:** Code đã dịch các mã lỗi sang lời dễ hiểu và chuyển thẳng tới lịch đã có (BR-39). Story chỉ còn: nút `Giữ lại giờ này`; nút gọi/nhắn khi quá muộn để đổi; giữ dữ liệu đã nhập khi mất mạng.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Chọn giờ và đặt lịch xem](README.md) (`/p/[slug]/chon-gio, /dang-nhap, /dat-lich/[id]`) | Khách | Trung bình | 6A | Nháp |
+| [Chọn giờ và đặt lịch xem](README.md) (`/p/[slug]/chon-gio, /dang-nhap, /dat-lich/[id]`) | Khách | Trung bình | 6A | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -14,23 +16,21 @@
 |---|---|
 | Tỉ lệ hết giờ giữ chỗ → giữ lại thành công | ≥ 50% |
 
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
-
 ## User story
 
 Là khách gặp sự cố (hết giờ giữ, giờ bị người khác lấy, quá sát giờ), tôi muốn được nói rõ chuyện gì và làm gì tiếp, để không bỏ cuộc.
 
 ## Mô tả vấn đề (sản phẩm)
 
-Lỗi từ cơ sở dữ liệu (`HOLD_EXPIRED`, `TOO_LATE`…) cần được dịch sang lời dễ hiểu kèm hành động.
+Lỗi từ cơ sở dữ liệu (`HOLD_EXPIRED`, `TOO_LATE`…) đã được dịch sang lời dễ hiểu, nhưng nhiều lỗi chưa kèm hành động tiếp theo: hết giờ giữ phải chọn lại từ đầu, quá sát giờ không có nút gọi, mất mạng thì mất chữ đã nhập.
 
 ## Hành vi
 
-- `HOLD_EXPIRED`: "Hết 15 phút giữ chỗ." Giờ còn trống → nút `Giữ lại giờ này`; đã mất → 3 giờ gần nhất.
+- `HOLD_EXPIRED`: "Hết 15 phút giữ chỗ." **Còn thiếu:** giờ còn trống thì nút `Giữ lại giờ này`; đã mất thì 3 giờ gần nhất.
 - Giờ vừa bị chọn: "Giờ này vừa có người chọn" + 3 giờ gần nhất.
-- `TOO_LATE`: "Còn dưới 2 tiếng tới giờ xem nên không đổi trên web được. Gọi hoặc nhắn quản lý." + nút gọi/nhắn.
-- Đã có lịch phòng này (BR-39): chuyển thẳng tới lịch đó.
-- Mất mạng: giữ dữ liệu đã nhập, nút `Thử lại`.
+- `TOO_LATE`: "Còn dưới 2 tiếng tới giờ xem nên không đổi trên web được. Gọi hoặc nhắn quản lý." **Còn thiếu:** nút gọi và nút nhắn ngay dưới câu.
+- Đã có lịch phòng này (BR-39): chuyển thẳng tới lịch đó (đã có).
+- **Còn thiếu:** mất mạng thì giữ dữ liệu đã nhập, nút `Thử lại`.
 
 ## Tiêu chí chấp nhận
 

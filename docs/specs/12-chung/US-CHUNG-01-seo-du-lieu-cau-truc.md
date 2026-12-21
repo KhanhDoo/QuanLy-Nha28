@@ -1,8 +1,10 @@
 # US-CHUNG-01 · SEO và dữ liệu có cấu trúc
 
+> **Ghi chú rà soát 21/12/2026:** Trang chủ đã có JSON-LD. Làm trước: `noindex` cho `/quan-ly`, `/dang-nhap`; `sitemap.xml`; `robots.txt`. Chưa thêm điểm đánh giá (`AggregateRating`) và `FAQPage`.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Yêu cầu chung toàn site](README.md) (`mọi trang`) | Khách + Quản lý | Trung bình | 6F | Nháp |
+| [Yêu cầu chung toàn site](README.md) (`mọi trang`) | Khách + Quản lý | Trung bình | 6F | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -14,8 +16,6 @@
 |---|---|
 | Phiên từ tìm kiếm Google (không trả tiền) | ≥ 10% tổng phiên trong 3 tháng |
 
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](US-CHUNG-03-do-luong-phieu.md)).
-
 ## User story
 
 Là chủ nhà, tôi muốn người tìm "phòng có bếp Quận 2" trên Google thấy trang Nhà 28, để có khách miễn phí ngoài mạng xã hội.
@@ -26,9 +26,10 @@ Chưa có sitemap, JSON-LD; tiêu đề trang phòng chưa có từ khoá khu v�
 
 ## Hành vi
 
-- Tiêu đề: "Phòng 201 · 25 m² ban công, tách bếp · Bình Trưng, Q2 · Nhà 28"; mô tả ≤ 160 ký tự.
-- JSON-LD: `Apartment` + `Offer` (giá tháng) + `Place` (địa chỉ, toạ độ) + `AggregateRating` chỉ khi có đánh giá thật + `FAQPage` trang chủ.
-- `sitemap.xml`, `robots.txt`; trang quản lý và đăng nhập `noindex`.
+- Làm trước: `noindex` cho trang quản lý (`/quan-ly/...`) và đăng nhập (`/dang-nhap`); `sitemap.xml` gồm `/` và các trang phòng đang bật link; `robots.txt` chặn `/quan-ly`.
+- Tiêu đề trang phòng: "Phòng 201 · 25 m² ban công, tách bếp · Bình Trưng, Q2 · Nhà 28"; mô tả ≤ 160 ký tự.
+- JSON-LD trang phòng: `Apartment` + `Offer` (giá tháng) + `Place` (địa chỉ, toạ độ). Trang chủ đã có JSON-LD.
+- Chưa thêm `AggregateRating` (chưa có đánh giá thật) và `FAQPage` (xem US-CHU-06).
 
 ## Tiêu chí chấp nhận
 
@@ -40,15 +41,21 @@ Chưa có sitemap, JSON-LD; tiêu đề trang phòng chưa có từ khoá khu v�
 
 ### AC-CHUNG-01.2
 
-- **Given** trang `/quan-ly`
+- **Given** trang `/quan-ly` và `/dang-nhap`
 - **When** xem thẻ meta
-- **Then** có `noindex`
+- **Then** cả hai có `noindex`
 
 ### AC-CHUNG-01.3
 
 - **Given** trang `/` và `/p/phong-201`
 - **When** chạy Lighthouse
 - **Then** điểm SEO ≥ 95
+
+### AC-CHUNG-01.4
+
+- **Given** site đã phát hành
+- **When** mở `/sitemap.xml` và `/robots.txt`
+- **Then** sitemap có `/` và các trang phòng đang bật link, không có `/quan-ly`; robots chặn `/quan-ly`
 
 ## Performance
 
@@ -63,6 +70,7 @@ Chưa có sitemap, JSON-LD; tiêu đề trang phòng chưa có từ khoá khu v�
 | AC-CHUNG-01.1 | — | Chưa có test |
 | AC-CHUNG-01.2 | — | Chưa có test |
 | AC-CHUNG-01.3 | — | Chưa có test |
+| AC-CHUNG-01.4 | — | Chưa có test |
 
 Đặt mã AC vào tên test, ví dụ `test('AC-CHUNG-01.1 …')`. Cập nhật cả bảng [truy-vet-ac.md](../truy-vet-ac.md).
 

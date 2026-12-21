@@ -1,8 +1,10 @@
 # US-KHACH-02 · Lưu phòng yêu thích không cần đăng nhập
 
+> **Ghi chú rà soát 21/12/2026:** **Bỏ, giữ bắt đăng nhập khi lưu.** Mỗi lần lưu đang báo cho quản lý một khách quan tâm; lưu ẩn danh sẽ mất tín hiệu này. Danh sách "Phòng đã lưu" đã có.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Tài khoản khách: lịch hẹn, yêu thích, chia sẻ](README.md) (`/lich-hen, /yeu-thich, /tai-khoan`) | Khách | Thấp | 6F | Nháp |
+| [Tài khoản khách: lịch hẹn, yêu thích, chia sẻ](README.md) (`/lich-hen, /yeu-thich, /tai-khoan`) | Khách | Thấp | 6F | Bỏ |
 
 ## Mục tiêu kinh doanh
 

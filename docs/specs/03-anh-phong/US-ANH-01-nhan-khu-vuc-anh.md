@@ -1,8 +1,10 @@
 # US-ANH-01 · Gắn nhãn khu vực và mô tả cho ảnh
 
+> **Ghi chú rà soát 21/12/2026:** **Hoãn.** Làm lại khi có ảnh thật. Khi làm chỉ giữ chú thích ảnh để làm `alt`; bỏ bộ cỡ WebP (upload đã thu ảnh về 2048px).
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Ảnh phòng](README.md) (`/p/[slug] (thư viện) và /p/[slug]/anh`) | Khách + Quản lý | Trung bình | 6C | Nháp |
+| [Ảnh phòng](README.md) (`/p/[slug] (thư viện) và /p/[slug]/anh`) | Khách + Quản lý | Trung bình | 6C | Hoãn |
 
 ## Mục tiêu kinh doanh
 

@@ -1,8 +1,10 @@
 # US-CHU-01 · Thanh tóm tắt nhanh dưới ảnh bìa
 
+> **Ghi chú rà soát 21/12/2026:** Code đã có dòng tóm tắt dưới ảnh bìa (số phòng trống, giá "từ", khu vực). Story chỉ còn: thêm "25 m²"; hết phòng thì ghi "Đã kín phòng" (code đang vẫn hiện "Từ"); ví dụ giá sửa thành 6 tr khi đang ưu đãi.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Trang chủ tòa nhà](README.md) (`/`) | Khách | Cao | 6A | Nháp |
+| [Trang chủ tòa nhà](README.md) (`/`) | Khách | Cao | 6A | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -12,10 +14,8 @@
 
 | Kết quả đo được | Mục tiêu |
 |---|---|
-| Tỉ lệ thoát trang chủ (rời trang trong 10 giây) | giảm 20% so với nền |
+| Lượt mở trang phòng từ trang chủ mỗi tuần | đếm theo tuần (số tuyệt đối) |
 | Tỉ lệ trang chủ → mở trang phòng | ≥ 50% |
-
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
 
 ## User story
 
@@ -23,15 +23,15 @@ Là khách vừa bấm link từ bài đăng, tôi muốn thấy ngay số phòn
 
 ## Mô tả vấn đề (sản phẩm)
 
-Ảnh bìa hiện chỉ có tên tòa nhà và khu vực. Khách phải cuộn xuống tận danh sách phòng mới biết giá, nhiều người thoát trước khi tới đó.
+Dòng tóm tắt dưới ảnh bìa đã có (số phòng trống, giá "từ", khu vực). Còn thiếu hai chỗ: dòng chưa ghi diện tích, và khi không còn phòng trống thì code vẫn hiện "Từ …" thay vì báo đã kín phòng.
 
 ## Hành vi
 
-- Ngay dưới ảnh bìa hiện một dòng: `4 phòng trống · 25 m² · từ 6,5 tr/tháng · Bình Trưng (Q2 cũ)`.
-- Số phòng trống đếm các phòng `status = trong` và `link_enabled = true`.
-- Giá "từ" là giá thấp nhất trong các phòng còn trống. Có ưu đãi đang chạy thì ghi giá sau ưu đãi kèm chữ "3 tháng đầu".
-- Diện tích: nếu mọi phòng cùng diện tích thì ghi một số, khác nhau thì ghi khoảng `22–25 m²`.
-- Hết phòng trống: thay bằng `Đã kín phòng · Để lại số để được báo khi có phòng` (link tới US-PHONG-08).
+- Ngay dưới ảnh bìa hiện một dòng: `4 phòng trống · 25 m² · từ 6 tr/tháng (3 tháng đầu) · Bình Trưng (Q2 cũ)`. Đã có, trừ phần diện tích.
+- Số phòng trống đếm các phòng `status = trong` và `link_enabled = true` (đã có).
+- Giá "từ" là giá thấp nhất trong các phòng còn trống. Đang có ưu đãi thì ghi giá sau ưu đãi kèm chữ "3 tháng đầu": phòng 203 giá 6,5 tr nên ghi "từ 6 tr" (đã có).
+- **Còn thiếu:** diện tích. Mọi phòng cùng diện tích thì ghi một số (`25 m²`), khác nhau thì ghi khoảng `22–25 m²`.
+- **Còn thiếu:** hết phòng trống thì thay cả dòng bằng `Đã kín phòng · Để lại số để được báo khi có phòng` (link tới US-PHONG-08), không còn chữ "Từ".
 
 ## Tiêu chí chấp nhận
 
