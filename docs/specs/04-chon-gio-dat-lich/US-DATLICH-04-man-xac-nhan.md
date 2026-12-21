@@ -1,6 +1,8 @@
 # US-DATLICH-04 · Màn xác nhận có dự định ở và chính sách huỷ
 
 > **Ghi chú rà soát 21/12/2026:** Code đã có đồng hồ giữ chỗ, khối giờ hẹn, thẻ phòng và chính sách đổi/huỷ. Story chỉ còn: báo "Lịch của bạn cần chủ nhà xác nhận" ngay trên màn xác nhận (BR-26); lỗi SĐT hiện đúng dưới ô. Số người, trẻ em, ngày muốn vào ở ghi trong ô ghi chú, không thêm cột vào `bookings`; bỏ AC-DATLICH-04.3 (cảnh báo khi nhập 3 người lớn, cần trường riêng).
+>
+> **Cập nhật sau PR 37:** form xác nhận đã bỏ ô Số người đi xem.
 
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|

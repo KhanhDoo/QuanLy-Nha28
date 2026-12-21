@@ -35,8 +35,3 @@ export function amenityIcon(label: string): string {
   ];
   return rules.find(([r]) => r.test(s))?.[1] ?? 'check';
 }
-
-/** Ước tính tiền một tháng: tiền phòng + dịch vụ + nước theo người + điện theo số kWh. */
-export function monthlyEstimate(o: { rent: number; service: number; waterPerPerson: number; kwhPrice: number; people: number; kwh: number }) {
-  return o.rent + o.service + o.waterPerPerson * o.people + o.kwhPrice * o.kwh;
-}

@@ -1,6 +1,8 @@
 # US-PHONG-04 · Chi phí hằng tháng và ước tính tháng đầu
 
 > **Ghi chú rà soát 21/12/2026:** Code đã có bảng đơn giá và công cụ ước tính tháng đầu. AC-PHONG-04.2 chọn cách code đang làm: phòng chưa nhập giá điện thì ẩn công cụ ước tính, chỉ hiện bảng đơn giá. Việc còn lại: viết test theo mã AC rồi đánh `Xong`.
+>
+> **Cập nhật sau PR 37:** chủ nhà đã bỏ khối "Ước tính cho bạn" trên trang phòng, chỉ giữ bảng chi phí. Phần ước tính tháng đầu (AC-PHONG-04.1, 04.2) không còn làm; story chỉ còn bảng chi phí.
 
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|

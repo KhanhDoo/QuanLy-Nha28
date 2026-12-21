@@ -41,10 +41,6 @@ export function ConfirmForm({ bookingId, name, phone, phoneLocked, today, remind
           Quản lý gọi số này để xác nhận và nhắc lịch.
         </p>
       </div>
-      <div className="bk-field">
-        <label htmlFor="viewers">Số người đi xem</label>
-        <select id="viewers" name="viewers" defaultValue="1"><option value="1">1 người</option><option value="2">2 người</option><option value="3">3 người</option></select>
-      </div>
       <div className="bk-pair">
         <div className="bk-field">
           <label htmlFor="adults">Người lớn sẽ ở</label>

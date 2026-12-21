@@ -79,7 +79,7 @@ Tổng: **175 AC** (rà soát 21/12/2026: bỏ các AC đã gạch khỏi story)
 | AC-ANH-04.4 | [US-ANH-04](03-anh-phong/US-ANH-04-xem-anh-toan-man-hinh.md) | chuyển ảnh được | — | Chưa có test |
 | AC-ANH-04.5 | [US-ANH-04](03-anh-phong/US-ANH-04-xem-anh-toan-man-hinh.md) | xem toàn màn hình mở tại ảnh thứ 3 | — | Chưa có test |
 | AC-DATLICH-01.2 | [US-DATLICH-01](04-chon-gio-dat-lich/US-DATLICH-01-chon-gio-tren-trang-phong.md) | tạo giữ chỗ 15 phút và chuyển tới màn xác nhận | — | Chưa có test |
-| AC-DATLICH-01.3 | [US-DATLICH-01](04-chon-gio-dat-lich/US-DATLICH-01-chon-gio-tren-trang-phong.md) | quay về đúng giờ đã chọn, bấm một lần là giữ và tới màn xác nhận | `tests/pick-return.test.ts` | Có test, xanh |
+| AC-DATLICH-01.3 | [US-DATLICH-01](04-chon-gio-dat-lich/US-DATLICH-01-chon-gio-tren-trang-phong.md) | tự giữ giờ 17:00 và tới màn xác nhận | `tests/pending-hold.test.ts` | Có test một phần |
 | AC-DATLICH-01.4 | [US-DATLICH-01](04-chon-gio-dat-lich/US-DATLICH-01-chon-gio-tren-trang-phong.md) | thấy "Giờ này vừa có người chọn" và 3 giờ gần nhất | — | Chưa có test |
 | AC-DATLICH-01.5 | [US-DATLICH-01](04-chon-gio-dat-lich/US-DATLICH-01-chon-gio-tren-trang-phong.md) | đọc "Thứ 6, 19 tháng 12, 4 giờ trống" | — | Chưa có test |
 | AC-DATLICH-01.6 | [US-DATLICH-01](04-chon-gio-dat-lich/US-DATLICH-01-chon-gio-tren-trang-phong.md) | thấy dải ngày và các giờ trống, không bị chuyển sang `/dang-nhap` | — | Chưa có test |

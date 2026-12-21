@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { bookingNote } from '@/lib/booking/note';
 import { nearbySlots } from '@/lib/booking/nearby';
 import type { SlotView } from '@/lib/booking/queries';
-import { promoActive, promoPrice, amenityIcon, monthlyEstimate } from '@/lib/house';
+import { promoActive, promoPrice, amenityIcon } from '@/lib/house';
 
 const f = (o: Record<string, string>) => ({ get: (k: string) => o[k] ?? null });
 
 describe('bookingNote', () => {
-  it('gộp số người, ngày dọn vào và ghi chú', () => {
+  it('gộp người ở, ngày dọn vào và ghi chú; bỏ ô số người đi xem cũ', () => {
     expect(bookingNote(f({ viewers: '2', adults: '2', kids: '1', move_in: '05/01/2027', note: 'Có chỗ để xe?' })))
-      .toBe('Đi xem: 2 người · Sẽ ở: 2 người lớn, 1 trẻ em · Dọn vào: 05/01/2027\nCó chỗ để xe?');
+      .toBe('Sẽ ở: 2 người lớn, 1 trẻ em · Dọn vào: 05/01/2027\nCó chỗ để xe?');
   });
   it('bỏ qua ô trống và giá trị lạ', () => {
     expect(bookingNote(f({ note: '  ' }))).toBe('');
@@ -41,6 +41,5 @@ describe('ưu đãi và ước tính', () => {
     expect(amenityIcon('Tủ lạnh')).toBe('fridge');
     expect(amenityIcon('Tủ đồ gỗ')).toBe('wardrobe');
     expect(amenityIcon('Máy giặt chung')).toBe('washer');
-    expect(monthlyEstimate({ rent: 7_000_000, service: 100_000, waterPerPerson: 100_000, kwhPrice: 3_500, people: 2, kwh: 200 })).toBe(7_000_000 + 100_000 + 200_000 + 700_000);
   });
 });

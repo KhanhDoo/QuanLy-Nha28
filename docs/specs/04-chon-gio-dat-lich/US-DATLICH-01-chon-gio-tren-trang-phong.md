@@ -1,6 +1,8 @@
 # US-DATLICH-01 · Xem và chọn giờ trước, đăng nhập khi giữ giờ
 
 > **Ghi chú rà soát 21/12/2026:** Đã chốt 21/12/2026 (câu hỏi 3): làm lại như bản 1.0, khách xem và chọn giờ không cần đăng nhập; chỉ đăng nhập (để lấy số điện thoại liên lạc) khi bấm giữ giờ. Làm sớm nhất. Sáu nút giờ ngay trên trang phòng để sau; bỏ AC-DATLICH-01.1 cũ (6 nút giờ trên trang phòng).
+>
+> **Cập nhật sau PR 37:** AC-DATLICH-01.3 đã làm: bấm giờ khi chưa đăng nhập thì nhớ giờ trong cookie (chỉ form POST đặt được), đăng nhập xong về `/p/[slug]/chon-gio/giu` để tự giữ đúng giờ đó.
 
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
@@ -45,7 +47,7 @@ Hiện mở trang chọn giờ là bị bắt đăng nhập ngay (`app/p/[slug]/
 
 - **Given** khách chưa đăng nhập chọn giờ 17:00 và bấm giữ
 - **When** đăng nhập xong
-- **Then** quay về trang chọn giờ, giờ 17:00 đã chọn sẵn với nút "Giữ giờ này 15 phút"; bấm một lần là giữ giờ và tới màn xác nhận (không tự giữ bằng đường dẫn, để tránh giữ giờ ngoài ý muốn)
+- **Then** tự giữ giờ 17:00 và tới màn xác nhận
 
 ### AC-DATLICH-01.4
 
@@ -77,7 +79,7 @@ Hiện mở trang chọn giờ là bị bắt đăng nhập ngay (`app/p/[slug]/
 | AC | Test | Trạng thái |
 |---|---|---|
 | AC-DATLICH-01.2 | — | Chưa có test |
-| AC-DATLICH-01.3 | `tests/pick-return.test.ts` | Có test, xanh |
+| AC-DATLICH-01.3 | `tests/pending-hold.test.ts` (nhớ giờ qua đăng nhập) + bấm thử tay | Có test một phần |
 | AC-DATLICH-01.4 | — | Chưa có test |
 | AC-DATLICH-01.5 | — | Chưa có test |
 | AC-DATLICH-01.6 | — | Chưa có test |

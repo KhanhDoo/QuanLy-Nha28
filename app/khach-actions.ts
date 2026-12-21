@@ -7,13 +7,14 @@ import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { siteUrl } from '@/lib/env';
 import { requireCustomer } from '@/lib/auth/customer';
 import { safeNextPath } from '@/lib/safe-redirect';
-import { pickReturnPath } from '@/lib/booking/pick-return';
 import { bookingErrorCode, bookingErrorMessage } from '@/lib/booking/errors';
 import { inBackground } from '@/lib/notify/background';
 import { bookingEvent, forwardCustomerMessage } from '@/lib/notify/events';
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { COOKIE_FIRST, COOKIE_LAST, parseTouch } from '@/lib/attribution';
+import { holdAndNext } from '@/lib/booking/hold';
+import { PENDING_HOLD_COOKIE, PENDING_HOLD_MAX_AGE, encodePendingHold, resumePath } from '@/lib/booking/pending-hold';
 
 export type FormState = { error?: string; ok?: boolean };
 
@@ -54,12 +55,12 @@ export async function holdSlot(form: FormData) {
   const slug = String(form.get('slug'));
   const slotId = String(form.get('slot_id'));
   const day = String(form.get('ngay') ?? '');
-  const back = `/p/${encodeURIComponent(slug)}/chon-gio${day ? `?ngay=${day}` : ''}`;
-  // Khách chưa đăng nhập (hoặc thiếu SĐT/họ tên): đăng nhập xong quay về đúng giờ đã chọn, bấm một lần là giữ (AC-DATLICH-01.3).
-  const c = await requireCustomer(pickReturnPath(slug, day, slotId));
-  const { data, error } = await createSupabaseAdmin().rpc('hold_slot', { p_customer: c.id, p_slot: slotId });
-  if (error) redirect(`${back}${day ? '&' : '?'}loi=${bookingErrorCode(error.message)}`);
-  redirect(`/dat-lich/${data}`);
+  // Nhớ giờ vừa bấm: nếu khách phải đăng nhập (hoặc điền số điện thoại) trước, quay lại sẽ tự giữ đúng giờ này.
+  const jar = cookies();
+  jar.set(PENDING_HOLD_COOKIE, encodePendingHold({ slug, slotId, day }), { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: PENDING_HOLD_MAX_AGE, path: '/' });
+  const c = await requireCustomer(resumePath(slug));
+  jar.delete(PENDING_HOLD_COOKIE);
+  redirect(await holdAndNext(c.id, slug, slotId, day));
 }
 
 /** Ghi nguồn khách (cookie do trình duyệt đặt khi vào trang) vào lịch hẹn và hồ sơ khách. Lỗi thì bỏ qua: không cản việc đặt lịch. */
