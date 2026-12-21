@@ -16,7 +16,8 @@ function authorized(req: NextRequest) {
 async function handle(req: NextRequest) {
   if (!authorized(req)) return NextResponse.json({ ok: false }, { status: 401 });
   const result = await runTick(new Date());
-  return NextResponse.json({ ok: true, ...result });
+  const ok = !Array.isArray(result.errors) || result.errors.length === 0;
+  return NextResponse.json({ ok, ...result }, { status: ok ? 200 : 500 });
 }
 export const GET = handle;
 export const POST = handle;

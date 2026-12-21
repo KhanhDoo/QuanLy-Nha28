@@ -32,14 +32,19 @@ const COLS = 'id, starts_at, call_result, room:rooms(id, name, address, map_url,
 export async function runTick(now: Date) {
   const db = createSupabaseAdmin();
   const out: Record<string, unknown> = {};
+  // Lỗi của từng bước: có lỗi thì /api/cron/tick trả 500 để pg_net và lượt kiểm tra sáng thấy được.
+  const errors: string[] = [];
+  const fail = (step: string, e: { message: string } | null) => { if (e) { errors.push(`${step}: ${e.message}`); console.error('[cron]', step, e.message); } };
 
   // 1) Nhả giữ chỗ, tự ghi vắng mặt, xoá dữ liệu cũ (trong cơ sở dữ liệu).
   const m = await db.rpc('run_maintenance', { p_now: now.toISOString() });
+  fail('maintenance', m.error);
   out.maintenance = m.error ? m.error.message : m.data;
 
   // 2) Nhắc quản lý gọi khách trước giờ xem ~1 giờ (QL-12).
-  const { data: toCall } = await db.from('bookings').select(COLS).in('status', ['confirmed', 'room_held']).is('staff_reminded_at', null)
+  const { data: toCall, error: callErr } = await db.from('bookings').select(COLS).in('status', ['confirmed', 'room_held']).is('staff_reminded_at', null)
     .gt('starts_at', now.toISOString()).lte('starts_at', new Date(now.getTime() + 75 * 60_000).toISOString());
+  fail('call_reminders', callErr);
   let called = 0;
   for (const b of (toCall ?? []) as unknown as Row[]) {
     if (b.call_result !== 'confirmed') {
@@ -52,9 +57,10 @@ export async function runTick(now: Date) {
   out.call_reminders = called;
 
   // 3) Email nhắc lịch cho khách (trong vòng 18 giờ tới, không nhắc lịch vừa đặt dưới 2 giờ).
-  const { data: toRemind } = await db.from('bookings').select(COLS).in('status', ['confirmed', 'room_held']).is('customer_reminded_at', null)
+  const { data: toRemind, error: remindErr } = await db.from('bookings').select(COLS).in('status', ['confirmed', 'room_held']).is('customer_reminded_at', null)
     .gt('starts_at', new Date(now.getTime() + 60 * 60_000).toISOString()).lte('starts_at', new Date(now.getTime() + 18 * 3600_000).toISOString())
     .lte('created_at', new Date(now.getTime() - 2 * 3600_000).toISOString()).limit(50);
+  fail('customer_reminders', remindErr);
   let reminded = 0;
   const mailer = createEmailSender();
   for (const b of (toRemind ?? []) as unknown as Row[]) {
@@ -70,6 +76,7 @@ export async function runTick(now: Date) {
   // 3b) Lịch chờ chủ nhà xác nhận (BR-26): nhắc trước hạn 1 giờ; quá hạn thì tự huỷ và báo khách.
   const { data: pending, error: pendErr } = await db.from('bookings').select('id, created_at, starts_at, approval_reminded_at, room:rooms(id, name), customer:customers(full_name, phone)')
     .eq('needs_owner_approval', true).in('status', ['confirmed', 'room_held']).gt('starts_at', now.toISOString()).limit(100);
+  fail('approvals', pendErr);
   let timedOut = 0, approvalReminders = 0;
   for (const b of (pendErr ? [] : pending ?? []) as unknown as { id: string; created_at: string; starts_at: string; approval_reminded_at: string | null; room: { id: string; name: string }; customer: { full_name: string | null; phone: string | null } }[]) {
     const dl = approvalDeadline(new Date(b.created_at), new Date(b.starts_at));
@@ -121,6 +128,7 @@ export async function runTick(now: Date) {
     out.weekly_reminder = true;
   }
 
+  if (errors.length) out.errors = errors;
   await setMeta('last_cron_tick', now.toISOString());
   await setMeta('last_cron_result', JSON.stringify(out).slice(0, 1000));
   return out;
