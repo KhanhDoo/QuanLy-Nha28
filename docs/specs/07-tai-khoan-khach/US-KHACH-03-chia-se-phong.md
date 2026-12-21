@@ -1,8 +1,10 @@
 # US-KHACH-03 · Chia sẻ phòng cho người ở cùng
 
+> **Ghi chú rà soát 21/12/2026:** Phạm vi gọn: chỉ thêm `utm_source=share` vào link chia sẻ (sửa 1 dòng) để báo cáo Nguồn khách ghi "Khách chia sẻ". Hoãn sheet chia sẻ trên máy tính; bỏ AC-KHACH-03.1.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Tài khoản khách: lịch hẹn, yêu thích, chia sẻ](README.md) (`/lich-hen, /yeu-thich, /tai-khoan`) | Khách | Thấp | 6F | Nháp |
+| [Tài khoản khách: lịch hẹn, yêu thích, chia sẻ](README.md) (`/lich-hen, /yeu-thich, /tai-khoan`) | Khách | Thấp | 6F | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -12,9 +14,7 @@
 
 | Kết quả đo được | Mục tiêu |
 |---|---|
-| Số phiên mới từ `utm_source=share` | ≥ 10% tổng phiên |
-
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
+| Lịch xem có nguồn "Khách chia sẻ" mỗi tuần | đếm theo tuần (báo cáo Nguồn khách) |
 
 ## User story
 
@@ -22,27 +22,28 @@ Là khách, tôi muốn gửi phòng cho vợ/chồng hoặc bạn ở cùng qua
 
 ## Mô tả vấn đề (sản phẩm)
 
-Nút chia sẻ hiện dùng Web Share; trên máy tính không có lựa chọn.
+Nút chia sẻ đã dùng Web Share, nhưng link gửi đi không có nguồn, nên người nhận đặt lịch thì báo cáo Nguồn khách ghi "Trực tiếp".
 
 ## Hành vi
 
 - Điện thoại: Web Share API (đã có).
-- Máy tính: sheet Sao chép link, Zalo, Messenger, Telegram.
-- Link chia sẻ thêm `utm_source=share`.
+- Link chia sẻ thêm `utm_source=share`, ví dụ `quanly-nha28.vercel.app/p/phong-201?utm_source=share`. Khách không thấy gì khác.
+- Báo cáo Nguồn khách ghi nguồn này là "Khách chia sẻ".
+- Hoãn: sheet Sao chép link, Zalo, Messenger, Telegram trên máy tính.
 
 ## Tiêu chí chấp nhận
-
-### AC-KHACH-03.1
-
-- **Given** khách trên máy tính
-- **When** bấm `Chia sẻ`
-- **Then** sheet có Sao chép link, Zalo, Messenger, Telegram
 
 ### AC-KHACH-03.2
 
 - **Given** link được sao chép
 - **When** kiểm tra URL
 - **Then** có `utm_source=share`
+
+### AC-KHACH-03.3
+
+- **Given** người nhận mở link có `utm_source=share` và đặt lịch
+- **When** chủ nhà mở báo cáo Nguồn khách
+- **Then** lịch đó nằm ở nguồn "Khách chia sẻ"
 
 ## Performance
 
@@ -54,8 +55,8 @@ Nút chia sẻ hiện dùng Web Share; trên máy tính không có lựa chọn.
 
 | AC | Test | Trạng thái |
 |---|---|---|
-| AC-KHACH-03.1 | — | Chưa có test |
 | AC-KHACH-03.2 | — | Chưa có test |
+| AC-KHACH-03.3 | — | Chưa có test |
 
 Đặt mã AC vào tên test, ví dụ `test('AC-KHACH-03.1 …')`. Cập nhật cả bảng [truy-vet-ac.md](../truy-vet-ac.md).
 

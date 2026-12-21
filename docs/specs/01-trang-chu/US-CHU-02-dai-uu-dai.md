@@ -1,8 +1,10 @@
 # US-CHU-02 · Dải ưu đãi có hạn
 
+> **Ghi chú rà soát 21/12/2026:** Code đã có dải ưu đãi, lấy từ hằng số `PROMO` trong `lib/house.ts`, tự ẩn sau 23:59 ngày 15/1/2027. Bỏ bảng `promotions` và AC-CHU-02.3 (ưu đãi riêng từng phòng). Việc còn lại: viết test theo mã AC rồi đánh `Xong`.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Trang chủ tòa nhà](README.md) (`/`) | Khách | Cao | 6A | Nháp |
+| [Trang chủ tòa nhà](README.md) (`/`) | Khách | Cao | 6A | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -15,8 +17,6 @@
 | Số khách đặt cọc trước 15/1/2027 | 4/4 phòng |
 | Tỉ lệ khách nhắc tới ưu đãi khi xem phòng | ≥ 50% (quản lý hỏi và ghi) |
 
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
-
 ## User story
 
 Là chủ nhà, tôi muốn hiện ưu đãi (giảm 500k/tháng trong 3 tháng đầu cho khách cọc trước 15/1/2027) trên web, để khách thấy lý do đặt sớm và nội dung khớp với bài đăng.
@@ -27,7 +27,7 @@ Là chủ nhà, tôi muốn hiện ưu đãi (giảm 500k/tháng trong 3 tháng 
 
 ## Hành vi
 
-- Chủ nhà tạo ưu đãi trong trang quản lý: số tiền giảm/tháng, số tháng áp dụng, hạn cọc, áp dụng cho cả tòa hoặc từng phòng (xem US-QLPHONG-02).
+- Ưu đãi là hằng số `PROMO` trong `lib/house.ts` (số tiền giảm/tháng, số tháng áp dụng, hạn cọc), áp dụng cả tòa. Đổi ưu đãi thì sửa hằng số; không làm bảng `promotions`.
 - Trang chủ hiện dải ngang dưới thanh tóm tắt: `Giảm 500.000 ₫/tháng trong 3 tháng đầu · cọc trước 15/1/2027`.
 - Bấm dải mở sheet điều kiện chi tiết.
 - Qua 23:59 ngày hết hạn (giờ Việt Nam) dải tự ẩn, không cần ai tắt.
@@ -46,12 +46,6 @@ Là chủ nhà, tôi muốn hiện ưu đãi (giảm 500k/tháng trong 3 tháng 
 - **When** khách mở bất kỳ trang nào lúc 00:00 ngày 16/1/2027 (giờ Việt Nam)
 - **Then** không còn dải hay giá ưu đãi
 
-### AC-CHU-02.3
-
-- **Given** ưu đãi chỉ áp dụng phòng 201
-- **When** khách mở `/`
-- **Then** dải ghi "Ưu đãi cho phòng 201" thay vì cả tòa
-
 ### AC-CHU-02.4
 
 - **Given** dải ưu đãi đang hiện
@@ -67,7 +61,7 @@ Là chủ nhà, tôi muốn hiện ưu đãi (giảm 500k/tháng trong 3 tháng 
 
 ## Dữ liệu
 
-- Bảng mới `promotions` (xem specs/README.md mục Dữ liệu).
+- Không thêm bảng. Ưu đãi lấy từ `PROMO` trong `lib/house.ts`.
 
 ## Truy vết test
 
@@ -75,7 +69,6 @@ Là chủ nhà, tôi muốn hiện ưu đãi (giảm 500k/tháng trong 3 tháng 
 |---|---|---|
 | AC-CHU-02.1 | — | Chưa có test |
 | AC-CHU-02.2 | — | Chưa có test |
-| AC-CHU-02.3 | — | Chưa có test |
 | AC-CHU-02.4 | — | Chưa có test |
 
 Đặt mã AC vào tên test, ví dụ `test('AC-CHU-02.1 …')`. Cập nhật cả bảng [truy-vet-ac.md](../truy-vet-ac.md).

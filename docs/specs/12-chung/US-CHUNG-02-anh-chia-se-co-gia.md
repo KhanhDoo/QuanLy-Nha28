@@ -1,8 +1,10 @@
 # US-CHUNG-02 · Ảnh xem trước khi chia sẻ có giá và trạng thái
 
+> **Ghi chú rà soát 21/12/2026:** Tiêu đề chia sẻ đã có giá. Story chỉ còn: đưa giá và trạng thái phòng vào khoá cache ảnh xem trước; chỉ số đổi sang lượt vào từ Zalo/Messenger.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Yêu cầu chung toàn site](README.md) (`mọi trang`) | Khách + Quản lý | Thấp | 6F | Nháp |
+| [Yêu cầu chung toàn site](README.md) (`mọi trang`) | Khách + Quản lý | Thấp | 6F | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -12,9 +14,7 @@
 
 | Kết quả đo được | Mục tiêu |
 |---|---|
-| Tỉ lệ bấm link chia sẻ | tăng 20% so với nền |
-
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](US-CHUNG-03-do-luong-phieu.md)).
+| Lượt vào trang từ Zalo/Messenger mỗi tuần | đếm theo tuần (nguồn khách, referrer) |
 
 ## User story
 
@@ -27,7 +27,7 @@ Là khách gửi link qua Zalo/Messenger, tôi muốn ảnh xem trước có gi�
 ## Hành vi
 
 - Thêm dải dưới ảnh: tên phòng, giá (ưu đãi), "Còn trống" / "Đã thuê".
-- Đổi giá/trạng thái thì `?v=` đổi để xoá cache.
+- Khoá cache ảnh (`?v=`) tính từ giá, giá ưu đãi và trạng thái phòng; đổi một trong số đó thì link ảnh đổi, Zalo/Facebook lấy ảnh mới.
 
 ## Tiêu chí chấp nhận
 
@@ -36,6 +36,12 @@ Là khách gửi link qua Zalo/Messenger, tôi muốn ảnh xem trước có gi�
 - **Given** chủ nhà đổi giá phòng 201
 - **When** dán link vào Facebook Sharing Debugger
 - **Then** ảnh xem trước có giá mới
+
+### AC-CHUNG-02.2
+
+- **Given** phòng 201 chuyển từ `trong` sang `da_thue`
+- **When** xem thẻ `og:image` của trang phòng
+- **Then** giá trị `v=` trong link ảnh khác trước
 
 ## Performance
 
@@ -49,6 +55,7 @@ Là khách gửi link qua Zalo/Messenger, tôi muốn ảnh xem trước có gi�
 | AC | Test | Trạng thái |
 |---|---|---|
 | AC-CHUNG-02.1 | — | Chưa có test |
+| AC-CHUNG-02.2 | — | Chưa có test |
 
 Đặt mã AC vào tên test, ví dụ `test('AC-CHUNG-02.1 …')`. Cập nhật cả bảng [truy-vet-ac.md](../truy-vet-ac.md).
 

@@ -1,8 +1,12 @@
 # US-PHONG-04 · Chi phí hằng tháng và ước tính tháng đầu
 
+> **Ghi chú rà soát 21/12/2026:** Code đã có bảng đơn giá và công cụ ước tính tháng đầu. AC-PHONG-04.2 chọn cách code đang làm: phòng chưa nhập giá điện thì ẩn công cụ ước tính, chỉ hiện bảng đơn giá. Việc còn lại: viết test theo mã AC rồi đánh `Xong`.
+>
+> **Cập nhật sau PR 37:** chủ nhà đã bỏ khối "Ước tính cho bạn" trên trang phòng, chỉ giữ bảng chi phí. Phần ước tính tháng đầu (AC-PHONG-04.1, 04.2) không còn làm; story chỉ còn bảng chi phí.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Trang phòng](README.md) (`/p/[slug]`) | Khách | Cao | 6A | Nháp |
+| [Trang phòng](README.md) (`/p/[slug]`) | Khách | Cao | 6A | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -12,10 +16,8 @@
 
 | Kết quả đo được | Mục tiêu |
 |---|---|
-| Tỉ lệ đã xem → đặt cọc | ≥ 40% |
-| Khách thích phòng nhưng không cọc vì tiền | giảm 50% so với nền |
-
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
+| Tỉ lệ khách đặt cọc / khách đã xem | ≥ 40% |
+| Khách thích phòng nhưng không cọc vì tiền | đếm theo tuần (quản lý ghi khi ghi kết quả xem) |
 
 ## User story
 
@@ -31,6 +33,7 @@ Bảng chi phí hiện liệt kê đơn giá (điện 3.500đ/số, nước 100k
 - Công cụ ước tính: chọn số người (1–3) và mức dùng điện (Ít ~100 số / Vừa ~200 số / Nhiều ~300 số).
 - Kết quả hai dòng: **Tháng đầu** = cọc + tiền thuê tháng 1 (giá ưu đãi nếu có) + dịch vụ + nước + điện ước tính; **Hằng tháng** = thuê + dịch vụ + nước + điện. Có ưu đãi thì thêm dòng "Từ tháng 4".
 - Ghi chú dưới: "Ước tính. Tiền điện tính theo đồng hồ thực tế."
+- Phòng chưa nhập đơn giá điện: ẩn công cụ ước tính, chỉ hiện bảng đơn giá (không tính điện bằng 0).
 
 ## Tiêu chí chấp nhận
 
@@ -43,8 +46,8 @@ Bảng chi phí hiện liệt kê đơn giá (điện 3.500đ/số, nước 100k
 ### AC-PHONG-04.2
 
 - **Given** phòng chưa nhập đơn giá điện
-- **When** khách dùng công cụ
-- **Then** kết quả ghi "chưa gồm điện" thay vì tính điện bằng 0
+- **When** khách mở trang phòng
+- **Then** không hiện công cụ ước tính, chỉ hiện bảng đơn giá; không có con số tính điện bằng 0
 
 ### AC-PHONG-04.3
 

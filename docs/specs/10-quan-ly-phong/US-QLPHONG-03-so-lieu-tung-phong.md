@@ -1,8 +1,10 @@
 # US-QLPHONG-03 · Số liệu từng phòng
 
+> **Ghi chú rà soát 21/12/2026:** **Bỏ.** Xem số liệu từng phòng trong PostHog, không cần code.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Quản lý: Phòng](README.md) (`/quan-ly/phong`) | Quản lý | Thấp | 6F | Nháp |
+| [Quản lý: Phòng](README.md) (`/quan-ly/phong`) | Quản lý | Thấp | 6F | Bỏ |
 
 ## Mục tiêu kinh doanh
 

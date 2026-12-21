@@ -1,8 +1,10 @@
 # US-DANHGIA-01 · Mời và viết đánh giá buổi xem
 
+> **Ghi chú rà soát 21/12/2026:** **Hoãn.** Làm lại khi có ≥ 10 buổi xem thật. Chưa có khách xem; chỉ tiêu "≥ 5 đánh giá trước 31/1" khó đạt. Khi làm thì gộp đánh giá cả tòa.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Đánh giá](README.md) (`/p/[slug] (mục đánh giá), /danh-gia/[bookingId]`) | Khách + Quản lý | Trung bình | 6E | Nháp |
+| [Đánh giá](README.md) (`/p/[slug] (mục đánh giá), /danh-gia/[bookingId]`) | Khách + Quản lý | Trung bình | 6E | Hoãn |
 
 ## Mục tiêu kinh doanh
 

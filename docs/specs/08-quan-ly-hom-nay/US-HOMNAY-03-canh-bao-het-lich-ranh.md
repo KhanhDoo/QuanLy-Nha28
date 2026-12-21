@@ -1,8 +1,10 @@
 # US-HOMNAY-03 · Cảnh báo phòng sắp hết lịch rảnh
 
+> **Ghi chú rà soát 21/12/2026:** Code đã có cảnh báo phòng sắp hết lịch rảnh với ngưỡng 7 ngày. Giữ ngưỡng 7 ngày như code (bản cũ ghi 3 ngày, yếu hơn cửa sổ đặt lịch 7 ngày); bỏ AC-HOMNAY-03.3 (đổi ngưỡng trong cài đặt). Story chỉ còn: nút "Mở thêm" đi đúng trang mở lịch của phòng đó.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Quản lý: Hôm nay](README.md) (`/quan-ly (tab đầu)`) | Quản lý | Cao | 6B | Nháp |
+| [Quản lý: Việc cần làm](README.md) (`/quan-ly (tab đầu)`) | Quản lý | Cao | 6B | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -15,11 +17,9 @@
 | Số ngày một phòng trống không có giờ rảnh 7 ngày tới | 0 ngày |
 | Lượt xem trang phòng gặp "Chưa mở giờ xem" | 0 |
 
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
-
 ## User story
 
-Là quản lý, tôi muốn được báo khi một phòng còn trống mà chỉ mở giờ xem tới 1–2 ngày nữa, để mở thêm kịp, không để khách vào web thấy hết giờ.
+Là quản lý, tôi muốn được báo khi một phòng còn trống mà chưa mở đủ giờ xem cho 7 ngày tới, để mở thêm kịp, không để khách vào web thấy hết giờ.
 
 ## Mô tả vấn đề (sản phẩm)
 
@@ -27,8 +27,9 @@ Phòng còn trống nhưng hết giờ rảnh là mất khách âm thầm; quả
 
 ## Hành vi
 
-- Với mỗi phòng `trong` và link bật: tính ngày cuối có giờ rảnh.
-- Còn < 3 ngày: thẻ cảnh báo "Phòng 203 chỉ mở lịch tới 19/12 (còn 2 ngày)" + nút `Mở thêm` (tới trang mở lịch của phòng đó).
+- Với mỗi phòng `trong` và link bật: tính ngày cuối có giờ rảnh (đã có).
+- Ngày cuối có giờ rảnh cách hôm nay dưới 7 ngày (bằng cửa sổ đặt lịch): thẻ cảnh báo "Phòng 203 chỉ mở lịch tới 19/12 (còn 2 ngày)" + nút `Mở thêm`.
+- **Còn thiếu:** `Mở thêm` mở trang mở lịch (`/quan-ly/lich/mo-lich`) đã chọn sẵn đúng phòng đó.
 - Không còn giờ nào: mức đỏ "Phòng 203 không còn giờ xem".
 - Tóm tắt buổi sáng qua Telegram (đã có) thêm dòng cảnh báo này.
 
@@ -37,26 +38,26 @@ Phòng còn trống nhưng hết giờ rảnh là mất khách âm thầm; quả
 ### AC-HOMNAY-03.1
 
 - **Given** phòng 203 `trong`, giờ rảnh cuối là 2 ngày tới
-- **When** quản lý mở Hôm nay
+- **When** quản lý mở Việc cần làm
 - **Then** thấy "Phòng 203 chỉ mở lịch tới … (còn 2 ngày)" và nút `Mở thêm`
 
 ### AC-HOMNAY-03.2
 
 - **Given** phòng 201 `da_thue` không có giờ rảnh
-- **When** quản lý mở Hôm nay
+- **When** quản lý mở Việc cần làm
 - **Then** không có cảnh báo cho phòng 201
-
-### AC-HOMNAY-03.3
-
-- **Given** chủ nhà đổi ngưỡng sang 5 ngày
-- **When** lưu cài đặt
-- **Then** cảnh báo dùng ngưỡng 5 ngày
 
 ### AC-HOMNAY-03.4
 
 - **Given** phòng có cảnh báo
 - **When** tóm tắt buổi sáng Telegram gửi
 - **Then** có dòng cảnh báo phòng đó
+
+### AC-HOMNAY-03.5
+
+- **Given** thẻ cảnh báo phòng 203 đang hiện
+- **When** quản lý bấm `Mở thêm`
+- **Then** trang mở lịch mở ra với phòng 203 đã chọn sẵn
 
 ## Performance
 
@@ -70,8 +71,8 @@ Phòng còn trống nhưng hết giờ rảnh là mất khách âm thầm; quả
 |---|---|---|
 | AC-HOMNAY-03.1 | — | Chưa có test |
 | AC-HOMNAY-03.2 | — | Chưa có test |
-| AC-HOMNAY-03.3 | — | Chưa có test |
 | AC-HOMNAY-03.4 | — | Chưa có test |
+| AC-HOMNAY-03.5 | — | Chưa có test |
 
 Đặt mã AC vào tên test, ví dụ `test('AC-HOMNAY-03.1 …')`. Cập nhật cả bảng [truy-vet-ac.md](../truy-vet-ac.md).
 

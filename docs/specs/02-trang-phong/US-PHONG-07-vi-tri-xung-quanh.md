@@ -1,5 +1,7 @@
 # US-PHONG-07 · Vị trí, địa điểm xung quanh và thời gian đi làm
 
+> **Ghi chú rà soát 21/12/2026:** Chờ chủ nhà trả lời: anh/chị có cho số phút đi tới các điểm (Kingfood, Vincom+ Quận 2, BV Lê Văn Thịnh, Thủ Thiêm, Quận 1, Cát Lái) không? (câu hỏi mở 1). Đề xuất: làm trước nút `Sao chép địa chỉ`, lấy địa chỉ từ dữ liệu tòa nhà; khối đi làm thêm khi có số.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
 | [Trang phòng](README.md) (`/p/[slug]`) | Khách | Trung bình | 6D | Nháp |
@@ -12,10 +14,7 @@
 
 | Kết quả đo được | Mục tiêu |
 |---|---|
-| Tỉ lệ đặt lịch của khách nhóm B (người đi làm) | tăng 15% so với nền |
-| Câu hỏi "đi … mất bao lâu" qua tin nhắn | giảm 50% |
-
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
+| Câu hỏi "đi … mất bao lâu" qua tin nhắn | đếm tay theo tuần |
 
 ## User story
 

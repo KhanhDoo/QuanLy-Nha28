@@ -1,8 +1,10 @@
 # US-HOMNAY-02 · "Cần làm ngay" và huy hiệu số
 
+> **Ghi chú rà soát 21/12/2026:** Code đã có khối việc gấp (gọi nhắc, lịch chờ duyệt) và huy hiệu trên tab Việc cần làm. Story chỉ còn: đưa tin khách chưa trả lời quá 30 phút vào huy hiệu; chip "Còn X phút" trên việc gọi nhắc. Bỏ mục đánh giá chờ duyệt (gói đánh giá hoãn).
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Quản lý: Hôm nay](README.md) (`/quan-ly (tab đầu)`) | Quản lý | Cao | 6B | Nháp |
+| [Quản lý: Việc cần làm](README.md) (`/quan-ly (tab đầu)`) | Quản lý | Cao | 6B | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -15,34 +17,34 @@
 | Thời gian trả lời tin nhắn khách (trung vị) | ≤ 15 phút trong giờ làm việc |
 | Lịch chờ duyệt bị tự huỷ vì quá hạn | 0 |
 
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
-
 ## User story
 
 Là quản lý, tôi muốn các việc gấp được đẩy lên đầu và có số đếm trên tab, để biết lúc nào phải xử lý ngay.
 
 ## Mô tả vấn đề (sản phẩm)
 
-Việc gọi nhắc trước 1 giờ, lịch chờ duyệt sắp hết hạn, tin nhắn khách chưa trả lời đang nằm lẫn.
+Gọi nhắc và lịch chờ duyệt đã nằm trong việc gấp. Tin nhắn khách chưa trả lời chưa được đếm vào huy hiệu, và việc gọi nhắc không cho biết còn bao lâu.
 
 ## Hành vi
 
-- Gồm: lịch cần gọi nhắc trong 1 giờ tới; lịch chờ chủ nhà duyệt sắp hết hạn (BR-26); tin nhắn khách chưa trả lời > 30 phút; đánh giá chờ duyệt (US-DANHGIA-04).
+- Gồm: lịch cần gọi nhắc trong 1 giờ tới; lịch chờ chủ nhà duyệt sắp hết hạn (BR-26) (đã có).
+- **Còn thiếu:** tin nhắn khách chưa trả lời > 30 phút, có nút Trả lời.
+- **Còn thiếu:** việc gọi nhắc có chip `Còn X phút` tới giờ xem.
 - Mỗi việc có nút hành động trực tiếp (Gọi, Duyệt, Trả lời).
-- Huy hiệu trên tab Hôm nay = số việc cần làm ngay.
+- Huy hiệu trên tab Việc cần làm = số việc cần làm ngay, gồm cả tin chưa trả lời.
 
 ## Tiêu chí chấp nhận
 
 ### AC-HOMNAY-02.1
 
 - **Given** có lịch 15:00 chưa gọi nhắc và bây giờ là 14:10
-- **When** quản lý mở Hôm nay
+- **When** quản lý mở Việc cần làm
 - **Then** lịch nằm trong "Cần làm ngay" kèm "Còn 50 phút"
 
 ### AC-HOMNAY-02.2
 
 - **Given** tin khách chưa trả lời 40 phút
-- **When** quản lý mở Hôm nay
+- **When** quản lý mở Việc cần làm
 - **Then** tin nằm trong "Cần làm ngay"
 
 ### AC-HOMNAY-02.3

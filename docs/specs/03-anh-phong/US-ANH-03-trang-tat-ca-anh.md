@@ -1,8 +1,10 @@
 # US-ANH-03 · Trang tất cả ảnh theo khu vực
 
+> **Ghi chú rà soát 21/12/2026:** **Hoãn.** Mỗi phòng khoảng 10 ảnh, sheet ảnh hiện tại đủ dùng.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Ảnh phòng](README.md) (`/p/[slug] (thư viện) và /p/[slug]/anh`) | Khách + Quản lý | Trung bình | 6C | Nháp |
+| [Ảnh phòng](README.md) (`/p/[slug] (thư viện) và /p/[slug]/anh`) | Khách + Quản lý | Trung bình | 6C | Hoãn |
 
 ## Mục tiêu kinh doanh
 

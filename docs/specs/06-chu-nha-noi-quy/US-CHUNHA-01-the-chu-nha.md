@@ -1,5 +1,7 @@
 # US-CHUNHA-01 · Thẻ chủ nhà trên trang phòng
 
+> **Ghi chú rà soát 21/12/2026:** Chờ chủ nhà trả lời: thẻ chủ nhà hiện tên và ảnh của ai? Có hiện quản lý dẫn xem không? (câu hỏi mở 4). Đề xuất: bản gọn chỉ tên + nút Zalo; bỏ tỉ lệ phản hồi, huy hiệu xác minh và bảng `hosts`.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
 | [Chủ nhà, nội quy và an toàn](README.md) (`/p/[slug] (mục Chủ nhà, Điều cần biết), /chu-nha, /noi-quy`) | Khách | Trung bình | 6D | Nháp |
@@ -12,10 +14,8 @@
 
 | Kết quả đo được | Mục tiêu |
 |---|---|
-| Tỉ lệ đã xem → đặt cọc | ≥ 40% |
-| Tỉ lệ khách hỏi "có phải chủ nhà không" | giảm 50% |
-
-Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story này (lấy từ [US-CHUNG-03](../12-chung/US-CHUNG-03-do-luong-phieu.md)).
+| Tỉ lệ khách đặt cọc / khách đã xem | ≥ 40% |
+| Khách hỏi "có phải chủ nhà không" | đếm tay theo tuần |
 
 ## User story
 

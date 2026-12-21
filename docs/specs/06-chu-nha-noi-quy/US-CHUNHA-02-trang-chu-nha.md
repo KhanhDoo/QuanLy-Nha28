@@ -1,8 +1,10 @@
 # US-CHUNHA-02 · Trang hồ sơ chủ nhà
 
+> **Ghi chú rà soát 21/12/2026:** **Bỏ.** Chỉ có 1 chủ nhà, trang hồ sơ sẽ chép lại thẻ chủ nhà của US-CHUNHA-01.
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Chủ nhà, nội quy và an toàn](README.md) (`/p/[slug] (mục Chủ nhà, Điều cần biết), /chu-nha, /noi-quy`) | Khách | Thấp | 6F | Nháp |
+| [Chủ nhà, nội quy và an toàn](README.md) (`/p/[slug] (mục Chủ nhà, Điều cần biết), /chu-nha, /noi-quy`) | Khách | Thấp | 6F | Bỏ |
 
 ## Mục tiêu kinh doanh
 
