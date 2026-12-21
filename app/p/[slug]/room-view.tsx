@@ -11,7 +11,7 @@ import { placeEmbed, placeUrl } from '@/lib/booking/links';
 import { amenityList, zaloLink } from '@/lib/building-shared';
 import { amenityIcon, NO_PETS, OCCUPANCY, PROMO, promoActive, UPCOMING, upcomingActive } from '@/lib/house';
 import { Price } from '@/app/components/price';
-import { AmenityMore, CostEstimate, Gallery, MoreText } from './room-client';
+import { AmenityMore, Gallery, MoreText } from './room-client';
 import { countByDay, DayStrip } from './day-strip';
 
 const nextLabel = (s: SlotView, now: Date) => `${dayKey(s.starts_at) === dayKey(now) ? 'Hôm nay' : dayTile(s.starts_at).wd}, ${fmtTime(s.starts_at)}`;
@@ -50,7 +50,6 @@ export function RoomView({ room, building, slots, mine, saved, now }: { room: Ro
     ...(room.parking_vnd != null ? [['Gửi xe máy', `${formatVnd(room.parking_vnd)}/xe`] as [string, string]] : []),
     ...(room.deposit_months != null && room.price_vnd != null ? [[`Cọc ${room.deposit_months} tháng, đóng một lần`, formatVnd(room.price_vnd * room.deposit_months)] as [string, string]] : []),
   ];
-  const canEstimate = room.price_vnd != null && room.electricity_vnd_kwh != null && room.water_vnd_person != null;
   const safety = [houseAmen.some((a) => a.icon === 'cctv') && 'Camera 24/7 ở khu vực chung', houseAmen.some((a) => a.icon === 'fire') && 'hệ thống PCCC'].filter(Boolean).join(', ');
 
   const Picker = ({ where }: { where: 'page' | 'card' }) => mine ? (
@@ -144,9 +143,6 @@ export function RoomView({ room, building, slots, mine, saved, now }: { room: Ro
               <table className="bk-table"><tbody>
                 {costs.map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td className="num">{v}</td></tr>)}
               </tbody></table>
-              {canEstimate && (
-                <CostEstimate rent={room.price_vnd!} service={room.service_fee_vnd ?? 0} waterPerPerson={room.water_vnd_person!} kwhPrice={room.electricity_vnd_kwh!} promo={promo} />
-              )}
             </section>
 
             {roomBookable(room) && (

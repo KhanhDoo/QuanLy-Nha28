@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/app/components/icons';
-import { formatVnd } from '@/lib/booking/time';
-import { monthlyEstimate, PROMO } from '@/lib/house';
 
 /** Bảng dưới đáy màn hình (điện thoại) / hộp giữa màn hình (máy tính). */
 function Sheet({ title, open, onClose, children }: { title: string; open: boolean; onClose: () => void; children: React.ReactNode }) {
@@ -60,43 +58,6 @@ export function MoreText({ text }: { text: string }) {
   );
 }
 
-/** Ước tính tiền hằng tháng theo số người và mức dùng điện (đã trừ ưu đãi nếu còn). */
-export function CostEstimate({ rent, service, waterPerPerson, kwhPrice, promo }: { rent: number; service: number; waterPerPerson: number; kwhPrice: number; promo: boolean }) {
-  const [people, setPeople] = useState(2);
-  const [kwh, setKwh] = useState(200);
-  const base = monthlyEstimate({ rent, service, waterPerPerson, kwhPrice, people, kwh });
-  const off = promo ? PROMO.off_vnd : 0;
-  const rows: [string, number][] = promo
-    ? [[`Tháng đầu, gồm cọc ${formatVnd(rent)}`, base - off + rent], [`Tháng 2 và ${PROMO.months}`, base - off], [`Từ tháng ${PROMO.months + 1}`, base]]
-    : [[`Tháng đầu, gồm cọc ${formatVnd(rent)}`, base + rent], ['Các tháng sau', base]];
-  return (
-    <div className="bk-estimate">
-      <h3 className="bk-h3" style={{ marginBottom: 12 }}>Ước tính cho bạn</h3>
-      <fieldset className="bk-fs">
-        <legend className="small">Số người ở</legend>
-        <div className="bk-seg">
-          {[1, 2, 3].map((n) => (
-            <label key={n}><input type="radio" name="people" checked={people === n} onChange={() => setPeople(n)} /><span>{n === 3 ? '3 (có 1 bé)' : n}</span></label>
-          ))}
-        </div>
-      </fieldset>
-      <fieldset className="bk-fs">
-        <legend className="small">Mức dùng điện</legend>
-        <div className="bk-seg">
-          {([[100, 'Ít'], [200, 'Vừa'], [300, 'Nhiều']] as const).map(([v, t]) => (
-            <label key={v}><input type="radio" name="kwh" checked={kwh === v} onChange={() => setKwh(v)} /><span>{t}<br />~{v} số</span></label>
-          ))}
-        </div>
-      </fieldset>
-      <div aria-live="polite">
-        {rows.map(([k, v]) => <div className="bk-kq" key={k}><span>{k}</span><strong>{formatVnd(v)}</strong></div>)}
-      </div>
-      <p className="small muted" style={{ margin: '8px 0 0' }}>Ước tính{promo ? ', đã tính ưu đãi' : ''}. Tiền điện theo đồng hồ thực tế.</p>
-    </div>
-  );
-}
-
-/** Danh sách tiện ích: hiện vài mục đầu, phần còn lại mở trong bảng. */
 export function AmenityMore({ count, children }: { count: number; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
