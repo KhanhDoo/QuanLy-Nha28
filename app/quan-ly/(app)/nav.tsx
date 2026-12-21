@@ -9,7 +9,7 @@ const TABS = [
   { href: '/quan-ly/lich', label: 'Lịch', icon: 'cal', match: (p: string) => p.startsWith('/quan-ly/lich') && !p.startsWith('/quan-ly/lich-hen') },
   { href: '/quan-ly/phong', label: 'Phòng', icon: 'home', match: (p: string) => p.startsWith('/quan-ly/phong') },
   { href: '/quan-ly/tin-nhan', label: 'Tin nhắn', icon: 'chat', match: (p: string) => p.startsWith('/quan-ly/tin-nhan') },
-  { href: '/quan-ly/tai-khoan', label: 'Khác', icon: 'more', match: (p: string) => ['/quan-ly/tai-khoan', '/quan-ly/khach', '/quan-ly/quan-tri'].some((x) => p.startsWith(x)) },
+  { href: '/quan-ly/tai-khoan', label: 'Khác', icon: 'more', match: (p: string) => ['/quan-ly/tai-khoan', '/quan-ly/quan-tri'].some((x) => p.startsWith(x)) },
 ];
 
 export function StaffNav({ unread, urgent }: { unread: number; urgent: number }) {

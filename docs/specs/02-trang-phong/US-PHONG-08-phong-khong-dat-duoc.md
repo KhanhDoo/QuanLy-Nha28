@@ -28,7 +28,7 @@ Link phòng đã thuê hiện chỉ có dòng "Đường dẫn đã tắt". Bài
 ## Hành vi
 
 - Đã thuê / tắt link: tiêu đề "Phòng 201 đã có người thuê" + lưới thẻ các phòng còn trống (ưu tiên cùng loại bếp) + nút `Báo tôi khi có phòng`.
-- `Báo tôi khi có phòng`: nhập tên + SĐT (hoặc dùng tài khoản đã đăng nhập), chọn loại phòng; lưu vào Khách quan tâm với lý do `no_room`.
+- `Báo tôi khi có phòng`: nhập tên + SĐT (hoặc dùng tài khoản đã đăng nhập), chọn loại phòng; lưu vào Khách quan tâm với lý do `no_room`. *(21/12/2026: trang Khách quan tâm đã bỏ; khi làm story này cần chốt lại nơi quản lý xem danh sách chờ.)*
 - Đang giữ: vẫn xem được trang, pill cảnh báo; có cho đặt xem dự phòng hay không tuỳ chủ nhà (câu hỏi mở số 5).
 - Đang sửa: "Phòng đang sửa, dự kiến xong …".
 - Không có giờ trống 7 ngày: khối lịch ghi "Chưa mở giờ xem tuần này" + `Nhắn để hẹn giờ khác`.

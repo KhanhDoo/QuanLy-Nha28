@@ -538,37 +538,6 @@ export async function removeSlot(f: FormData) {
   back(path, { ok: 'Đã gỡ khung giờ' });
 }
 
-// ------------------------------------------------------------------ khách quan tâm
-export async function addInterested(f: FormData) {
-  const { ctx } = await gate('view');
-  const roomId = str(f, 'room_id');
-  if (roomId && !allowed(ctx, 'view', roomId)) back('/quan-ly/khach', { loi: 'FORBIDDEN' });
-  const name = str(f, 'full_name'); const phone = str(f, 'phone').replace(/[\s.-]/g, '');
-  if (!name && !phone) back('/quan-ly/khach', { loi: 'NAME_REQUIRED' });
-  const reason = ['not_ready', 'no_room', 'considering'].includes(str(f, 'reason')) ? str(f, 'reason') : 'considering';
-  const { error } = await createSupabaseAdmin().from('interested_customers').insert({
-    full_name: name || null, phone: phone || null, need: str(f, 'need').slice(0, 500) || null, room_id: UUID.test(roomId) ? roomId : null,
-    reason, last_contact_at: new Date().toISOString(), created_by: ctx.staff.id,
-  });
-  if (error) back('/quan-ly/khach', { loi: errCode(error) });
-  revalidatePath('/quan-ly/khach');
-  back('/quan-ly/khach', { ok: 'Đã thêm khách quan tâm' });
-}
-
-export async function updateInterested(f: FormData) {
-  await gate('view');
-  const id = str(f, 'id'); const op = str(f, 'op');
-  if (!UUID.test(id)) back('/quan-ly/khach', { loi: 'BAD_INPUT' });
-  const now = new Date().toISOString();
-  const patch = op === 'contacted' ? { last_contact_at: now, note: str(f, 'note').slice(0, 500) || undefined }
-    : op === 'close' ? { closed_at: now } : op === 'reopen' ? { closed_at: null } : null;
-  if (!patch) back('/quan-ly/khach', { loi: 'BAD_INPUT' });
-  const { error } = await createSupabaseAdmin().from('interested_customers').update(patch).eq('id', id);
-  if (error) back('/quan-ly/khach', { loi: errCode(error) });
-  revalidatePath('/quan-ly/khach');
-  back(ret(f, '/quan-ly/khach'), { ok: op === 'contacted' ? 'Đã ghi lần liên hệ' : op === 'close' ? 'Đã đóng' : 'Đã mở lại' });
-}
-
 // ------------------------------------------------------------------ tin nhắn
 export async function staffReply(f: FormData) {
   const customerId = str(f, 'customer_id'); const roomId = str(f, 'room_id') || null;

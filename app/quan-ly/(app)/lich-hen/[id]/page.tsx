@@ -106,7 +106,6 @@ export default async function BookingDetail({ params, searchParams }: { params: 
             ))}
             <textarea name="note" className="input" rows={2} maxLength={500} placeholder="Ghi chú (khách cần gì, hẹn liên hệ lại khi nào…)" aria-label="Ghi chú" />
             <Submit>Lưu kết quả</Submit>
-            <span className="small muted">“Đang cân nhắc” tự thêm khách vào danh sách Khách quan tâm.</span>
           </form>
         </section>
       )}

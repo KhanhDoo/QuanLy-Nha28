@@ -2,7 +2,7 @@ import type { Staff } from './types';
 
 /**
  * Bảng phân quyền (QL-01, QL-03, QL-34, QL-35).
- * - view: xem lịch, việc cần làm, khách quan tâm; gọi nhắc, ghi kết quả
+ * - view: xem lịch, việc cần làm; gọi nhắc, ghi kết quả
  * - manage_bookings: đặt giúp, đổi, huỷ lịch
  * - edit_availability: sửa lịch rảnh
  * - mark_rented: đánh dấu đã thuê, bật / tắt đường dẫn

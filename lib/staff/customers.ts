@@ -76,11 +76,10 @@ export async function customerDetail(id: string) {
   const db = createSupabaseAdmin();
   const { data: c } = await db.from('customers').select('*').eq('id', id).maybeSingle();
   if (!c) return null;
-  const [{ data: bs }, { data: ms }, { data: fs }, { data: ints }, au] = await Promise.all([
+  const [{ data: bs }, { data: ms }, { data: fs }, au] = await Promise.all([
     db.from('bookings').select('id, status, starts_at, created_at, source, cancel_reason, cancelled_by, viewing_result, room:rooms(name)').eq('customer_id', id).order('created_at', { ascending: false }).limit(100),
     db.from('messages').select('id, direction, body, created_at, room_id, room:rooms(name)').eq('customer_id', id).order('created_at', { ascending: false }).limit(100),
     db.from('customer_favorites').select('created_at, room:rooms(name, slug)').eq('customer_id', id),
-    db.from('interested_customers').select('created_at, reason, need, note, room:rooms(name)').eq('customer_id', id),
     c.user_id ? db.auth.admin.getUserById(c.user_id as string).then((r) => r.data.user) : Promise.resolve(null),
   ]);
   type B = { id: string; status: string; starts_at: string; created_at: string; source: string; cancel_reason: string | null; cancelled_by: string | null; viewing_result: string | null; room: { name: string } | null };
@@ -93,7 +92,7 @@ export async function customerDetail(id: string) {
   const t: TimelineItem[] = [];
   const authInfo: AuthInfo | undefined = au ? { provider: (au.app_metadata?.provider as string) ?? null, last_sign_in: au.last_sign_in_at ?? null, email: au.email ?? null, phone: au.phone ?? null } : undefined;
   const kind = loginKind(c as { user_id: string | null; telegram_chat_id: number | null }, authInfo);
-  t.push({ at: new Date(c.created_at as string), icon: 'user', text: kind === 'staff' ? 'Hồ sơ được quản lý tạo (đặt giúp / khách quan tâm)' : `Tạo tài khoản (đăng nhập bằng ${LOGIN_LABEL[kind]})` });
+  t.push({ at: new Date(c.created_at as string), icon: 'user', text: kind === 'staff' ? 'Hồ sơ được quản lý tạo (đặt giúp)' : `Tạo tài khoản (đăng nhập bằng ${LOGIN_LABEL[kind]})` });
   if (authInfo?.last_sign_in) t.push({ at: new Date(authInfo.last_sign_in), icon: 'shield', text: 'Đăng nhập gần nhất' });
   const STATUS: Record<string, string> = { holding: 'đang giữ chỗ', confirmed: 'đã chốt', room_held: 'tạm hoãn (phòng đang giữ)', viewed: 'đã xem', no_show: 'vắng mặt', cancelled: 'đã huỷ' };
   for (const b of bookings) {
@@ -114,7 +113,6 @@ export async function customerDetail(id: string) {
     t.push({ at: new Date(m.created_at), icon: 'chat', text: `${m.direction === 'customer' ? 'Khách nhắn' : 'Quản lý trả lời'}${m.room ? ` (${m.room.name})` : ''}: “${m.body.slice(0, 80)}${m.body.length > 80 ? '…' : ''}”`, href: `/quan-ly/tin-nhan/${id}${m.room_id ? `?phong=${m.room_id}` : ''}` });
   }
   for (const f of (fs ?? []) as unknown as { created_at: string; room: { name: string } | null }[]) t.push({ at: new Date(f.created_at), icon: 'heart', text: `Thêm ${f.room?.name ?? 'phòng'} vào danh sách quan tâm` });
-  for (const i of (ints ?? []) as unknown as { created_at: string; need: string | null; room: { name: string } | null }[]) t.push({ at: new Date(i.created_at), icon: 'users', text: `Vào danh sách khách quan tâm${i.room ? ` · ${i.room.name}` : ''}${i.need ? ` · ${i.need}` : ''}`, href: '/quan-ly/khach' });
   t.sort((a, b) => b.at.getTime() - a.at.getTime());
   return {
     c: { ...c, telegram: !!c.telegram_chat_id } as Record<string, unknown> & { id: string; full_name: string | null; phone: string | null; phone_verified: boolean; email: string | null; no_show_count: number; created_at: string; telegram: boolean },

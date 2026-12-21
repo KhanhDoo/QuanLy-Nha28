@@ -112,20 +112,6 @@ export async function listRoomSlots(roomId: string, from: Date, to: Date): Promi
     });
 }
 
-export interface Interested {
-  id: string; full_name: string | null; phone: string | null; need: string | null; reason: string | null; note: string | null;
-  last_contact_at: string | null; closed_at: string | null; created_at: string; customer_id: string | null;
-  room: { id: string; name: string } | null;
-}
-
-export async function listInterested(ctx: StaffContext, includeClosed: boolean): Promise<Interested[]> {
-  let q = createSupabaseAdmin().from('interested_customers').select('*, room:rooms(id, name)').order('created_at', { ascending: false }).limit(200);
-  if (!includeClosed) q = q.is('closed_at', null);
-  const rows = (must(await q) ?? []) as Interested[];
-  const scope = roomScope(ctx);
-  return scope ? rows.filter((r) => !r.room || scope.includes(r.room.id)) : rows;
-}
-
 export interface Thread { customer_id: string; room_id: string | null; name: string | null; phone: string | null; room: string | null; last: string; last_at: Date; from: string; unread: number }
 
 /** Danh sách cuộc trò chuyện: mỗi (khách, phòng) một dòng, mới nhất lên đầu (QL-26). */

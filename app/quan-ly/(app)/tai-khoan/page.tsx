@@ -17,7 +17,6 @@ export default async function More({ searchParams }: { searchParams: { ok?: stri
   const ctx = await requireStaff();
   const { data: me } = await createSupabaseAdmin().from('staff').select('telegram_chat_id').eq('id', ctx.staff.id).maybeSingle();
   const links: [string, string, string, boolean][] = [
-    ['/quan-ly/khach', 'Khách quan tâm', 'users', true],
     ['/quan-ly/dat-giup', 'Đặt lịch giúp khách', 'plus', allowed(ctx, 'manage_bookings')],
     ['/quan-ly/quan-tri/toa-nha', 'Tòa nhà & trang chủ', 'home', allowed(ctx, 'admin')],
     ['/quan-ly/quan-tri/nguon-khach', 'Nguồn khách: Facebook, Zalo…', 'chart', allowed(ctx, 'admin')],

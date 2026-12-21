@@ -144,7 +144,7 @@ export async function sendCustomerMessage(_prev: FormState, form: FormData): Pro
   return { ok: true };
 }
 
-/** ♥ Lưu / bỏ lưu phòng. Lưu lần đầu thì ghi khách vào "Khách quan tâm" để quản lý chủ động tư vấn. */
+/** ♥ Lưu / bỏ lưu phòng. */
 export async function toggleFavorite(slug: string): Promise<{ saved?: boolean; login?: string; error?: string }> {
   const { currentUser } = await import('@/lib/auth/server');
   const { ensureCustomer } = await import('@/lib/auth/customer');
@@ -162,13 +162,6 @@ export async function toggleFavorite(slug: string): Promise<{ saved?: boolean; l
   }
   const { error } = await db.from('customer_favorites').insert({ customer_id: c.id, room_id: room.id });
   if (error) return { error: 'Chưa lưu được, vui lòng thử lại.' };
-  const { data: open } = await db.from('interested_customers').select('id').eq('customer_id', c.id).eq('room_id', room.id).is('closed_at', null).maybeSingle();
-  if (!open) {
-    await db.from('interested_customers').insert({
-      customer_id: c.id, full_name: c.full_name, phone: c.phone, room_id: room.id, reason: 'considering',
-      need: 'Khách bấm ♥ lưu phòng trên trang phòng', last_contact_at: null,
-    });
-  }
   revalidatePath('/lich-hen');
   return { saved: true };
 }
