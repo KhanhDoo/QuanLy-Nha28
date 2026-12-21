@@ -42,8 +42,12 @@ Repo chỉ chứa những gì cần để làm website. Giá phòng, quy trình 
 - Quản lý: `app/quan-ly/(app)/`: Việc cần làm, Lịch (+ `lich/mo-lich`), Phòng, Tin nhắn, Khác; Quản trị: nhân sự
   (Quản lý / Đồng chủ nhà), Khách hàng, nhật ký, cài đặt. Server actions: `app/quan-ly/(app)/actions.ts`.
 - Đăng nhập quản lý: `lib/auth/staff-login.ts` (mã 6 số qua Gmail SMTP, khoá 15 phút sau 5 lần sai, tối đa 3 mã chưa dùng/giờ).
-- Thông báo: `lib/notify/*` (email Gmail→Resend, Telegram bot @nha28_datlich_bot). Cron: pg_cron gọi `/api/cron/tick` mỗi 5 phút.
-- Migration: `supabase/migrations/` (prod đã chạy tới schema_version 10). Gộp: `scripts/build-setup.sh` →
+- Thông báo: `lib/notify/*` (email Gmail→Resend, Telegram bot @nha28_datlich_bot). Lịch trình tự động:
+  - pg_cron `nha28-tick` gọi `/api/cron/tick` mỗi 5 phút (việc chính); Vercel Cron gọi thêm 08:00 hằng ngày làm dự phòng.
+    Tick chạy lặp không gửi trùng; bước nào lỗi thì ghi vào `errors` trong `last_cron_result` và trả HTTP 500.
+  - Tác vụ Claude "Kiểm tra Nhà 28 mỗi sáng" (07:43) chỉ đọc và báo cáo; cần token Supabase/Vercel 30 ngày trong
+    Network secrets của môi trường QuanLy-Nha28. Đổi đường dẫn, bảng hay slug mà lượt kiểm tra dùng thì sửa cả prompt của nó.
+- Migration: `supabase/migrations/` (prod đã chạy tới schema_version 13). Gộp: `scripts/build-setup.sh` →
   `supabase/setup-all.sql`, `nang-cap.sql`.
 
 ## Quy tắc nghiệp vụ quan trọng
