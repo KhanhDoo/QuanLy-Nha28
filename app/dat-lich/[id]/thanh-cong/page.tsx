@@ -15,8 +15,6 @@ import { zaloLink } from '@/lib/building-shared';
 
 export const metadata: Metadata = { title: 'Đã đặt lịch' };
 
-const telOf = (zalo: string | null) => { const m = /(0\d{9})/.exec((zalo ?? '').replace(/\D/g, '').replace(/^84/, '0')); return m ? m[1] : null; };
-
 export default async function Done({ params }: { params: { id: string } }) {
   const c = await requireCustomer(`/dat-lich/${params.id}/thanh-cong`);
   const b = await getBookingForCustomer(params.id, c.id);
@@ -28,7 +26,6 @@ export default async function Done({ params }: { params: { id: string } }) {
   const deadline = pending && b.created_at ? approvalDeadline(new Date(b.created_at), b.starts_at) : null;
   const map = placeUrl(b.room as MapPlace);
   const zalo = zaloLink(building.zalo_url ?? '');
-  const tel = telOf(building.zalo_url);
   return (
     <div className="bk">
       <ScrollTop />
@@ -43,7 +40,7 @@ export default async function Done({ params }: { params: { id: string } }) {
           {pending ? (
             <div className="bk-note bk-wait" role="status">
               <p className="bk-wait-h"><Icon name="clock" size={20} />Đang chờ chủ nhà xác nhận</p>
-              <p style={{ margin: '4px 0 0' }}>Chủ nhà trả lời trước <b className="num">{fmtDateTime(deadline!)}</b> (trong {APPROVAL_HOURS} giờ, 08:00–21:00).</p>
+              <p style={{ margin: '4px 0 0' }}>Chủ nhà trả lời trước <b className="num">{fmtDateTime(deadline!)}</b> (trong {APPROVAL_HOURS} giờ, 08:00–21:00). {channel ? `Kết quả gửi qua ${channel}.` : 'Kết quả hiện trong mục Lịch hẹn.'}</p>
               <p className="small muted" style={{ margin: '8px 0 0' }}>Quá giờ đó chưa xác nhận, yêu cầu tự huỷ để bạn chọn giờ khác.</p>
             </div>
           ) : channel ? <p className="small muted" style={{ margin: '-12px 0 24px' }}>Đã gửi xác nhận qua {channel}.</p> : null}
@@ -56,21 +53,18 @@ export default async function Done({ params }: { params: { id: string } }) {
             </div>
           )}
 
-          <section className="bk-sec" style={{ marginTop: 32 }}>
-            <h2 className="bk-h2" style={{ marginBottom: 16 }}>Điều gì xảy ra tiếp theo</h2>
-            <ol className="bk-steps">
-              {pending && <li><p>Chủ nhà xác nhận lịch. {channel ? `Bạn nhận kết quả qua ${channel}.` : 'Kết quả hiện trong mục Lịch hẹn.'}</p></li>}
-              <li><p>Trước giờ xem 1 tiếng, quản lý gọi nhắc bạn{c.phone ? <> qua số <span className="num">{c.phone}</span></> : null}.</p></li>
-              {tel && <li><p>Đến nơi, bạn gọi <a href={`tel:${tel}`}>{tel.replace(/(\d{4})(\d{3})(\d{3})/, '$1 $2 $3')}</a>.</p></li>}
-              <li><p>Ưng phòng thì cọc 1 tháng và ký hợp đồng (thường 1 năm). Nhớ mang CCCD.</p></li>
-            </ol>
-            <p className="bk-note bk-warn"><Icon name="shield" size={20} />Không chuyển tiền cọc trước khi xem phòng và ký hợp đồng.</p>
-          </section>
-          <p className="small muted" style={{ margin: '0 0 8px' }}>Đổi hoặc huỷ miễn phí trước giờ xem 2 tiếng, tối đa 2 lần đổi.</p>
-          <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
-            <Link className="bk-link" href={`/lich-hen/${b.id}`}>Xem, đổi hoặc huỷ lịch</Link>
-            <Link className="bk-link" href={`/p/${b.room.slug}`}>Về trang phòng</Link>
-          </div>
+          <p className="bk-note bk-warn"><Icon name="shield" size={20} />Không chuyển tiền cọc trước khi xem phòng và ký hợp đồng.</p>
+
+          <nav className="bk-rows" aria-label="Tiếp theo">
+            <Link href={`/lich-hen/${b.id}`}>
+              <span><b>Xem, đổi hoặc huỷ lịch</b><small>Miễn phí trước giờ xem 2 tiếng</small></span>
+              <Icon name="chev" size={20} />
+            </Link>
+            <Link href={`/p/${b.room.slug}`}>
+              <span><b>Về trang {b.room.name}</b><small>Xem lại ảnh, giá và tiện ích</small></span>
+              <Icon name="chev" size={20} />
+            </Link>
+          </nav>
         </div>
       </main>
     </div>
