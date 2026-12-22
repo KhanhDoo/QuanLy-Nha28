@@ -13,7 +13,7 @@ Mọi story phải chỉ ra nó đẩy chỉ số nào trong cây dưới đây.
 | Chỉ số | Định nghĩa | Mục tiêu | Story chính |
 |---|---|---|---|
 | **Phòng đã cọc** | Số phòng có khách đặt cọc. Website không ghi cọc (xem mục Dữ liệu); tạm đếm lần phòng chuyển sang Đang giữ hoặc Đã thuê | 4/4 trước 15/1/2027 | tất cả |
-| Tỉ lệ đã xem → cọc | Khách đặt cọc / khách đã xem phòng | ≥ 40% | US-PHONG-04, US-CHUNHA-01, US-HOMNAY-04 |
+| Tỉ lệ đã xem → cọc | Khách đặt cọc / khách đã xem phòng | ≥ 40% | US-PHONG-04, US-HOMNAY-04 |
 | Tỉ lệ vắng mặt | Lịch xem khách không đến / lịch đã chốt | ≤ 15% | US-DATLICH-04, US-DATLICH-05, US-KHACH-01 |
 | Lịch xem đã chốt | Số lịch `booking_confirmed` mỗi tuần, theo kênh | ≥ 10 lịch/tuần | US-PHONG-01…05, US-DATLICH-01…03 |
 | Lượt xem trang phòng | Từ mọi kênh | đủ để ra ≥ 10 lịch xem/tuần | US-CHU-01, US-CHU-02, US-CHUNG-01, US-CHUNG-02 |
