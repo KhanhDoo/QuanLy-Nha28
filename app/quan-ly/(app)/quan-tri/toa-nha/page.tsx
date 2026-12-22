@@ -64,9 +64,9 @@ export default async function BuildingSettings({ searchParams }: { searchParams:
           <span className="small muted">Chỉ dùng khi link Maps không đọc được vị trí.</span>
         </details>
 
-        <label className="field">Xung quanh (dưới bản đồ, mỗi dòng một địa điểm, tối đa 8)
+        <label className="field">Địa điểm gần đây (hiện ở trang phòng, mỗi dòng một địa điểm)
           <textarea className="input" name="nearby" rows={4} defaultValue={nearbyText(b.nearby)} placeholder={'Chợ Bình Trưng - 3 phút\nĐại học … - 10 phút\nTrung tâm Quận 1 - 20 phút'} />
-          <span className="small muted" style={{ fontWeight: 400 }}>Viết “tên - thời gian/khoảng cách”. Phần sau dấu - hiện mờ bên phải.</span>
+          <span className="small muted" style={{ fontWeight: 400 }}>Trang phòng hiện tên 3 địa điểm đầu tiên. Phần thời gian sau dấu - được lưu lại nhưng chưa hiện cho khách.</span>
         </label>
         <label className="field">Zalo (số điện thoại hoặc link zalo.me)<input className="input" name="zalo" defaultValue={zalo} inputMode="tel" placeholder="0901234567" /></label>
         <Submit>Lưu</Submit>

@@ -120,7 +120,7 @@ export function HomeView({ building, photos, rooms }: { building: Building; phot
         )}
 
         {hasMap && (
-          <section className="hm-sec hm-split" id="vi-tri">
+          <section className="hm-sec" id="vi-tri">
             <div>
               <h2 className="bk-h2">Vị trí</h2>
               {building.address && <p>{building.address}</p>}
@@ -130,14 +130,6 @@ export function HomeView({ building, photos, rooms }: { building: Building; phot
               <iframe className="hm-map" title={`Bản đồ ${building.name}`} src={placeEmbed({ ...building, address: building.address })!.replace('z=17', 'z=16')} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
               {directions && <a className="bk-btn bk-btn-2" href={directions} target="_blank" rel="noopener noreferrer"><Icon name="pin" size={20} />Chỉ đường đến {building.name}</a>}
             </div>
-            {building.nearby.length > 0 && (
-              <div>
-                <h3 className="bk-h3">Gần đây</h3>
-                <ul className="hm-near">
-                  {building.nearby.map((n, i) => <li key={i}><span>{n.name}</span>{n.note && <span className="muted">{n.note}</span>}</li>)}
-                </ul>
-              </div>
-            )}
           </section>
         )}
       </main>
