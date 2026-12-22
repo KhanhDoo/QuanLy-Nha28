@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Building, BuildingPhoto, HomeRoom } from '@/lib/building';
 import { amenityList, bentoShapes } from '@/lib/building-shared';
 import { formatVnd } from '@/lib/booking/time';
-import { placeEmbed, placeUrl } from '@/lib/booking/links';
+import { directionsUrl, placeEmbed } from '@/lib/booking/links';
 import { heroPhotos, roomTypes, splitAbout } from '@/lib/home';
 import { NO_PETS, OCCUPANCY, PROMO, promoActive, promoPrice, UPCOMING, upcomingActive } from '@/lib/house';
 import { Icon } from '@/app/components/icons';
@@ -22,7 +22,7 @@ export function HomeView({ building, photos, rooms }: { building: Building; phot
   const amenities = amenityList(building.amenities);
   const upcoming = upcomingActive(now) ? UPCOMING.items.filter((u) => !amenities.some((a) => a.icon === u.icon)) : [];
   const hasMap = building.map_lat != null && building.map_lng != null;
-  const directions = placeUrl(building);
+  const directions = directionsUrl(building);
   const free = rooms.filter((r) => r.tone === 'ok');
   const prices = (free.length ? free : rooms).flatMap((r) => (r.price_vnd ? [promoPrice(r.price_vnd, now) ?? r.price_vnd] : []));
   const from = prices.length ? Math.min(...prices) : null;
@@ -124,15 +124,20 @@ export function HomeView({ building, photos, rooms }: { building: Building; phot
             <div>
               <h2 className="bk-h2">Vị trí</h2>
               {building.address && <p>{building.address}</p>}
-              {building.nearby.length > 0 && (
+            </div>
+            {/* Xem bản đồ trước, cần đi mới bấm chỉ đường. Bản đồ nhúng Google Maps, không cần khoá API. */}
+            <div className="hm-where">
+              <iframe className="hm-map" title={`Bản đồ ${building.name}`} src={placeEmbed({ ...building, address: building.address })!.replace('z=17', 'z=16')} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+              {directions && <a className="bk-btn bk-btn-2" href={directions} target="_blank" rel="noopener noreferrer"><Icon name="pin" size={20} />Chỉ đường đến {building.name}</a>}
+            </div>
+            {building.nearby.length > 0 && (
+              <div>
+                <h3 className="bk-h3">Gần đây</h3>
                 <ul className="hm-near">
                   {building.nearby.map((n, i) => <li key={i}><span>{n.name}</span>{n.note && <span className="muted">{n.note}</span>}</li>)}
                 </ul>
-              )}
-              {directions && <a className="bk-btn bk-btn-2" href={directions} target="_blank" rel="noopener noreferrer">Chỉ đường bằng Google Maps</a>}
-            </div>
-            {/* Bản đồ nhúng Google Maps (cùng cách trang phòng, không cần khoá API). */}
-            <iframe className="hm-map" title={`Bản đồ ${building.name}`} src={placeEmbed({ ...building, address: building.address })!.replace('z=17', 'z=16')} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+              </div>
+            )}
           </section>
         )}
       </main>

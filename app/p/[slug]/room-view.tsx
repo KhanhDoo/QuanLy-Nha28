@@ -7,7 +7,7 @@ import { HeartButton } from '@/app/components/heart-button';
 import { dayKey, dayTile, fmtDay, fmtTime, fmtIsoDate, formatVnd } from '@/lib/booking/time';
 import { Icon } from '@/app/components/icons';
 import { ShareButton } from '@/app/components/share-button';
-import { placeEmbed, placeUrl } from '@/lib/booking/links';
+import { directionsUrl, placeEmbed } from '@/lib/booking/links';
 import { amenityList, zaloLink } from '@/lib/building-shared';
 import { amenityIcon, NO_PETS, OCCUPANCY, PROMO, promoActive, UPCOMING, upcomingActive } from '@/lib/house';
 import { Price } from '@/app/components/price';
@@ -169,7 +169,7 @@ export function RoomView({ room, building, slots, mine, saved, now }: { room: Ro
                 {placeEmbed(room) && (
                   <iframe title={`Bản đồ ${room.name}`} src={placeEmbed(room)!} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="bk-map" />
                 )}
-                {placeUrl(room) && <a className="bk-btn bk-btn-2" style={{ marginTop: 12 }} href={placeUrl(room)!} target="_blank" rel="noreferrer">Chỉ đường bằng Google Maps</a>}
+                {directionsUrl(room) && <a className="bk-btn bk-btn-2" style={{ marginTop: 12 }} href={directionsUrl(room)!} target="_blank" rel="noreferrer"><Icon name="pin" size={20} />Chỉ đường đến {building.name}</a>}
               </section>
             )}
           </div>

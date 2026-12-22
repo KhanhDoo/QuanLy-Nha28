@@ -10,7 +10,7 @@ import { approvalDeadline, APPROVAL_HOURS } from '@/lib/booking/approval';
 import { Icon } from '@/app/components/icons';
 import { BkTop } from '@/app/components/room-mini';
 import { ScrollTop } from '@/app/components/scroll-top';
-import { placeUrl, type MapPlace } from '@/lib/booking/links';
+import { directionsUrl, type MapPlace } from '@/lib/booking/links';
 import { getBuilding } from '@/lib/building';
 import { zaloLink } from '@/lib/building-shared';
 
@@ -25,7 +25,7 @@ export default async function Done({ params }: { params: { id: string } }) {
   const pending = b.needs_owner_approval;
   const channel = [c.telegram_chat_id && 'Telegram', c.email && 'email'].filter(Boolean).join(' và ');
   const deadline = pending && b.created_at ? approvalDeadline(new Date(b.created_at), b.starts_at) : null;
-  const map = placeUrl(b.room as MapPlace);
+  const map = directionsUrl(b.room as MapPlace);
   const zalo = zaloLink(building.zalo_url ?? '');
   return (
     <div className="bk">

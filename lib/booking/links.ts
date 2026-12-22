@@ -33,6 +33,10 @@ export interface MapPlace { address: string | null; map_url?: string | null; map
 /** Mở Google Maps: ưu tiên đúng địa điểm chủ nhà đã ghim, không thì tìm theo địa chỉ. */
 export const placeUrl = (r: MapPlace) => r.map_url || (r.map_lat != null && r.map_lng != null ? `https://www.google.com/maps/search/?api=1&query=${r.map_lat},${r.map_lng}` : r.address ? mapsUrl(r.address) : null);
 
+/** Nút "Chỉ đường": mở thẳng phần dẫn đường tới đúng điểm ghim; chưa có toạ độ thì mở địa điểm. */
+export const directionsUrl = (r: MapPlace) =>
+  r.map_lat != null && r.map_lng != null ? `https://www.google.com/maps/dir/?api=1&destination=${r.map_lat},${r.map_lng}` : placeUrl(r);
+
 /** Bản đồ nhúng (không cần khoá API). */
 export const placeEmbed = (r: MapPlace) => {
   const q = r.map_lat != null && r.map_lng != null ? `${r.map_lat},${r.map_lng}` : r.address;
