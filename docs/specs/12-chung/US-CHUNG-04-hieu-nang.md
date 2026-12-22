@@ -1,10 +1,12 @@
 # US-CHUNG-04 · Hiệu năng trang khách
 
 > **Ghi chú rà soát 21/12/2026:** Chờ chủ nhà trả lời: bật Vercel Speed Insights không? Lighthouse có chặn deploy không? Đề xuất: bật Speed Insights; Lighthouse chạy tay, chỉ cảnh báo, không chặn deploy.
+>
+> **Đã chốt 22/12/2026:** không bật Vercel Speed Insights. Đo bằng Lighthouse chạy tay mỗi đợt (điện thoại, 4G mô phỏng); đạt ngưỡng là xong. Cột "Cách đo" đổi sang Lighthouse.
 
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Yêu cầu chung toàn site](README.md) (`mọi trang`) | Khách + Quản lý | Cao | 6A | Nháp |
+| [Yêu cầu chung toàn site](README.md) (`mọi trang`) | Khách + Quản lý | Cao | 6A | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 
@@ -54,9 +56,9 @@ Khách đến từ app có trình duyệt chậm; mỗi giây chậm làm giảm
 
 | Chỉ số | Mục tiêu | Cách đo |
 |---|---|---|
-| LCP | ≤ 2,5 s | Vercel Speed Insights, p75 điện thoại, 28 ngày |
-| INP | ≤ 200 ms | Vercel Speed Insights, p75 điện thoại, 28 ngày |
-| CLS | ≤ 0,1 | Vercel Speed Insights, p75 điện thoại, 28 ngày |
+| LCP | ≤ 2,5 s | Lighthouse chạy tay, điện thoại, 4G mô phỏng |
+| TBT (thay INP khi đo tay) | ≤ 200 ms | Lighthouse chạy tay, điện thoại, 4G mô phỏng |
+| CLS | ≤ 0,1 | Lighthouse chạy tay, điện thoại, 4G mô phỏng |
 | First Load JS trang phòng | ≤ 120 KB | Báo cáo dung lượng `next build` (First Load JS) |
 | Lighthouse Performance | ≥ 90 | Lighthouse CI, điện thoại, mạng 4G chậm mô phỏng |
 

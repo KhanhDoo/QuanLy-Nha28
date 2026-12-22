@@ -14,7 +14,7 @@ Trang quan trọng nhất: nơi khách quyết định có đặt lịch xem hay
 | [US-PHONG-04](US-PHONG-04-chi-phi-va-uoc-tinh.md) | Chi phí hằng tháng và ước tính tháng đầu | Cao | 6A | Đã duyệt |
 | [US-PHONG-05](US-PHONG-05-thanh-duoi-va-uu-dai.md) | Thanh dưới hiện giá ưu đãi và giờ xem gần nhất | Cao | 6A | Đã duyệt |
 | [US-PHONG-06](US-PHONG-06-the-dat-lich-dinh.md) | Thẻ đặt lịch dính bên phải (máy tính) | Trung bình | 6C | Đã duyệt |
-| [US-PHONG-07](US-PHONG-07-vi-tri-xung-quanh.md) | Vị trí, địa điểm xung quanh và thời gian đi làm | Trung bình | 6D | Nháp |
+| [US-PHONG-07](US-PHONG-07-vi-tri-xung-quanh.md) | Vị trí, địa điểm xung quanh và thời gian đi làm | Trung bình | 6D | Đã duyệt |
 | [US-PHONG-08](US-PHONG-08-phong-khong-dat-duoc.md) | Phòng không đặt được và "Báo tôi khi có phòng" | Cao | 6A | Đã duyệt |
 | [US-PHONG-09](US-PHONG-09-phong-khac-va-bao-sai.md) | Phòng khác ở Nhà 28 | Thấp | 6F | Đã duyệt |
 

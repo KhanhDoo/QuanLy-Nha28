@@ -41,8 +41,8 @@ Không dùng mục tiêu "% so với nền": chỉ khoảng 10 lịch/tuần, 4 
 
 - **Xong (2):** US-DATLICH-02, US-DATLICH-05, code đã đủ.
 - **Đang làm (1):** US-DATLICH-01, khách xem và chọn giờ trước, chỉ đăng nhập khi bấm giữ giờ (đã chốt).
-- **Đã duyệt (31):** 7 story duyệt kèm sửa nhỏ (nhóm A); 4 story code đã có, chỉ còn viết test theo mã AC (US-CHU-02, US-PHONG-03, US-PHONG-04, US-PHONG-05); 15 story cắt còn phần thiếu; US-CHUNG-03 (nâng ưu tiên Cao, làm ngay), US-DATLICH-03 (viết lại theo Telegram), US-KHACH-03, US-QLPHONG-02, US-QLKHACH-01 (phạm vi gọn).
-- **Nháp, chờ chủ nhà trả lời (4):** US-CHUNHA-01, US-PHONG-07, US-HOMNAY-04, US-CHUNG-04. Câu hỏi ghi ở dòng đầu mỗi story.
+- **Đã duyệt (34, gồm 3 story chốt 22/12):** 7 story duyệt kèm sửa nhỏ (nhóm A); 4 story code đã có, chỉ còn viết test theo mã AC (US-CHU-02, US-PHONG-03, US-PHONG-04, US-PHONG-05); 15 story cắt còn phần thiếu; US-CHUNG-03 (nâng ưu tiên Cao, làm ngay), US-DATLICH-03 (viết lại theo Telegram), US-KHACH-03, US-QLPHONG-02, US-QLKHACH-01 (phạm vi gọn).
+- **Nháp, chờ chủ nhà trả lời (1):** US-CHUNHA-01 (tên, ảnh cho thẻ chủ nhà). Ngày 22/12/2026 đã chốt US-PHONG-07, US-HOMNAY-04, US-CHUNG-04 (Đã duyệt).
 - **Hoãn (8):** US-DANHGIA-01…04, US-ANH-01, US-ANH-03, US-LICH-01, US-QLPHONG-01.
 - **Bỏ (6):** US-CHU-03, US-CHU-04, US-CHUNHA-02, US-KHACH-02, US-KHACH-04, US-QLPHONG-03.
 
@@ -83,7 +83,7 @@ Tổng: **52 user story**.
 | [US-PHONG-04](02-trang-phong/US-PHONG-04-chi-phi-va-uoc-tinh.md) | Chi phí hằng tháng và ước tính tháng đầu | [Trang phòng](02-trang-phong/README.md) | Cao | 6A | Đã duyệt |
 | [US-PHONG-05](02-trang-phong/US-PHONG-05-thanh-duoi-va-uu-dai.md) | Thanh dưới hiện giá ưu đãi và giờ xem gần nhất | [Trang phòng](02-trang-phong/README.md) | Cao | 6A | Đã duyệt |
 | [US-PHONG-06](02-trang-phong/US-PHONG-06-the-dat-lich-dinh.md) | Thẻ đặt lịch dính bên phải (máy tính) | [Trang phòng](02-trang-phong/README.md) | Trung bình | 6C | Đã duyệt |
-| [US-PHONG-07](02-trang-phong/US-PHONG-07-vi-tri-xung-quanh.md) | Vị trí, địa điểm xung quanh và thời gian đi làm | [Trang phòng](02-trang-phong/README.md) | Trung bình | 6D | Nháp |
+| [US-PHONG-07](02-trang-phong/US-PHONG-07-vi-tri-xung-quanh.md) | Vị trí, địa điểm xung quanh và thời gian đi làm | [Trang phòng](02-trang-phong/README.md) | Trung bình | 6D | Đã duyệt |
 | [US-PHONG-08](02-trang-phong/US-PHONG-08-phong-khong-dat-duoc.md) | Phòng không đặt được và "Báo tôi khi có phòng" | [Trang phòng](02-trang-phong/README.md) | Cao | 6A | Đã duyệt |
 | [US-PHONG-09](02-trang-phong/US-PHONG-09-phong-khac-va-bao-sai.md) | Phòng khác ở Nhà 28 | [Trang phòng](02-trang-phong/README.md) | Thấp | 6F | Đã duyệt |
 | [US-ANH-01](03-anh-phong/US-ANH-01-nhan-khu-vuc-anh.md) | Gắn nhãn khu vực và mô tả cho ảnh | [Ảnh phòng](03-anh-phong/README.md) | Trung bình | 6C | Hoãn |
@@ -110,7 +110,7 @@ Tổng: **52 user story**.
 | [US-HOMNAY-01](08-quan-ly-hom-nay/US-HOMNAY-01-man-hom-nay.md) | Màn Việc cần làm là màn mặc định | [Quản lý: Việc cần làm](08-quan-ly-hom-nay/README.md) | Cao | 6B | Đã duyệt |
 | [US-HOMNAY-02](08-quan-ly-hom-nay/US-HOMNAY-02-can-lam-ngay.md) | "Cần làm ngay" và huy hiệu số | [Quản lý: Việc cần làm](08-quan-ly-hom-nay/README.md) | Cao | 6B | Đã duyệt |
 | [US-HOMNAY-03](08-quan-ly-hom-nay/US-HOMNAY-03-canh-bao-het-lich-ranh.md) | Cảnh báo phòng sắp hết lịch rảnh | [Quản lý: Việc cần làm](08-quan-ly-hom-nay/README.md) | Cao | 6B | Đã duyệt |
-| [US-HOMNAY-04](08-quan-ly-hom-nay/US-HOMNAY-04-khach-can-theo-doi.md) | Khách cần theo dõi | [Quản lý: Việc cần làm](08-quan-ly-hom-nay/README.md) | Trung bình | 6B | Nháp |
+| [US-HOMNAY-04](08-quan-ly-hom-nay/US-HOMNAY-04-khach-can-theo-doi.md) | Khách cần theo dõi | [Quản lý: Việc cần làm](08-quan-ly-hom-nay/README.md) | Trung bình | 6B | Đã duyệt |
 | [US-LICH-01](09-quan-ly-lich/US-LICH-01-lich-theo-phong.md) | Lịch theo phòng: "mở tới ngày nào" | [Quản lý: Lịch](09-quan-ly-lich/README.md) | Cao | 6B | Hoãn |
 | [US-LICH-02](09-quan-ly-lich/US-LICH-02-sua-gio-ranh-tu-o-lich.md) | Sửa giờ rảnh ngay từ ô lịch | [Quản lý: Lịch](09-quan-ly-lich/README.md) | Trung bình | 6B | Đã duyệt |
 | [US-QLPHONG-01](10-quan-ly-phong/US-QLPHONG-01-diem-hoan-thien-tin-dang.md) | Điểm hoàn thiện tin đăng | [Quản lý: Phòng](10-quan-ly-phong/README.md) | Trung bình | 6C | Hoãn |
@@ -120,7 +120,7 @@ Tổng: **52 user story**.
 | [US-CHUNG-01](12-chung/US-CHUNG-01-seo-du-lieu-cau-truc.md) | SEO và dữ liệu có cấu trúc | [Yêu cầu chung toàn site](12-chung/README.md) | Trung bình | 6F | Đã duyệt |
 | [US-CHUNG-02](12-chung/US-CHUNG-02-anh-chia-se-co-gia.md) | Ảnh xem trước khi chia sẻ có giá và trạng thái | [Yêu cầu chung toàn site](12-chung/README.md) | Thấp | 6F | Đã duyệt |
 | [US-CHUNG-03](12-chung/US-CHUNG-03-do-luong-phieu.md) | Đo lường phễu đặt lịch | [Yêu cầu chung toàn site](12-chung/README.md) | Cao | 6A | Đã duyệt |
-| [US-CHUNG-04](12-chung/US-CHUNG-04-hieu-nang.md) | Hiệu năng trang khách | [Yêu cầu chung toàn site](12-chung/README.md) | Cao | 6A | Nháp |
+| [US-CHUNG-04](12-chung/US-CHUNG-04-hieu-nang.md) | Hiệu năng trang khách | [Yêu cầu chung toàn site](12-chung/README.md) | Cao | 6A | Đã duyệt |
 | [US-CHUNG-05](12-chung/US-CHUNG-05-tro-nang.md) | Trợ năng toàn site (WCAG 2.2 AA) | [Yêu cầu chung toàn site](12-chung/README.md) | Cao | mọi đợt | Đã duyệt |
 | [US-CHUNG-06](12-chung/US-CHUNG-06-ap-dung-design-system.md) | Áp dụng design system 2.0 toàn site | [Yêu cầu chung toàn site](12-chung/README.md) | Trung bình | 6A (bước 1), mọi đợt (bước 2, 3) | Đã duyệt |
 
@@ -189,7 +189,7 @@ Mọi bảng mới bật RLS, không policy (truy cập qua máy chủ bằng se
 
 ## Câu hỏi còn mở (chủ nhà trả lời)
 
-1. Thời gian thực tế (đi bộ/xe máy) tới Kingfood, Vincom+ Quận 2, BV Lê Văn Thịnh, Thủ Thiêm, Quận 1, Cát Lái? (US-PHONG-07)
+1. ~~Thời gian thực tế tới Kingfood, Vincom+ Quận 2, BV Lê Văn Thịnh, Thủ Thiêm, Quận 1, Cát Lái?~~ Đã có (22/12): chủ nhà đã nhập ở mục Xung quanh của Tòa nhà. (US-PHONG-07)
 2. Có cho hút thuốc ở ban công không? Quy định khách đến chơi, ngủ lại? (US-CHUNHA-03)
 3. Có chỗ đậu ô tô không? Có wifi chung không, giá bao nhiêu? (US-PHONG-03, US-CHU-06)
 4. Tên và ảnh nào dùng cho phần Chủ nhà? Có hiện quản lý dẫn xem không? (US-CHUNHA-01)
