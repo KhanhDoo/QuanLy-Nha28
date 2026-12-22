@@ -42,9 +42,9 @@ Không dùng mục tiêu "% so với nền": chỉ khoảng 10 lịch/tuần, 4 
 - **Xong (2):** US-DATLICH-02, US-DATLICH-05, code đã đủ.
 - **Đang làm (1):** US-DATLICH-01, khách xem và chọn giờ trước, chỉ đăng nhập khi bấm giữ giờ (đã chốt).
 - **Đã duyệt (34, gồm 3 story chốt 22/12):** 7 story duyệt kèm sửa nhỏ (nhóm A); 4 story code đã có, chỉ còn viết test theo mã AC (US-CHU-02, US-PHONG-03, US-PHONG-04, US-PHONG-05); 15 story cắt còn phần thiếu; US-CHUNG-03 (nâng ưu tiên Cao, làm ngay), US-DATLICH-03 (viết lại theo Telegram), US-KHACH-03, US-QLPHONG-02, US-QLKHACH-01 (phạm vi gọn).
-- **Nháp, chờ chủ nhà trả lời (1):** US-CHUNHA-01 (tên, ảnh cho thẻ chủ nhà). Ngày 22/12/2026 đã chốt US-PHONG-07, US-HOMNAY-04, US-CHUNG-04 (Đã duyệt).
+- **Nháp:** không còn. Ngày 22/12/2026 đã chốt US-PHONG-07, US-HOMNAY-04, US-CHUNG-04 (Đã duyệt) và bỏ US-CHUNHA-01 (thẻ chủ nhà).
 - **Hoãn (8):** US-DANHGIA-01…04, US-ANH-01, US-ANH-03, US-LICH-01, US-QLPHONG-01.
-- **Bỏ (6):** US-CHU-03, US-CHU-04, US-CHUNHA-02, US-KHACH-02, US-KHACH-04, US-QLPHONG-03.
+- **Bỏ (7):** US-CHU-03, US-CHU-04, US-CHUNHA-01, US-CHUNHA-02, US-KHACH-02, US-KHACH-04, US-QLPHONG-03.
 
 Mỗi story có dòng "Ghi chú rà soát 21/12/2026" ở đầu nói phần nào code đã có, phần nào còn làm, AC nào bỏ. AC bỏ đã xoá khỏi story và [truy-vet-ac.md](truy-vet-ac.md); mã AC giữ lại không đổi số. Bỏ các mục tiêu "% so với nền", thay bằng số tuyệt đối theo tuần hoặc kiểm tay. Ngưỡng cảnh báo hết lịch rảnh thống nhất 7 ngày (US-HOMNAY-03).
 
@@ -100,7 +100,7 @@ Tổng: **52 user story**.
 | [US-DANHGIA-02](05-danh-gia/US-DANHGIA-02-danh-gia-nguoi-o-that.md) | Đánh giá của người đang thuê | [Đánh giá](05-danh-gia/README.md) | Thấp | 6E | Hoãn |
 | [US-DANHGIA-03](05-danh-gia/US-DANHGIA-03-hien-thi-danh-gia.md) | Hiển thị đánh giá | [Đánh giá](05-danh-gia/README.md) | Trung bình | 6E | Hoãn |
 | [US-DANHGIA-04](05-danh-gia/US-DANHGIA-04-tra-loi-va-kiem-duyet.md) | Chủ nhà trả lời và kiểm duyệt đánh giá | [Đánh giá](05-danh-gia/README.md) | Trung bình | 6E | Hoãn |
-| [US-CHUNHA-01](06-chu-nha-noi-quy/US-CHUNHA-01-the-chu-nha.md) | Thẻ chủ nhà trên trang phòng | [Chủ nhà, nội quy và an toàn](06-chu-nha-noi-quy/README.md) | Trung bình | 6D | Nháp |
+| [US-CHUNHA-01](06-chu-nha-noi-quy/US-CHUNHA-01-the-chu-nha.md) | Thẻ chủ nhà trên trang phòng | [Chủ nhà, nội quy và an toàn](06-chu-nha-noi-quy/README.md) | Trung bình | 6D | Bỏ |
 | [US-CHUNHA-02](06-chu-nha-noi-quy/US-CHUNHA-02-trang-chu-nha.md) | Trang hồ sơ chủ nhà | [Chủ nhà, nội quy và an toàn](06-chu-nha-noi-quy/README.md) | Thấp | 6F | Bỏ |
 | [US-CHUNHA-03](06-chu-nha-noi-quy/US-CHUNHA-03-noi-quy-chinh-sach-an-toan.md) | Nội quy, chính sách huỷ lịch và an toàn | [Chủ nhà, nội quy và an toàn](06-chu-nha-noi-quy/README.md) | Cao | 6D | Đã duyệt |
 | [US-KHACH-01](07-tai-khoan-khach/US-KHACH-01-lich-hen-cua-toi.md) | Lịch hẹn của tôi: Sắp tới / Đã qua | [Tài khoản khách: lịch hẹn, yêu thích, chia sẻ](07-tai-khoan-khach/README.md) | Trung bình | 6D | Đã duyệt |
@@ -192,7 +192,7 @@ Mọi bảng mới bật RLS, không policy (truy cập qua máy chủ bằng se
 1. ~~Thời gian thực tế tới Kingfood, Vincom+ Quận 2, BV Lê Văn Thịnh, Thủ Thiêm, Quận 1, Cát Lái?~~ Đã có (22/12): chủ nhà đã nhập ở mục Xung quanh của Tòa nhà. (US-PHONG-07)
 2. Có cho hút thuốc ở ban công không? Quy định khách đến chơi, ngủ lại? (US-CHUNHA-03)
 3. Có chỗ đậu ô tô không? Có wifi chung không, giá bao nhiêu? (US-PHONG-03, US-CHU-06)
-4. Tên và ảnh nào dùng cho phần Chủ nhà? Có hiện quản lý dẫn xem không? (US-CHUNHA-01)
+4. ~~Tên và ảnh nào dùng cho phần Chủ nhà?~~ Đã chốt 22/12: bỏ thẻ chủ nhà. (US-CHUNHA-01)
 5. Có mời người thuê hiện tại viết đánh giá "ở thật" không? (US-DANHGIA-02, đang hoãn)
 6. Ưu đãi sau 15/1/2027 có gia hạn không? (US-CHU-02)
 7. "Cọc trước 15/1/2027" có gồm ngày 15/1 không? Code đang tính cả ngày 15/1 (tới 23:59); cần chốt để bài đăng ghi khớp. (US-CHU-02)
