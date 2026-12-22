@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { TrackEvent } from '@/app/components/track-event';
 import { notFound, redirect } from 'next/navigation';
 import { optionalCustomer, requireCustomer } from '@/lib/auth/customer';
+import { roomShareImage, roomShareTitle, shareTags } from '@/lib/share';
 import { getActiveBookingForRoom, getBookingForCustomer, getRoomBySlug, listSlots, roomBookable } from '@/lib/booking/queries';
 import { CHANGE_CUTOFF_MS, bookableDays, dayKey, dayTile, fmtDay, fmtIsoDate, fmtTime, localHour } from '@/lib/booking/time';
 import { bookingErrorMessage } from '@/lib/booking/errors';
@@ -13,7 +14,11 @@ import { zaloLink } from '@/lib/building-shared';
 import { countByDay, DayStrip } from '../day-strip';
 import { nearbySlots } from '@/lib/booking/nearby';
 
-export const metadata: Metadata = { title: 'Chọn giờ xem phòng' };
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  const r = await getRoomBySlug(params.slug);
+  if (!r) return { title: 'Chọn giờ xem phòng' };
+  return { title: 'Chọn giờ xem phòng', ...shareTags({ title: `Chọn giờ xem ${roomShareTitle(r)}`, description: `Xem các giờ còn trống trong 7 ngày tới và đặt lịch xem ${r.name}. Xem giờ không cần đăng nhập.`, url: `/p/${r.slug}/chon-gio`, image: roomShareImage(r), alt: r.name }) };
+}
 export const dynamic = 'force-dynamic';
 
 export default async function PickTime({ params, searchParams }: { params: { slug: string }; searchParams: { ngay?: string; loi?: string; doi?: string } }) {

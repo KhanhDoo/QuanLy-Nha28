@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { shareTags } from '@/lib/share';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { safeNextPath } from '@/lib/safe-redirect';
@@ -6,7 +7,7 @@ import { maskPhone, toE164, toLocal } from '@/lib/phone';
 import { Icon } from '@/app/components/icons';
 import { OtpForm } from './otp-form';
 
-export const metadata: Metadata = { title: 'Nhập mã xác nhận' };
+export const metadata: Metadata = { title: 'Nhập mã xác nhận', ...shareTags({ title: 'Đăng nhập Nhà 28', description: 'Đăng nhập một lần để đặt, đổi hoặc huỷ lịch xem phòng tại Nhà 28.' }) };
 
 export default function Page({ searchParams }: { searchParams: { sdt?: string; next?: string } }) {
   const next = safeNextPath(searchParams.next, '/lich-hen');

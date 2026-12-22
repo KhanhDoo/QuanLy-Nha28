@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { shareTags } from '@/lib/share';
 import Link from 'next/link';
 import { requireCustomer } from '@/lib/auth/customer';
 import { listCustomerBookings, listFavorites } from '@/lib/booking/queries';
@@ -7,7 +8,7 @@ import { Icon } from '@/app/components/icons';
 import { fmtDay, fmtTime } from '@/lib/booking/time';
 import { customerSignOut } from '@/app/khach-actions';
 
-export const metadata: Metadata = { title: 'Lịch hẹn của tôi' };
+export const metadata: Metadata = { title: 'Lịch hẹn của tôi', ...shareTags({ title: 'Lịch hẹn xem phòng của bạn · Nhà 28', description: 'Mở để xem giờ hẹn, chỉ đường, đổi hoặc huỷ lịch. Chỉ người đặt đăng nhập mới xem được.' }) };
 export const dynamic = 'force-dynamic';
 
 const LABEL: Record<string, [string, string]> = {

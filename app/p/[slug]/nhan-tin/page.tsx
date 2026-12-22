@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireCustomer } from '@/lib/auth/customer';
+import { roomShareImage, roomShareTitle, shareTags } from '@/lib/share';
 import { getRoomBySlug } from '@/lib/booking/queries';
 import { listMessages } from '@/lib/staff/queries';
 import { fmtDay, fmtTime, fmtDate } from '@/lib/booking/time';
@@ -9,7 +10,11 @@ import { Icon } from '@/app/components/icons';
 import { AutoRefresh } from '@/app/components/auto-refresh';
 import { MessageForm } from './message-form';
 
-export const metadata: Metadata = { title: 'Nhắn quản lý' };
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  const r = await getRoomBySlug(params.slug);
+  if (!r) return { title: 'Nhắn quản lý' };
+  return { title: 'Nhắn quản lý', ...shareTags({ title: `Nhắn quản lý · ${roomShareTitle(r)}`, description: `Hỏi quản lý về giá, giờ xem, giấy tờ của ${r.name}.`, url: `/p/${r.slug}/nhan-tin`, image: roomShareImage(r), alt: r.name }) };
+}
 export const dynamic = 'force-dynamic';
 
 /** Khách nhắn quản lý (QL-26). Quản lý trả lời trên web hoặc Telegram; khách nhận email báo có tin mới. */

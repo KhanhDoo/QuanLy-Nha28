@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { shareTags } from '@/lib/share';
 import { TrackEvent } from '@/app/components/track-event';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -11,7 +12,7 @@ import { NO_PETS, UPCOMING, upcomingActive } from '@/lib/house';
 import { ConfirmForm } from './confirm-form';
 import { Countdown } from './countdown';
 
-export const metadata: Metadata = { title: 'Xác nhận lịch xem phòng' };
+export const metadata: Metadata = { title: 'Xác nhận lịch xem phòng', ...shareTags({ title: 'Xác nhận lịch xem phòng · Nhà 28', description: 'Mở để xem giờ hẹn, chỉ đường, đổi hoặc huỷ lịch. Chỉ người đặt đăng nhập mới xem được.' }) };
 export const dynamic = 'force-dynamic';
 
 export default async function Review({ params, searchParams }: { params: { id: string }; searchParams: { loi?: string } }) {

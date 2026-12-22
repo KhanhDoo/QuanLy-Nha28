@@ -1,0 +1,34 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, test } from 'vitest';
+import { HOME_SHARE_IMAGE, roomShareImage, roomShareTitle, roomSlugInPath, shareTags } from '@/lib/share';
+
+const room = { slug: '201', name: 'Phòng 201', price_vnd: 7_500_000, area_m2: 25, photos: ['https://x.vn/a/179-bde.jpg'] };
+
+describe('AC-CHUNG-02.3 thẻ xem trước khi gửi đường dẫn', () => {
+  test('AC-CHUNG-02.3 luôn có tiêu đề, mô tả và ảnh 1200×630', () => {
+    const t = shareTags({ title: 'A', description: 'B' });
+    expect(t.openGraph).toMatchObject({ title: 'A', description: 'B', images: [{ url: HOME_SHARE_IMAGE, width: 1200, height: 630 }] });
+    expect(t.twitter).toMatchObject({ card: 'summary_large_image', images: [HOME_SHARE_IMAGE] });
+  });
+  test('AC-CHUNG-02.3 ảnh phòng đổi theo ảnh bìa; chưa có ảnh thì dùng ảnh tòa nhà', () => {
+    expect(roomShareImage(room)).toBe('/p/201/anh-chia-se?v=179-bde');
+    expect(roomShareImage({ ...room, photos: [] })).toBe(HOME_SHARE_IMAGE);
+  });
+  test('AC-CHUNG-02.3 tiêu đề phòng có giá', () => {
+    expect(roomShareTitle(room)).toMatch(/^Phòng 201 · 7\.500\.000.*\/tháng · 25 m²$/);
+    expect(roomShareTitle({ ...room, price_vnd: null, area_m2: null })).toBe('Phòng 201');
+  });
+  test('AC-CHUNG-02.3 nhận ra phòng trong đường dẫn đăng nhập', () => {
+    expect(roomSlugInPath('/p/phong-101/chon-gio/giu')).toBe('phong-101');
+    expect(roomSlugInPath('/p/201?x=1')).toBe('201');
+    for (const bad of [undefined, null, '/lich-hen', '/p/', '//p/201', '/p/%2e%2e/x']) expect(roomSlugInPath(bad)).toBeNull();
+  });
+  test('AC-CHUNG-02.3 trang khách nào khai báo metadata cũng dùng shareTags', () => {
+    const app = path.resolve(__dirname, '../app');
+    const pages = (readdirSync(app, { recursive: true }) as string[]).map((f) => f.replace(/\\/g, '/'))
+      .filter((f) => /(^|\/)(page|layout)\.tsx$/.test(f) && !f.startsWith('quan-ly/') && !f.startsWith('kiem-tra/'));
+    expect(pages.length).toBeGreaterThan(10);
+    expect(pages.filter((f) => !readFileSync(path.join(app, f), 'utf8').includes('...shareTags('))).toEqual([]);
+  });
+});

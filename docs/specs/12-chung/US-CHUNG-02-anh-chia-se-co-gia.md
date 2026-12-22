@@ -43,6 +43,12 @@ Là khách gửi link qua Zalo/Messenger, tôi muốn ảnh xem trước có gi�
 - **When** xem thẻ `og:image` của trang phòng
 - **Then** giá trị `v=` trong link ảnh khác trước
 
+### AC-CHUNG-02.3
+
+- **Given** một đường dẫn bất kỳ khách mở được (trang chủ, phòng, chọn giờ, nhắn tin, đăng nhập, lịch hẹn)
+- **When** gửi qua Zalo, Messenger, Facebook hoặc Telegram
+- **Then** thẻ xem trước có tiêu đề, mô tả và ảnh 1200×630; trang lịch hẹn không để lộ tên khách, phòng hay giờ hẹn
+
 ## Performance
 
 | Chỉ số | Mục tiêu | Cách đo |
@@ -56,6 +62,7 @@ Là khách gửi link qua Zalo/Messenger, tôi muốn ảnh xem trước có gi�
 |---|---|---|
 | AC-CHUNG-02.1 | — | Chưa có test |
 | AC-CHUNG-02.2 | — | Chưa có test |
+| AC-CHUNG-02.3 | `tests/share.test.ts` | Có test, xanh |
 
 Đặt mã AC vào tên test, ví dụ `test('AC-CHUNG-02.1 …')`. Cập nhật cả bảng [truy-vet-ac.md](../truy-vet-ac.md).
 

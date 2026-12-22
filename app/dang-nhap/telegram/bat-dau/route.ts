@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: NextRequest) {
   const next = safeNextPath(req.nextUrl.searchParams.get('next') ?? undefined, '/lich-hen');
   const login = await createTgLogin();
-  const res = NextResponse.redirect(new URL(`/dang-nhap/telegram?next=${encodeURIComponent(next)}`, req.url), 303);
+  const res = NextResponse.redirect(new URL(`/dang-nhap/telegram?next=${encodeURIComponent(next)}&thu=1`, req.url), 303);
   res.cookies.set(TG_LOGIN_COOKIE, login.token, { httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: TG_LOGIN_MINUTES * 60 });
   return res;
 }

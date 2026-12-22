@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
+import { shareTags } from '@/lib/share';
 import Link from 'next/link';
 import { safeNextPath } from '@/lib/safe-redirect';
 import { PhoneForm } from './phone-form';
 import { Icon } from '@/app/components/icons';
 
-export const metadata: Metadata = { title: 'Đăng nhập bằng số điện thoại' };
+export const metadata: Metadata = { title: 'Đăng nhập bằng số điện thoại', ...shareTags({ title: 'Đăng nhập Nhà 28', description: 'Đăng nhập một lần để đặt, đổi hoặc huỷ lịch xem phòng tại Nhà 28.' }) };
 
 export default function Page({ searchParams }: { searchParams: { next?: string } }) {
   const next = safeNextPath(searchParams.next, '/lich-hen');

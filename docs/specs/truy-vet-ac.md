@@ -4,7 +4,7 @@ Mỗi dòng là một tiêu chí chấp nhận. Khi viết test, đặt mã AC �
 
 Tìm nhanh AC chưa có test: `grep -c "Chưa có test" truy-vet-ac.md`. Trong code: `grep -rn "AC-PHONG-04" tests/`.
 
-Tổng: **175 AC** (rà soát 21/12/2026: bỏ các AC đã gạch khỏi story). 134 AC thuộc story đang làm hoặc sẽ làm, hiện chưa có test; 41 AC thuộc story `Hoãn` hoặc `Bỏ`, giữ lại để tham khảo.
+Tổng: **176 AC** (rà soát 21/12/2026: bỏ các AC đã gạch khỏi story). 134 AC thuộc story đang làm hoặc sẽ làm, hiện chưa có test; 41 AC thuộc story `Hoãn` hoặc `Bỏ`, giữ lại để tham khảo.
 
 | AC | Story | Kết quả mong đợi (Then) | Test | Trạng thái |
 |---|---|---|---|---|
@@ -168,6 +168,7 @@ Tổng: **175 AC** (rà soát 21/12/2026: bỏ các AC đã gạch khỏi story)
 | AC-CHUNG-01.4 | [US-CHUNG-01](12-chung/US-CHUNG-01-seo-du-lieu-cau-truc.md) | sitemap có `/` và các trang phòng đang bật link, không có `/quan-ly`; robots chặn `/quan-ly` | — | Chưa có test |
 | AC-CHUNG-02.1 | [US-CHUNG-02](12-chung/US-CHUNG-02-anh-chia-se-co-gia.md) | ảnh xem trước có giá mới | — | Chưa có test |
 | AC-CHUNG-02.2 | [US-CHUNG-02](12-chung/US-CHUNG-02-anh-chia-se-co-gia.md) | giá trị `v=` trong link ảnh khác trước | — | Chưa có test |
+| AC-CHUNG-02.3 | [US-CHUNG-02](12-chung/US-CHUNG-02-anh-chia-se-co-gia.md) | mọi đường dẫn khách mở được có tiêu đề, mô tả, ảnh | `tests/share.test.ts` | Có test, xanh |
 | AC-CHUNG-03.1 | [US-CHUNG-03](12-chung/US-CHUNG-03-do-luong-phieu.md) | có đủ `room_viewed`, `slot_picker_viewed`, `login_viewed`, `login_done`, `slot_held`, `booking_confirmed` với cùng phòng và cùng nguồn (utm) | — | Chưa có test |
 | AC-CHUNG-03.2 | [US-CHUNG-03](12-chung/US-CHUNG-03-do-luong-phieu.md) | không có họ tên, SĐT, email | — | Chưa có test |
 | AC-CHUNG-03.4 | [US-CHUNG-03](12-chung/US-CHUNG-03-do-luong-phieu.md) | bước "đến xem → ưng ý" tăng 1 | — | Chưa có test |

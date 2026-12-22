@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
+import { shareTags } from '@/lib/share';
 import { requireCustomer } from '@/lib/auth/customer';
 import { safeNextPath } from '@/lib/safe-redirect';
 import { ContactForm } from './contact-form';
 
-export const metadata: Metadata = { title: 'Thông tin liên hệ' };
+export const metadata: Metadata = { title: 'Thông tin liên hệ', ...shareTags({ title: 'Thông tin liên hệ · Nhà 28', description: 'Cập nhật họ tên và số điện thoại để quản lý liên hệ khi bạn đặt lịch xem phòng.' }) };
 
 export default async function Page({ searchParams }: { searchParams: { next?: string } }) {
   const next = safeNextPath(searchParams.next, '/lich-hen');

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { shareTags } from '@/lib/share';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -7,13 +8,25 @@ import { safeNextPath } from '@/lib/safe-redirect';
 import { Icon } from '@/app/components/icons';
 import { Waiter } from './waiter';
 
-export const metadata: Metadata = { title: 'Đăng nhập bằng Telegram' };
+export const metadata: Metadata = { title: 'Đăng nhập bằng Telegram', ...shareTags({ title: 'Đăng nhập Nhà 28 bằng Telegram', description: 'Đăng nhập một lần để đặt, đổi hoặc huỷ lịch xem phòng tại Nhà 28.' }) };
 export const dynamic = 'force-dynamic';
 
-export default async function Page({ searchParams }: { searchParams: { next?: string } }) {
+export default async function Page({ searchParams }: { searchParams: { next?: string; thu?: string } }) {
   const next = safeNextPath(searchParams.next, '/lich-hen');
   const row = await getTgLogin(cookies().get(TG_LOGIN_COOKIE)?.value);
-  if (!row || row.used_at || new Date(row.expires_at) < new Date()) redirect(`/dang-nhap/telegram/bat-dau?next=${encodeURIComponent(next)}`);
+  const start = `/dang-nhap/telegram/bat-dau?next=${encodeURIComponent(next)}`;
+  if (!row || row.used_at || new Date(row.expires_at) < new Date()) {
+    // Vừa tạo yêu cầu mà không có cookie (bot xem trước đường dẫn, trình duyệt chặn cookie): dừng lại, không chuyển hướng vòng lặp.
+    if (row || !searchParams.thu) redirect(start);
+    return (
+      <main className="page">
+        <Link className="round" href={`/dang-nhap?next=${encodeURIComponent(next)}`} aria-label="Quay lại"><Icon name="back" size={18} /></Link>
+        <h1 className="h1">Đăng nhập bằng Telegram</h1>
+        <p className="muted" style={{ margin: 0 }}>Yêu cầu đăng nhập đã hết hạn, hoặc trình duyệt đang chặn cookie. Bấm thử lại; nếu vẫn không được, mở trang bằng Chrome hoặc Safari.</p>
+        <a className="btn btn-primary" href={start}>Thử lại</a>
+      </main>
+    );
+  }
   return (
     <main className="page">
       <Link className="round" href={`/dang-nhap?next=${encodeURIComponent(next)}`} aria-label="Quay lại"><Icon name="back" size={18} /></Link>

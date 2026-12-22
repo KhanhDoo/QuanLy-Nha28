@@ -9,6 +9,8 @@ import { cookies } from 'next/headers';
 import { createSupabaseAdmin } from '@/lib/supabase/admin';
 import { PENDING_HOLD_COOKIE, decodePendingHold, pickPath, resumePath } from '@/lib/booking/pending-hold';
 import { fmtDay, fmtTime } from '@/lib/booking/time';
+import { getRoomBySlug } from '@/lib/booking/queries';
+import { roomShareImage, roomShareTitle, roomSlugInPath, shareTags } from '@/lib/share';
 
 /** Giờ khách vừa bấm trước khi đăng nhập, để nhắc lại trên trang này. Lỗi thì bỏ qua. */
 async function chosenSlot(next: string) {
@@ -21,7 +23,16 @@ async function chosenSlot(next: string) {
   return { text: `${fmtTime(at)}, ${fmtDay(at)}${room ? ` · ${room}` : ''}`, back: pickPath(p.slug, p.day) };
 }
 
-export const metadata: Metadata = { title: 'Đăng nhập để đặt lịch' };
+/** Khách hay chép đường dẫn khi đang ở bước đăng nhập: vẫn hiện đúng phòng đang xem. */
+export async function generateMetadata({ searchParams }: { searchParams: { next?: string } }): Promise<Metadata> {
+  const title = 'Đăng nhập để đặt lịch';
+  const description = 'Đăng nhập một lần để đặt, đổi hoặc huỷ lịch xem phòng tại Nhà 28.';
+  const slug = roomSlugInPath(typeof searchParams.next === 'string' ? searchParams.next : null);
+  const room = slug ? await getRoomBySlug(slug).catch(() => null) : null;
+  return { title, ...shareTags(room
+    ? { title: `Đặt lịch xem ${roomShareTitle(room)}`, description, image: roomShareImage(room), alt: room.name }
+    : { title: 'Đăng nhập để đặt lịch xem phòng · Nhà 28', description }) };
+}
 
 export const dynamic = 'force-dynamic';
 

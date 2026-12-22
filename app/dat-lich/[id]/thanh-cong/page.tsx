@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { shareTags } from '@/lib/share';
 import { TrackEvent } from '@/app/components/track-event';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -13,7 +14,7 @@ import { placeUrl, type MapPlace } from '@/lib/booking/links';
 import { getBuilding } from '@/lib/building';
 import { zaloLink } from '@/lib/building-shared';
 
-export const metadata: Metadata = { title: 'Đã đặt lịch' };
+export const metadata: Metadata = { title: 'Đã đặt lịch', ...shareTags({ title: 'Lịch hẹn xem phòng của bạn · Nhà 28', description: 'Mở để xem giờ hẹn, chỉ đường, đổi hoặc huỷ lịch. Chỉ người đặt đăng nhập mới xem được.' }) };
 
 export default async function Done({ params }: { params: { id: string } }) {
   const c = await requireCustomer(`/dat-lich/${params.id}/thanh-cong`);

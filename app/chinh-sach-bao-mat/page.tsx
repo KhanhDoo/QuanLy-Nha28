@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { shareTags } from '@/lib/share';
 import { getBuilding, homeReader, DEFAULT_BUILDING } from '@/lib/building';
 
-export const metadata: Metadata = { title: 'Chính sách bảo mật' };
+export const metadata: Metadata = { title: 'Chính sách bảo mật', ...shareTags({ title: 'Chính sách bảo mật · Nhà 28', description: 'Nhà 28 dùng và bảo vệ thông tin của khách đặt lịch xem phòng như thế nào.' }) };
 export const revalidate = 3600;
 
 async function load() {
