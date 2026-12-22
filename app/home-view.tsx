@@ -16,8 +16,7 @@ import { ShareButton } from '@/app/components/share-button';
 export function HomeView({ building, photos, rooms }: { building: Building; photos: BuildingPhoto[]; rooms: HomeRoom[] }) {
   const now = new Date();
   const promo = promoActive(now);
-  const cover = photos[0]?.url ?? rooms.find((r) => r.cover)?.cover ?? null;
-  const { side, spaces } = heroPhotos(photos);
+  const { cover, side, spaces } = heroPhotos(photos);
   const shapes = bentoShapes(spaces.length);
   const { intro, points } = splitAbout(building.description, now);
   const amenities = amenityList(building.amenities);
@@ -44,9 +43,9 @@ export function HomeView({ building, photos, rooms }: { building: Building; phot
 
       <main>
         <section className="hm-hero">
-          <div className={`hm-photos${side.length ? '' : ' one'}`}>
-            {cover ? <img src={cover} alt={`Tòa nhà ${building.name}`} fetchPriority="high" /> : <div className="hm-noimg"><Icon name="image" size={28} /></div>}
-            {side.map((p) => <img key={p.id} src={p.url} alt={p.label ?? ''} />)}
+          <div className="hm-photos">
+            <img src={cover.url} alt={cover.label ?? `Tòa nhà ${building.name}`} fetchPriority="high" />
+            {side.map((p) => <img key={p.url} src={p.url} alt={p.label ?? ''} />)}
           </div>
           <div className="hm-lead">
             <h1>{building.name}</h1>

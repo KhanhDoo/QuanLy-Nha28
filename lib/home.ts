@@ -54,11 +54,22 @@ export function roomTypes(rooms: HomeRoom[]): RoomType[] {
   }).sort((a, b) => Number(b.free > 0) - Number(a.free > 0));
 }
 
-/** Hai ảnh trong phòng đặt cạnh ảnh bìa: ưu tiên ảnh có nhãn phòng ngủ, góc làm việc. Phần còn lại cho mục "Không gian". */
-export function heroPhotos<T extends { label: string | null }>(photos: T[]): { side: T[]; spaces: T[] } {
-  const rest = photos.slice(1);
-  if (rest.length < 2) return { side: [], spaces: rest };
-  const inside = rest.filter((p) => /phòng ngủ|góc làm việc|bếp/i.test(p.label ?? ''));
-  const side = [...inside, ...rest.filter((p) => !inside.includes(p))].slice(0, 2);
-  return { side, spaces: rest.filter((p) => !side.includes(p)) };
+/** Ảnh tòa nhà có sẵn trong mã nguồn (public/toa-nha), chụp dọc. */
+const FACADE = { url: '/toa-nha/mat-dung.jpg', label: 'Mặt đứng tòa nhà Nhà 28, ban công tường vàng' };
+const HALLWAY = { url: '/toa-nha/hanh-lang.jpg', label: 'Hành lang tường vàng có nắng' };
+/** Ảnh bìa cũ trong trang quản lý: 408×306, 2/3 là bầu trời. Chủ nhà đặt ảnh bìa khác thì dùng ảnh của chủ nhà. */
+const OLD_COVER = '1796884662742-521109ab';
+
+export interface HomePhoto { url: string; label: string | null }
+
+/**
+ * Ảnh đầu trang chỉ dùng ảnh tòa nhà: mặt đứng, sân thượng, hành lang. Ảnh trong phòng đã có ở "Chọn loại phòng"
+ * nên không lặp lại ở đầu trang hay mục "Không gian".
+ */
+export function heroPhotos<T extends HomePhoto>(photos: T[]): { cover: HomePhoto; side: HomePhoto[]; spaces: T[] } {
+  const [first, ...others] = photos;
+  const cover = first && !first.url.includes(OLD_COVER) ? first : FACADE;
+  const rest = others.filter((p) => !/phòng ngủ|góc làm việc|bếp|phòng tắm/i.test(p.label ?? ''));
+  const roof = rest.find((p) => /sân thượng/i.test(p.label ?? '')) ?? rest[0];
+  return { cover, side: roof ? [roof, HALLWAY] : [HALLWAY], spaces: rest.filter((p) => p !== roof) };
 }

@@ -469,10 +469,11 @@ html:has(.hm) { scroll-behavior: smooth; }
 .hm .bk-brand { margin-right: auto; }
 .hm-tap { width: 44px; height: 44px; margin-right: -12px; }
 .hm-noimg { display: grid; place-items: center; width: 100%; height: 100%; background: var(--surface-sunken); color: var(--ink-subtle); }
-.hm-photos { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 200px 116px; gap: 4px; }
+/* Ảnh tòa nhà chụp dọc: ảnh lớn 3:4 bên trái, sân thượng (ngang) trên, hành lang (dọc) dưới. */
+.hm-photos { display: grid; grid-template-columns: 3fr 2fr; grid-template-rows: 2fr 3.6fr; gap: 4px; aspect-ratio: 5 / 4; max-height: 420px; width: 100%; }
 .hm-photos > * { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
-.hm-photos > :first-child { grid-column: span 2; }
-.hm-photos.one { grid-template-rows: 280px; }
+.hm-photos > :first-child, .hm-photos > :nth-child(2):last-child { grid-row: span 2; }
+.hm-photos > :nth-child(2) { object-position: 80% 60%; }
 .hm-lead { padding: 20px var(--bk-gutter) 0; }
 .hm-lead h1 { margin: 0; font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -.02em; }
 .hm-area { display: flex; align-items: center; gap: 6px; color: var(--ink-muted); }
@@ -527,10 +528,7 @@ html:has(.hm) { scroll-behavior: smooth; }
   .hm-nav { display: flex; gap: 4px; }
   .hm-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--radius-sm); color: var(--ink); font-weight: 500; text-decoration: none; }
   .hm-nav a:hover { background: var(--surface-sunken); }
-  .hm-photos { margin: 8px var(--bk-gutter) 0; grid-template-columns: 2fr 1fr; grid-template-rows: 176px 176px; gap: 8px; border-radius: var(--radius-lg); overflow: hidden; }
-  .hm-photos > :first-child { grid-column: auto; grid-row: span 2; }
-  .hm-photos.one { grid-template-columns: 1fr; grid-template-rows: 360px; }
-  .hm-photos.one > :first-child { grid-row: auto; }
+  .hm-photos { width: auto; aspect-ratio: auto; height: 420px; margin: 8px var(--bk-gutter) 0; gap: 8px; border-radius: var(--radius-lg); overflow: hidden; }
   .hm-lead .bk-btn { width: auto; min-width: 240px; }
   .hm-calm { text-align: left; }
   .hm-intro { max-width: 60ch; }
@@ -543,8 +541,7 @@ html:has(.hm) { scroll-behavior: smooth; }
 }
 @media (min-width: 1128px) {
   .hm-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; padding: 16px var(--bk-gutter) 0; }
-  .hm-photos { order: 1; margin: 0; grid-template-rows: 1fr 1fr; height: clamp(380px, 60vh, 540px); }
-  .hm-photos.one { grid-template-rows: 1fr; }
+  .hm-photos { order: 1; margin: 0; height: auto; aspect-ratio: 5 / 4; max-height: 540px; }
   .hm-lead { padding: 0; }
   .hm-lead h1 { font-size: 52px; line-height: 60px; }
   .hm-intro { font-size: 18px; line-height: 28px; }

@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { HomeRoom } from '@/lib/building';
 import { heroPhotos, roomTypes, splitAbout } from '@/lib/home';
@@ -35,12 +36,18 @@ describe('roomTypes', () => {
 });
 
 describe('ảnh đầu trang', () => {
-  it('ảnh trong phòng lên đầu trang, không lặp ở mục Không gian', () => {
-    const p = ['Bìa', 'Lan can', 'Phòng ngủ', 'Góc làm việc', 'Sân thượng'].map((label) => ({ label }));
+  const p = ['Bìa', 'Lan can', 'Phòng ngủ', 'Góc làm việc', 'Sân thượng'].map((label, i) => ({ label, url: `https://x.vn/${i ? label : '1796884662742-521109ab'}.jpg` }));
+  it('chỉ dùng ảnh tòa nhà, không có ảnh trong phòng, không lặp ở mục Không gian', () => {
     const r = heroPhotos(p);
-    expect(r.side.map((x) => x.label)).toEqual(['Phòng ngủ', 'Góc làm việc']);
-    expect(r.spaces.map((x) => x.label)).toEqual(['Lan can', 'Sân thượng']);
-    expect(heroPhotos(p.slice(0, 2))).toEqual({ side: [], spaces: [p[1]] });
-    expect(heroPhotos([])).toEqual({ side: [], spaces: [] });
+    expect(r.cover.url).toBe('/toa-nha/mat-dung.jpg');
+    expect(r.side.map((x) => x.url)).toEqual([p[4].url, '/toa-nha/hanh-lang.jpg']);
+    expect(r.spaces.map((x) => x.label)).toEqual(['Lan can']);
+  });
+  it('chủ nhà đặt ảnh bìa khác thì dùng ảnh đó; chưa có ảnh nào vẫn đủ ảnh đầu trang', () => {
+    expect(heroPhotos([{ label: null, url: 'https://x.vn/moi.jpg' }, ...p.slice(1)]).cover.url).toBe('https://x.vn/moi.jpg');
+    expect(heroPhotos([])).toMatchObject({ cover: { url: '/toa-nha/mat-dung.jpg' }, side: [{ url: '/toa-nha/hanh-lang.jpg' }], spaces: [] });
+  });
+  it('tệp ảnh trong mã nguồn có thật', () => {
+    for (const x of [heroPhotos([]).cover, ...heroPhotos([]).side]) expect(existsSync(`public${x.url}`)).toBe(true);
   });
 });
