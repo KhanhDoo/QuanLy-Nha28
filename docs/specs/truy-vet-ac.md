@@ -12,7 +12,7 @@ Tổng: **176 AC** (rà soát 21/12/2026: bỏ các AC đã gạch khỏi story)
 | AC-CHU-01.2 | [US-CHU-01](01-trang-chu/US-CHU-01-thanh-tom-tat-toa-nha.md) | trong vòng 60 giây số phòng trống giảm 1 và giá "từ" tính lại | — | Chưa có test |
 | AC-CHU-01.3 | [US-CHU-01](01-trang-chu/US-CHU-01-thanh-tom-tat-toa-nha.md) | giá "từ" không lấy giá của các phòng đó | — | Chưa có test |
 | AC-CHU-01.4 | [US-CHU-01](01-trang-chu/US-CHU-01-thanh-tom-tat-toa-nha.md) | hiện "Đã kín phòng · Để lại số để được báo khi có phòng" và không có chữ "từ … tr" | — | Chưa có test |
-| AC-CHU-02.1 | [US-CHU-02](01-trang-chu/US-CHU-02-dai-uu-dai.md) | dải ưu đãi hiện đúng số tiền, số tháng và hạn | — | Chưa có test |
+| AC-CHU-02.1 | [US-CHU-02](01-trang-chu/US-CHU-02-dai-uu-dai.md) | dải ưu đãi hiện đúng số tiền, chữ "tháng đầu" và hạn | — | Chưa có test |
 | AC-CHU-02.2 | [US-CHU-02](01-trang-chu/US-CHU-02-dai-uu-dai.md) | không còn dải hay giá ưu đãi | — | Chưa có test |
 | AC-CHU-02.4 | [US-CHU-02](01-trang-chu/US-CHU-02-dai-uu-dai.md) | tỉ lệ ≥ 4,5:1 và trình đọc màn hình đọc được toàn bộ nội dung | — | Chưa có test |
 | AC-CHU-03.1 | [US-CHU-03](01-trang-chu/US-CHU-03-the-phong.md) | ảnh đổi và trang phòng không mở | — | Không làm (story Bỏ) |
@@ -41,11 +41,11 @@ Tổng: **176 AC** (rà soát 21/12/2026: bỏ các AC đã gạch khỏi story)
 | AC-PHONG-03.1 | [US-PHONG-03](02-trang-phong/US-PHONG-03-tien-ich.md) | hai mục ghi "Đang hoàn thiện · dự kiến giữa tháng 2/2027" | — | Chưa có test |
 | AC-PHONG-03.2 | [US-PHONG-03](02-trang-phong/US-PHONG-03-tien-ich.md) | sheet hiện đủ 18 mục chia nhóm và nhóm "Không có" ở cuối | — | Chưa có test |
 | AC-PHONG-03.3 | [US-PHONG-03](02-trang-phong/US-PHONG-03-tien-ich.md) | đọc nhãn chữ, icon bị bỏ qua (`aria-hidden`) | — | Chưa có test |
-| AC-PHONG-04.1 | [US-PHONG-04](02-trang-phong/US-PHONG-04-chi-phi-va-uoc-tinh.md) | Tháng đầu = 7.500.000 + 7.000.000 + 100.000 + 200.000 + 700.000 = 15.500.000 ₫ | — | Chưa có test |
+| AC-PHONG-04.1 | [US-PHONG-04](02-trang-phong/US-PHONG-04-chi-phi-va-uoc-tinh.md) | Tháng đầu = 7.500.000 + 5.500.000 + 100.000 + 200.000 + 700.000 = 14.000.000 ₫ | — | Chưa có test |
 | AC-PHONG-04.2 | [US-PHONG-04](02-trang-phong/US-PHONG-04-chi-phi-va-uoc-tinh.md) | không hiện công cụ ước tính, chỉ hiện bảng đơn giá; không có con số tính điện bằng 0 | — | Chưa có test |
 | AC-PHONG-04.3 | [US-PHONG-04](02-trang-phong/US-PHONG-04-chi-phi-va-uoc-tinh.md) | kết quả cập nhật ngay và được đọc qua `aria-live=polite` | — | Chưa có test |
 | AC-PHONG-04.4 | [US-PHONG-04](02-trang-phong/US-PHONG-04-chi-phi-va-uoc-tinh.md) | có thêm dòng "Từ tháng 4" với giá gốc | — | Chưa có test |
-| AC-PHONG-05.1 | [US-PHONG-05](02-trang-phong/US-PHONG-05-thanh-duoi-va-uu-dai.md) | thanh dưới hiện giá ưu đãi, giá gốc gạch ngang và "Giờ trống gần nhất: Thứ 6, 17:00" | — | Chưa có test |
+| AC-PHONG-05.1 | [US-PHONG-05](02-trang-phong/US-PHONG-05-thanh-duoi-va-uu-dai.md) | thanh dưới hiện giá thuê, giá tháng đầu và "Giờ trống gần nhất: Thứ 6, 17:00" | — | Chưa có test |
 | AC-PHONG-05.2 | [US-PHONG-05](02-trang-phong/US-PHONG-05-thanh-duoi-va-uu-dai.md) | dòng phụ là "Chưa mở giờ xem tuần này" và nút là `Nhắn quản lý` | — | Chưa có test |
 | AC-PHONG-05.3 | [US-PHONG-05](02-trang-phong/US-PHONG-05-thanh-duoi-va-uu-dai.md) | nội dung cuối không bị thanh che | — | Chưa có test |
 | AC-PHONG-05.4 | [US-PHONG-05](02-trang-phong/US-PHONG-05-thanh-duoi-va-uu-dai.md) | phần tử đó không bị thanh dưới che | — | Chưa có test |

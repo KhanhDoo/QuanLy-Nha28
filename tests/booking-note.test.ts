@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bookingNote } from '@/lib/booking/note';
 import { nearbySlots } from '@/lib/booking/nearby';
 import type { SlotView } from '@/lib/booking/queries';
-import { promoActive, promoPrice, amenityIcon } from '@/lib/house';
+import { promoActive, firstMonthPrice, amenityIcon } from '@/lib/house';
 
 const f = (o: Record<string, string>) => ({ get: (k: string) => o[k] ?? null });
 
@@ -34,8 +34,11 @@ describe('ưu đãi và ước tính', () => {
   it('hết ưu đãi sau ngày 15/1/2027 giờ Việt Nam', () => {
     expect(promoActive(new Date('2027-01-15T16:00:00Z'))).toBe(true);
     expect(promoActive(new Date('2027-01-15T17:00:01Z'))).toBe(false);
-    expect(promoPrice(7_500_000, new Date('2026-12-18T00:00:00Z'))).toBe(7_000_000);
-    expect(promoPrice(7_500_000, new Date('2027-02-01T00:00:00Z'))).toBeNull();
+    // Giảm 2 triệu một lần: 203; 101 và 201; 301.
+    const now = new Date('2026-12-22T00:00:00Z');
+    expect([6_500_000, 7_500_000, 8_000_000].map((p) => firstMonthPrice(p, now))).toEqual([4_500_000, 5_500_000, 6_000_000]);
+    expect(firstMonthPrice(null, now)).toBeNull();
+    expect(firstMonthPrice(7_500_000, new Date('2027-02-01T00:00:00Z'))).toBeNull();
   });
   it('biểu tượng và tiền tháng', () => {
     expect(amenityIcon('Tủ lạnh')).toBe('fridge');

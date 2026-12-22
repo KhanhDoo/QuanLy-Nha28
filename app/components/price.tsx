@@ -1,9 +1,13 @@
 import { formatVnd } from '@/lib/booking/time';
-import { promoPrice } from '@/lib/house';
+import { firstMonthPrice } from '@/lib/house';
 
-/** Giá sau ưu đãi + giá gốc gạch ngang (không còn ưu đãi thì chỉ giá gốc). */
+/** Giá thuê mỗi tháng; còn ưu đãi thì thêm dòng giá tháng đầu. Giá chính luôn là giá gốc vì ưu đãi chỉ áp dụng một tháng. */
 export function Price({ price }: { price: number | null }) {
-  const deal = promoPrice(price);
-  if (deal == null) return <span className="num">{formatVnd(price)}</span>;
-  return <><span className="num">{formatVnd(deal)}</span> <s className="num"><span className="sr">giá gốc </span>{formatVnd(price)}</s><span className="sr"> mỗi tháng</span></>;
+  const first = firstMonthPrice(price);
+  return (
+    <>
+      <span className="num">{formatVnd(price)}</span>{price != null && <span className="price-unit">/tháng</span>}
+      {first != null && <span className="price-first">Tháng đầu <b className="num">{formatVnd(first)}</b></span>}
+    </>
+  );
 }

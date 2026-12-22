@@ -1,14 +1,17 @@
 import type { HomeRoom } from './building';
 import { UPCOMING, upcomingActive } from './house';
 
+/** Bỏ dòng ưu đãi chủ nhà nhập tay: số tiền và hạn chỉ lấy từ `PROMO` để không còn chỗ nào hiện ưu đãi cũ. */
+export const withoutPromo = (text: string | null) => (text ?? '').split(/\r?\n/).filter((l) => !/^\s*🎁|cọc trước/iu.test(l)).join('\n');
+
 /**
  * Tách phần giới thiệu chủ nhà nhập: đoạn đầu lên cạnh ảnh bìa, các dòng còn lại xuống mục "Về tòa nhà".
  * Bỏ dòng ưu đãi và dòng tiện ích đang làm vì trang chủ đã có chỗ riêng cho hai việc này (tự ẩn khi quá hạn).
  */
 export function splitAbout(text: string | null, now = new Date()): { intro: string; points: string[] } {
-  const lines = (text ?? '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const lines = withoutPromo(text).split('\n').map((l) => l.trim()).filter(Boolean);
   const upcoming = UPCOMING.items.map((u) => u.label.toLowerCase());
-  const keep = lines.filter((l) => !/^🎁|cọc trước/i.test(l) && !(upcomingActive(now) && /hoàn thiện/i.test(l) && upcoming.some((u) => l.toLowerCase().includes(u))));
+  const keep = lines.filter((l) => !(upcomingActive(now) && /hoàn thiện/i.test(l) && upcoming.some((u) => l.toLowerCase().includes(u))));
   const cut = keep.findIndex((l) => /^[•\-–*]/.test(l));
   const intro = (cut < 0 ? keep : keep.slice(0, cut)).join(' ');
   const points = cut < 0 ? [] : keep.slice(cut).map((l) => l.replace(/^[•\-–*]\s*/, ''));

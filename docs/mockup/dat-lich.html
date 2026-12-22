@@ -197,7 +197,7 @@ const ANH={
 <script>
 'use strict';
 /* ---------- Dữ liệu: giá và quy định theo thong-tin-goc.md ---------- */
-const PHÍ={điện:3500,nước:100000,dv:100000}, GIẢM=500000;
+const PHÍ={điện:3500,nước:100000,dv:100000}, GIẢM=2000000;
 const PHÒNG={
  201:{giá:7500000,bếp:'Tách bếp',tên:'Phòng 201 · Tách bếp, ban công nhiều nắng',
   ảnh:[['0735','Giường cạnh cửa kính lớn mở ra ban công'],['0724','Tủ đồ, tủ lạnh và khu bếp tách riêng'],['0762','Bàn làm việc cạnh cửa sổ, cuối giường'],['0744','Bồn rửa mặt và buồng tắm có cửa sổ'],['0773','Ban công lát gạch đỏ có chậu cây'],['0736','Phòng nhìn từ cửa vào, tủ đồ bên trái'],['0771','Bồn rửa mặt ốp gạch xanh'],['0906','Sân thượng của tòa nhà']],
@@ -255,7 +255,7 @@ const đi=h=>{if(location.hash==='#'+h)vẽ();else location.hash=h};
 
 /* ---------- Mảnh dùng chung ---------- */
 const nhắnQL='<a class="btn phụ đầy" href="https://zalo.me/0375343172" target="_blank" rel="noopener">Nhắn quản lý để hẹn giờ khác</a>';
-const giáHTML=()=>`<span class="num">${tiền(ưuĐãi())}</span> <s class="num"><span class="an">giá gốc </span>${tiền(R().giá)}</s><span class="an"> mỗi tháng</span>`;
+const giáHTML=()=>`<span class="num">${tiền(R().giá)}</span>/tháng<br><span class="small">Tháng đầu <b class="num">${tiền(ưuĐãi())}</b></span>`;
 function chọnGiờ(id,gọn){
   if(!gần())return `<p class="muted" style="margin-bottom:16px">Tuần này chưa mở giờ xem.</p>${nhắnQL}<button class="btn chữ" type="button" data-act="báo">Báo tôi khi có giờ mới</button>`;
   if(!trống(S.ngày))S.ngày=gần().d;
@@ -271,7 +271,7 @@ function tính(){
   const r=R(),đ=S.điện*PHÍ.điện,n=S.người*PHÍ.nước,th=ưuĐãi()+PHÍ.dv+n+đ;
   return {đầu:r.giá+th,th,sau:th+GIẢM};
 }
-const kếtQuả=()=>{const k=tính();return `<div class="kq"><span>Tháng đầu, gồm cọc ${tiền(R().giá)}</span><strong class="num">${tiền(k.đầu)}</strong></div><div class="kq"><span>Tháng 2 và 3</span><strong class="num">${tiền(k.th)}</strong></div><div class="kq"><span>Từ tháng 4</span><strong class="num">${tiền(k.sau)}</strong></div>`};
+const kếtQuả=()=>{const k=tính();return `<div class="kq"><span>Tháng đầu, gồm cọc ${tiền(R().giá)}</span><strong class="num">${tiền(k.đầu)}</strong></div><div class="kq"><span>Từ tháng 2</span><strong class="num">${tiền(k.sau)}</strong></div>`};
 const đầuTrang=lùi=>`<header class="top">${lùi?`<button class="back" type="button" data-act="lùi" aria-label="Quay lại">${icon('lùi')}</button>`:''}<b>Nhà 28</b></header>`;
 const phòngNhỏ=()=>`<div class="phòng-nhỏ"><div><img src="${ANH[R().ảnh[0][0]]}" alt=""></div><div><h3>Phòng ${S.phòng} · ${R().bếp}</h3><p class="small">${giáHTML()}</p></div></div>`;
 const mấtGiờ=()=>S.kêu?`<div class="alert" role="alert"><h3>${S.kêu.tiêu}</h3><p>${S.kêu.nói}</p><div class="giờ" style="margin-top:12px">${gầnNhất(S.kêu.c,3).map(x=>`<button type="button" data-thay="${x.d}|${x.t}"><span class="num">${x.t}</span><br><small>${tênNgày(x.d)}</small></button>`).join('')}</div></div>`:'';
@@ -284,7 +284,7 @@ const MÀN={
   <div class="khung hai"><div>
   <section class="đầu"><h1 tabindex="-1">${r.tên}</h1><p class="tóm">25 m² · Tối đa 2 người lớn + 1 trẻ em · ${r.bếp} · Tầng 2</p><span class="pill ok">Còn trống, vào ở ngay</span></section>
   <section><h2 class="an">Điểm nổi bật</h2><ul class="điểm">${r.nổi.map(([i,t,m])=>`<li>${icon(i)}<div><h3>${t}</h3><p class="muted small">${m}</p></div></li>`).join('')}</ul>
-   <div class="ưu"><h3>Giảm 500.000 ₫ mỗi tháng trong 3 tháng đầu</h3><p class="small muted">Dành cho khách đặt cọc trước 15/1/2027.</p></div></section>
+   <div class="ưu"><h3>Giảm 2.000.000 ₫ tiền phòng tháng đầu</h3><p class="small muted">Dành cho khách đặt cọc trước 15/1/2027.</p></div></section>
   <section><h2>Về căn phòng</h2><p>${r.tả}</p><button class="btn chữ" type="button" data-act="tả">Hiện thêm</button></section>
   <section><h2>Phòng có gì</h2><ul class="tiện">${a.có.slice(0,10).map(x=>`<li>${icon(x[0])}<span>${x[1]}</span></li>`).join('')}${a.đang.map(x=>`<li>${icon(x[0])}<div>${x[1]}<p class="small cảnh">Đang hoàn thiện · dự kiến giữa tháng 2/2027</p></div></li>`).join('')}</ul><button class="btn phụ" style="margin-top:16px" type="button" data-act="tiện">Hiện tất cả ${a.có.length+a.đang.length} tiện ích</button></section>
   <section><h2>Chi phí hằng tháng</h2><table class="giá-bảng"><tbody><tr><th scope="row">Tiền phòng</th><td class="num">${tiền(r.giá)}</td></tr><tr><th scope="row">Điện</th><td class="num">3.500 ₫/số</td></tr><tr><th scope="row">Nước</th><td class="num">100.000 ₫/người</td></tr><tr><th scope="row">Dịch vụ</th><td class="num">100.000 ₫/phòng</td></tr><tr><th scope="row">Cọc 1 tháng, đóng một lần</th><td class="num">${tiền(r.giá)}</td></tr></tbody></table>
@@ -296,7 +296,7 @@ const MÀN={
   <section><h2>Điều cần biết</h2><div class="biết"><div><h3>Nội quy</h3><p class="muted">Tối đa 2 người lớn + 1 trẻ em. Không nuôi thú cưng.</p></div><div><h3>An toàn</h3><p class="muted">Camera 24/7 ở khu vực chung, hệ thống PCCC.</p></div><div><h3>Đổi, huỷ lịch xem</h3><p class="muted">Miễn phí trước giờ xem 2 tiếng. Tối đa 2 lần đổi.</p></div></div></section>
   <section><h2>Vị trí</h2><p>28 Đường 39, phường Bình Trưng (Quận 2 cũ), cạnh Nguyễn Duy Trinh.</p><p class="muted">Gần Vincom+ Quận 2 và Bệnh viện Lê Văn Thịnh.</p></section>
   </div>
-  <aside class="thẻ" aria-label="Đặt lịch xem phòng"><p style="font-size:20px;line-height:28px;font-weight:600">${giáHTML()}</p><p class="small muted" style="margin-bottom:16px">mỗi tháng trong 3 tháng đầu, nếu cọc trước 15/1/2027</p>${S.đặt?`<p>Bạn đã có lịch lúc ${chữGiờ(S.đặt)}.</p><button class="btn chính đầy" type="button" data-đi="/xong">Xem lịch của bạn</button>`:chọnGiờ('thẻ',true)+(g?`<button class="btn chính đầy" id="đặt-thẻ" type="button" data-act="đặt-thẻ" ${S.chọn?'':'disabled'}>${S.chọn?'Đặt lịch '+chữGiờ(S.chọn):'Chọn một giờ để đặt lịch'}</button>`:'')}<p class="small muted" style="margin-top:12px">Xem phòng miễn phí, chưa cần đặt cọc.</p></aside>
+  <aside class="thẻ" aria-label="Đặt lịch xem phòng"><p style="font-size:20px;line-height:28px;font-weight:600">${giáHTML()}</p><p class="small muted" style="margin-bottom:16px">Giá tháng đầu dành cho khách cọc trước 15/1/2027.</p>${S.đặt?`<p>Bạn đã có lịch lúc ${chữGiờ(S.đặt)}.</p><button class="btn chính đầy" type="button" data-đi="/xong">Xem lịch của bạn</button>`:chọnGiờ('thẻ',true)+(g?`<button class="btn chính đầy" id="đặt-thẻ" type="button" data-act="đặt-thẻ" ${S.chọn?'':'disabled'}>${S.chọn?'Đặt lịch '+chữGiờ(S.chọn):'Chọn một giờ để đặt lịch'}</button>`:'')}<p class="small muted" style="margin-top:12px">Xem phòng miễn phí, chưa cần đặt cọc.</p></aside>
   </div></main>
   <div class="bar"><div><p class="tiền">${giáHTML()}</p><p class="muted">${S.đặt?'Đã có lịch '+chữGiờ(S.đặt):g?`Giờ trống gần nhất: ${g.d?NGÀY[g.d][1]:'Hôm nay'}, ${g.t}`:'Chưa mở giờ xem tuần này'}</p></div>${S.đặt?'<button class="btn chính" type="button" data-đi="/xong">Xem lịch</button>':g?'<button class="btn chính" type="button" data-đi="/gio">Chọn giờ xem</button>':'<a class="btn chính" href="https://zalo.me/0375343172" target="_blank" rel="noopener">Nhắn quản lý</a>'}</div>`;
 },
