@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { HomeRoom } from '@/lib/building';
 import { heroPhotos, roomTypes, splitAbout } from '@/lib/home';
 
-const ABOUT = 'Căn hộ yên tĩnh.\n\n• Phòng 25 m²\n• Camera 24/7, sân thượng\n• Thang máy và bãi xe vân tay: hoàn thiện giữa tháng 2/2027\n\n🎁 Giảm 500k/tháng cho khách cọc trước 15/1/2027.';
+const ABOUT = 'Căn hộ yên tĩnh.\n\n• Phòng 25 m²\n• Camera 24/7, sân thượng\n• Thang máy và bãi xe vân tay: hoàn thiện giữa tháng 2/2027\n\n🎁 Giảm 2 triệu tháng đầu cho khách cọc trước 15/1/2027.';
 
 describe('splitAbout', () => {
   it('tách đoạn đầu, bỏ dòng ưu đãi và tiện ích đang làm', () => {

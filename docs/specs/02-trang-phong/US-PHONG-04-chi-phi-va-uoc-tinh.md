@@ -31,7 +31,7 @@ Bảng chi phí hiện liệt kê đơn giá (điện 3.500đ/số, nước 100k
 
 - Bảng đơn giá giữ như hiện tại (Internet, gửi xe ẩn khi để trống).
 - Công cụ ước tính: chọn số người (1–3) và mức dùng điện (Ít ~100 số / Vừa ~200 số / Nhiều ~300 số).
-- Kết quả hai dòng: **Tháng đầu** = cọc + tiền thuê tháng 1 (giá ưu đãi nếu có) + dịch vụ + nước + điện ước tính; **Hằng tháng** = thuê + dịch vụ + nước + điện. Có ưu đãi thì thêm dòng "Từ tháng 4".
+- Kết quả hai dòng: **Tháng đầu** = cọc + tiền thuê tháng 1 (giá ưu đãi nếu có) + dịch vụ + nước + điện ước tính; **Hằng tháng** = thuê + dịch vụ + nước + điện. Có ưu đãi thì thêm dòng "Từ tháng 2".
 - Ghi chú dưới: "Ước tính. Tiền điện tính theo đồng hồ thực tế."
 - Phòng chưa nhập đơn giá điện: ẩn công cụ ước tính, chỉ hiện bảng đơn giá (không tính điện bằng 0).
 
@@ -39,9 +39,9 @@ Bảng chi phí hiện liệt kê đơn giá (điện 3.500đ/số, nước 100k
 
 ### AC-PHONG-04.1
 
-- **Given** phòng 201 có ưu đãi giảm 500.000 ₫ trong 3 tháng, chọn 2 người, mức điện Vừa (200 số)
+- **Given** phòng 201 có ưu đãi giảm 2.000.000 ₫ tháng đầu, chọn 2 người, mức điện Vừa (200 số)
 - **When** công cụ tính
-- **Then** Tháng đầu = 7.500.000 + 7.000.000 + 100.000 + 200.000 + 700.000 = 15.500.000 ₫
+- **Then** Tháng đầu = 7.500.000 + 5.500.000 + 100.000 + 200.000 + 700.000 = 14.000.000 ₫
 
 ### AC-PHONG-04.2
 
@@ -57,9 +57,9 @@ Bảng chi phí hiện liệt kê đơn giá (điện 3.500đ/số, nước 100k
 
 ### AC-PHONG-04.4
 
-- **Given** phòng có ưu đãi 3 tháng
+- **Given** phòng có ưu đãi tháng đầu
 - **When** công cụ tính
-- **Then** có thêm dòng "Từ tháng 4" với giá gốc
+- **Then** có thêm dòng "Từ tháng 2" với giá gốc
 
 ## Performance
 

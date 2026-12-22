@@ -107,7 +107,7 @@ export function RoomView({ room, building, slots, mine, saved, now }: { room: Ro
               </ul>
               {promo && (
                 <div className="bk-promo">
-                  <h3 className="bk-h3">Giảm {formatVnd(PROMO.off_vnd)} mỗi tháng trong {PROMO.months} tháng đầu</h3>
+                  <h3 className="bk-h3">Giảm {formatVnd(PROMO.off_vnd)} tiền phòng tháng đầu</h3>
                   <p className="small muted">Dành cho khách đặt cọc trước {PROMO.untilLabel}.</p>
                 </div>
               )}
@@ -176,8 +176,8 @@ export function RoomView({ room, building, slots, mine, saved, now }: { room: Ro
 
           <aside className="bk-card" aria-label="Đặt lịch xem phòng">
             <p className="bk-card-price"><Price price={room.price_vnd} /></p>
-            <p className="small muted" style={{ margin: '0 0 16px' }}>{promo ? `mỗi tháng trong ${PROMO.months} tháng đầu, nếu cọc trước ${PROMO.untilLabel}` : 'mỗi tháng'}</p>
-            {roomBookable(room) || mine ? <Picker where="card" /> : null}
+            {promo && <p className="small muted" style={{ margin: 0 }}>Giá tháng đầu dành cho khách cọc trước {PROMO.untilLabel}.</p>}
+            {roomBookable(room) || mine ? <div style={{ marginTop: 16 }}><Picker where="card" /></div> : null}
             <p className="small muted" style={{ margin: '12px 0 0' }}>Xem phòng miễn phí, chưa cần đặt cọc.</p>
           </aside>
         </div>

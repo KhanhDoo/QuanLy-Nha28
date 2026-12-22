@@ -4,7 +4,7 @@ import { amenityList, bentoShapes } from '@/lib/building-shared';
 import { formatVnd } from '@/lib/booking/time';
 import { placeEmbed, placeUrl } from '@/lib/booking/links';
 import { heroPhotos, roomTypes, splitAbout } from '@/lib/home';
-import { NO_PETS, OCCUPANCY, PROMO, promoActive, promoPrice, UPCOMING, upcomingActive } from '@/lib/house';
+import { NO_PETS, OCCUPANCY, PROMO, promoActive, firstMonthPrice, UPCOMING, upcomingActive } from '@/lib/house';
 import { Icon } from '@/app/components/icons';
 import { Price } from '@/app/components/price';
 import { ShareButton } from '@/app/components/share-button';
@@ -25,8 +25,9 @@ export function HomeView({ building, photos, rooms }: { building: Building; phot
   const hasMap = building.map_lat != null && building.map_lng != null;
   const directions = placeUrl(building);
   const free = rooms.filter((r) => r.tone === 'ok');
-  const prices = (free.length ? free : rooms).flatMap((r) => (r.price_vnd ? [promoPrice(r.price_vnd, now) ?? r.price_vnd] : []));
+  const prices = (free.length ? free : rooms).flatMap((r) => (r.price_vnd ? [r.price_vnd] : []));
   const from = prices.length ? Math.min(...prices) : null;
+  const fromFirst = firstMonthPrice(from, now);
   const types = roomTypes(rooms);
   const roomsTitle = types.length > 1 ? 'Chọn loại phòng' : 'Phòng';
 
@@ -53,7 +54,7 @@ export function HomeView({ building, photos, rooms }: { building: Building; phot
             {building.area_label && <p className="hm-area"><Icon name="pin" size={18} />{building.area_label}</p>}
             {intro && <p className="hm-intro">{intro}</p>}
             {from != null && (
-              <p className="hm-from">Từ <b className="num">{formatVnd(from)}</b>/tháng{promo && <span className="small muted">Giá {PROMO.months} tháng đầu, cọc trước {PROMO.untilLabel}</span>}</p>
+              <p className="hm-from">Từ <b className="num">{formatVnd(from)}</b>/tháng{fromFirst != null && <span className="small muted">Tháng đầu {formatVnd(fromFirst)}, cọc trước {PROMO.untilLabel}</span>}</p>
             )}
             {rooms.length > 0 && <a className="bk-btn bk-btn-1" href="#phong">{free.length ? `Xem ${free.length} phòng trống` : 'Xem phòng'}</a>}
             {rooms.length > 0 && <p className="small muted hm-calm">Xem phòng miễn phí, chưa cần đặt cọc.</p>}
@@ -63,7 +64,7 @@ export function HomeView({ building, photos, rooms }: { building: Building; phot
         {rooms.length > 0 && (
           <section className="hm-sec" id="phong">
             <h2 className="bk-h2">{roomsTitle}</h2>
-            {promo && <p className="hm-promo"><b>Giảm {formatVnd(PROMO.off_vnd)} mỗi tháng trong {PROMO.months} tháng đầu</b> cho khách đặt cọc trước {PROMO.untilLabel}.</p>}
+            {promo && <p className="hm-promo"><b>Giảm {formatVnd(PROMO.off_vnd)} tiền phòng tháng đầu</b> cho khách đặt cọc trước {PROMO.untilLabel}.</p>}
             <div className="hm-types">
               {types.map((t) => {
                 const main = t.rooms.find((r) => r.clickable);
@@ -75,8 +76,11 @@ export function HomeView({ building, photos, rooms }: { building: Building; phot
                     <div>
                       <h3>{t.name}</h3>
                       <p className="muted">{t.about}</p>
-                      {t.from != null && <p className="hm-price">{t.varied && 'Từ '}<Price price={t.from} /><span aria-hidden>/tháng</span></p>}
-                      {t.notes.map((n) => <p key={n.name} className="small muted">{n.name}{n.extra ? ` có ${n.extra}` : ''}: <span className="num">{formatVnd(promoPrice(n.price, now) ?? n.price)}</span></p>)}
+                      {t.from != null && <p className="hm-price">{t.varied && 'Từ '}<Price price={t.from} /></p>}
+                      {t.notes.map((n) => {
+                        const first = firstMonthPrice(n.price, now);
+                        return <p key={n.name} className="small muted">{n.name}{n.extra ? ` có ${n.extra}` : ''}: <span className="num">{formatVnd(n.price)}</span>{first != null && <>, tháng đầu <span className="num">{formatVnd(first)}</span></>}</p>;
+                      })}
                       <p className={`hm-state${t.free ? '' : ' is-wait'}`}>{t.free ? `Còn ${t.free} phòng, chọn để xem` : 'Tạm hết phòng trống'}</p>
                       <ul className="hm-chips">
                         {t.rooms.map((r) => {

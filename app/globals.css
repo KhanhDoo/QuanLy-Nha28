@@ -314,7 +314,9 @@ details.choose summary::-webkit-details-marker { display: none; }
 .bk-h2 { font-size: 20px; line-height: 28px; font-weight: 600; margin: 0; text-wrap: balance; }
 .bk-h3 { font-size: 16px; line-height: 24px; font-weight: 600; margin: 0; }
 .bk .small { font-size: 14px; line-height: 20px; }
-.bk s { color: var(--ink-muted); font-weight: 400; }
+.price-unit { font-size: 14px; font-weight: 400; }
+.price-first { display: block; font-size: 14px; line-height: 20px; font-weight: 400; }
+.price-first b { font-weight: 600; }
 
 .bk-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: var(--radius-sm); border: 1px solid transparent; font: 600 16px/20px var(--font-sans); text-decoration: none; white-space: nowrap; cursor: pointer; color: var(--ink); background: var(--surface); }
 .bk-btn.full { width: 100%; }
@@ -390,6 +392,7 @@ details.choose summary::-webkit-details-marker { display: none; }
 .bk-bar { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--border-subtle); box-shadow: var(--shadow-card); display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--bk-bar); padding: 8px var(--bk-gutter) calc(8px + env(safe-area-inset-bottom)); }
 .bk-bar-price { font-size: 16px; line-height: 22px; font-weight: 600; }
 .bk-bar .small { font-size: 13px; line-height: 18px; }
+.bk-bar .price-first { font-size: 13px; line-height: 18px; white-space: nowrap; }
 .bk-card { display: none; }
 .bk-card-price { font-size: 20px; line-height: 28px; font-weight: 600; }
 
@@ -494,8 +497,8 @@ html:has(.hm) { scroll-behavior: smooth; }
 .hm-price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; margin-top: 12px !important; }
 .hm-price .num { white-space: nowrap; }
 .hm-price > span.num { font-size: 20px; line-height: 28px; font-weight: 600; }
-.hm-price > [aria-hidden] { margin-left: -6px; }
-.hm-price s { order: 1; font-size: 14px; line-height: 20px; }
+.hm-price > .price-unit { margin-left: -6px; }
+.hm-price > .price-first { flex-basis: 100%; }
 .hm-state { margin: 16px 0 8px !important; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--success); }
 .hm-state.is-wait { color: var(--warning); }
 .hm-chips { display: flex; flex-wrap: wrap; gap: 8px; }

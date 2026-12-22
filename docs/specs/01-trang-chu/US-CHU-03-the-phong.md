@@ -31,7 +31,7 @@ Thẻ phòng hiện chỉ có 1 ảnh, tên và trạng thái. Khách phải m�
 
 - Ảnh tỉ lệ 4:3, trượt ngang tối đa 5 ảnh, chấm vị trí ở dưới; trên máy tính có nút trước/sau khi di chuột.
 - Góc trên trái: nhãn trạng thái (Còn trống / Đang giữ tới 20/12 / Đã thuê). Góc trên phải: nút tim (US-KHACH-02).
-- Dưới ảnh: tên phòng, dòng tóm tắt `Tách bếp · 25 m² · máy giặt riêng`, giá `7,5 tr/tháng`; có ưu đãi thì `7 tr` đậm và `7,5 tr` gạch ngang, thêm chữ "3 tháng đầu".
+- Dưới ảnh: tên phòng, dòng tóm tắt `Tách bếp · 25 m² · máy giặt riêng`, giá `7,5 tr/tháng`; có ưu đãi thì thêm dòng `Tháng đầu 5,5 tr`.
 - Bấm vào thẻ (ngoài nút tim, nút ảnh) mở trang phòng.
 - Phòng đã thuê xếp cuối, mờ, không bấm được (giữ như hiện tại).
 
@@ -59,7 +59,7 @@ Thẻ phòng hiện chỉ có 1 ảnh, tên và trạng thái. Khách phải m�
 
 - **Given** phòng có ưu đãi
 - **When** trình đọc màn hình đọc giá
-- **Then** giá gạch ngang được đọc là "giá gốc 7,5 triệu"
+- **Then** giá thuê và "Tháng đầu" được đọc thành hai giá riêng
 
 ## Performance
 

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { DEFAULT_BUILDING, getHomeData, type Building, type BuildingPhoto, type HomeRoom } from '@/lib/building';
 import { amenityList } from '@/lib/building-shared';
 import { HOME_SHARE_IMAGE, coverVersion, shareCover, shareTags } from '@/lib/share';
+import { withoutPromo } from '@/lib/home';
 import { HomeView } from './home-view';
 
 // Trang khách bấm từ quảng cáo: dựng sẵn và làm mới tối đa mỗi phút (đổi ảnh/thông tin trong trang quản lý thì làm mới ngay).
@@ -21,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const image = cover ? `${HOME_SHARE_IMAGE}?v=${coverVersion(cover)}` : HOME_SHARE_IMAGE;
   const free = rooms.filter((r) => r.tone === 'ok').length;
   const title = building.area_label ? `${building.name} · ${building.area_label}` : building.name;
-  const about = (building.description ?? '').replace(/\s+/g, ' ').trim();
+  const about = withoutPromo(building.description).replace(/\s+/g, ' ').trim();
   const lead = about.length > 150 ? `${about.slice(0, about.lastIndexOf(' ', 147))}…` : about;
   const description = [free ? `Còn ${free} phòng trống.` : null, lead || 'Xem ảnh và đặt lịch xem phòng.'].filter(Boolean).join(' ');
   return {
@@ -42,7 +43,7 @@ function structuredData({ building, photos, rooms }: Awaited<ReturnType<typeof l
     '@type': 'ApartmentComplex',
     name: building.name,
     url: site,
-    description: (building.description ?? '').replace(/\s+/g, ' ').trim() || undefined,
+    description: withoutPromo(building.description).replace(/\s+/g, ' ').trim() || undefined,
     image: photos.slice(0, 5).map((p) => p.url),
     ...(building.address ? { address: { '@type': 'PostalAddress', streetAddress: building.address, addressLocality: 'TP. Thủ Đức', addressRegion: 'TP. Hồ Chí Minh', addressCountry: 'VN' } } : {}),
     ...(building.map_lat != null && building.map_lng != null ? { geo: { '@type': 'GeoCoordinates', latitude: building.map_lat, longitude: building.map_lng } } : {}),

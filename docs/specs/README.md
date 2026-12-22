@@ -183,9 +183,9 @@ Mọi bảng mới bật RLS, không policy (truy cập qua máy chủ bằng se
 | | Tách bếp | Bếp trong phòng |
 |---|---|---|
 | Phòng | 101, 201, 301 (301 có máy giặt riêng) | 203 |
-| Giá | 7,5 tr (3 tháng đầu 7 tr) | 6,5 tr (3 tháng đầu 6 tr) |
+| Giá | 101, 201: 7,5 tr (tháng đầu 5,5 tr); 301: 8 tr (tháng đầu 6 tr) | 6,5 tr (tháng đầu 4,5 tr) |
 
-25 m², ban công, bếp từ, bồn rửa, tủ lạnh, máy lạnh. Tòa nhà: camera 24/7, PCCC, khu giặt chung, sân thượng, chỗ để xe. Thang máy và bãi xe vân tay **đang hoàn thiện, dự kiến giữa tháng 2/2027**. Điện 3.500 đ/số · nước 100k/người · dịch vụ 100k/phòng · cọc 1 tháng · hợp đồng thường 1 năm. Tối đa 2 người lớn + 1 trẻ em, không nuôi thú cưng. Ưu đãi giảm 500k/tháng trong 3 tháng đầu cho khách cọc trước 15/1/2027.
+25 m², ban công, bếp từ, bồn rửa, tủ lạnh, máy lạnh. Tòa nhà: camera 24/7, PCCC, khu giặt chung, sân thượng, chỗ để xe. Thang máy và bãi xe vân tay **đang hoàn thiện, dự kiến giữa tháng 2/2027**. Điện 3.500 đ/số · nước 100k/người · dịch vụ 100k/phòng · cọc 1 tháng · hợp đồng thường 1 năm. Tối đa 2 người lớn + 1 trẻ em, không nuôi thú cưng. Ưu đãi giảm 2 triệu tiền phòng tháng đầu cho khách cọc trước 15/1/2027.
 
 ## Câu hỏi còn mở (chủ nhà trả lời)
 

@@ -1,6 +1,6 @@
 # US-CHU-01 · Thanh tóm tắt nhanh dưới ảnh bìa
 
-> **Ghi chú rà soát 21/12/2026:** Code đã có dòng tóm tắt dưới ảnh bìa (số phòng trống, giá "từ", khu vực). Story chỉ còn: thêm "25 m²"; hết phòng thì ghi "Đã kín phòng" (code đang vẫn hiện "Từ"); ví dụ giá sửa thành 6 tr khi đang ưu đãi.
+> **Ghi chú rà soát 21/12/2026:** Code đã có dòng tóm tắt dưới ảnh bìa (số phòng trống, giá "từ", khu vực). Story chỉ còn: thêm "25 m²"; hết phòng thì ghi "Đã kín phòng" (code đang vẫn hiện "Từ"); ví dụ giá sửa thành 6,5 tr (tháng đầu 4,5 tr) khi đang ưu đãi.
 
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
@@ -27,9 +27,9 @@ Dòng tóm tắt dưới ảnh bìa đã có (số phòng trống, giá "từ", 
 
 ## Hành vi
 
-- Ngay dưới ảnh bìa hiện một dòng: `4 phòng trống · 25 m² · từ 6 tr/tháng (3 tháng đầu) · Bình Trưng (Q2 cũ)`. Đã có, trừ phần diện tích.
+- Ngay dưới ảnh bìa hiện một dòng: `4 phòng trống · 25 m² · từ 6,5 tr/tháng (tháng đầu 4,5 tr) · Bình Trưng (Q2 cũ)`. Đã có, trừ phần diện tích.
 - Số phòng trống đếm các phòng `status = trong` và `link_enabled = true` (đã có).
-- Giá "từ" là giá thấp nhất trong các phòng còn trống. Đang có ưu đãi thì ghi giá sau ưu đãi kèm chữ "3 tháng đầu": phòng 203 giá 6,5 tr nên ghi "từ 6 tr" (đã có).
+- Giá "từ" là giá thấp nhất trong các phòng còn trống. Đang có ưu đãi thì ghi thêm giá tháng đầu: phòng 203 giá 6,5 tr nên ghi "từ 6,5 tr", "tháng đầu 4,5 tr" (đã có).
 - **Còn thiếu:** diện tích. Mọi phòng cùng diện tích thì ghi một số (`25 m²`), khác nhau thì ghi khoảng `22–25 m²`.
 - **Còn thiếu:** hết phòng trống thì thay cả dòng bằng `Đã kín phòng · Để lại số để được báo khi có phòng` (link tới US-PHONG-08), không còn chữ "Từ".
 
