@@ -4,6 +4,13 @@
 
 Trang đầu tiên khách thấy khi bấm link trong bài đăng. Phải cho khách biết trong 5 giây: đây là đâu, giá bao nhiêu, còn phòng không, bấm vào đâu để xem phòng.
 
+## Hiện trạng (22/12/2026)
+
+1. **Đầu trang:** ba ảnh tòa nhà (mặt đứng, sân thượng, hành lang), tên, khu vực, giá "từ", nút xem phòng trống. Không dùng ảnh trong phòng ở đây.
+2. **Chọn loại phòng:** hai hàng, "Phòng tách bếp" và "Phòng có bếp trong phòng", mỗi hàng có nút số phòng.
+3. **Không gian:** ảnh tòa nhà còn lại, không lặp ảnh đầu trang và ảnh phòng.
+4. **Tòa nhà có gì**, rồi **Vị trí**.
+
 ## User story của trang
 
 | Mã | Tên | Ưu tiên | Đợt | Trạng thái |

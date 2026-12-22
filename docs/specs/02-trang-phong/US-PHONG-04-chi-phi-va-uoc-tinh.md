@@ -72,10 +72,10 @@ Bảng chi phí hiện liệt kê đơn giá (điện 3.500đ/số, nước 100k
 
 | AC | Test | Trạng thái |
 |---|---|---|
-| AC-PHONG-04.1 | — | Chưa có test |
-| AC-PHONG-04.2 | — | Chưa có test |
-| AC-PHONG-04.3 | — | Chưa có test |
-| AC-PHONG-04.4 | — | Chưa có test |
+| AC-PHONG-04.1 | — | Không làm (chủ nhà bỏ 21/12/2026) |
+| AC-PHONG-04.2 | — | Không làm (chủ nhà bỏ 21/12/2026) |
+| AC-PHONG-04.3 | — | Không làm (chủ nhà bỏ 21/12/2026) |
+| AC-PHONG-04.4 | — | Không làm (chủ nhà bỏ 21/12/2026) |
 
 Đặt mã AC vào tên test, ví dụ `test('AC-PHONG-04.1 …')`. Cập nhật cả bảng [truy-vet-ac.md](../truy-vet-ac.md).
 

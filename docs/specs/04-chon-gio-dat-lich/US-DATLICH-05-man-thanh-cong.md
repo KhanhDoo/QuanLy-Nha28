@@ -64,7 +64,7 @@ Màn thành công hiện báo đặt xong nhưng không nói quy trình sau đó
 
 | AC | Test | Trạng thái |
 |---|---|---|
-| AC-DATLICH-05.1 | — | Chưa có test |
+| AC-DATLICH-05.1 | — | Không làm (chủ nhà bỏ 21/12/2026) |
 | AC-DATLICH-05.2 | — | Chưa có test |
 | AC-DATLICH-05.3 | — | Chưa có test |
 

@@ -9,7 +9,7 @@ Thiết kế, quy trình và quy tắc nghiệp vụ (mã BR-xx, QL-xx, D-xx) n�
 |---|---|---|
 | 1 | Nền tảng: dự án, cơ sở dữ liệu, đăng nhập Google, mã xác nhận qua email cho quản lý, phân quyền | Xong phần code |
 | 2 | Phía khách: trang phòng → đăng nhập → chọn giờ → đặt lịch → lịch hẹn của tôi, đổi / huỷ | Xong phần code |
-| 3 | Trang quản lý: Việc cần làm, Lịch theo tháng, chi tiết lịch (gọi nhắc, kết quả xem, duyệt, huỷ), đặt giúp, Phòng (trạng thái, đường dẫn, giá, ảnh), Lịch rảnh, Khách quan tâm, Quản trị (nhân sự & quyền, nhật ký) | Xong phần code |
+| 3 | Trang quản lý: Việc cần làm, Lịch theo tháng, chi tiết lịch (gọi nhắc, kết quả xem, duyệt, huỷ), đặt giúp, Phòng (trạng thái, đường dẫn, giá, ảnh), Lịch rảnh, Quản trị (nhân sự & quyền, nhật ký) | Xong phần code |
 | 4 | Thông báo: email cho khách (mẫu HTML), Telegram cho quản lý, nhắn tin khách ↔ quản lý (web và Telegram) | Xong phần code |
 | 5 | Việc tự động: nhả giữ chỗ, nhắc gọi trước 1 giờ, email nhắc lịch, tự ghi vắng mặt, tóm tắt buổi sáng, nhắc thứ Bảy, xoá dữ liệu quá 12 tháng | Xong phần code |
 
@@ -85,8 +85,7 @@ máy chủ của website bằng khoá service role, sau khi đã kiểm tra đă
 | `/quan-ly/dat-giup` | Đặt lịch giúp khách theo SĐT |
 | `/quan-ly/phong` … | Danh sách phòng, chi tiết (đường dẫn, trạng thái), sửa giá & ảnh, lịch rảnh |
 | `/quan-ly/tin-nhan` | Tin nhắn của khách |
-| `/quan-ly/khach` | Khách quan tâm |
-| `/quan-ly/quan-tri` | Chỉ chủ nhà: nhân sự & quyền, nhật ký, cài đặt |
+| `/quan-ly/quan-tri` | Chỉ chủ nhà: khách hàng, nguồn khách, tòa nhà & trang chủ, nhân sự & quyền, nhật ký, cài đặt |
 
 Quyền: chủ nhà làm được mọi việc. Quản lý chỉ thấy phòng được giao; đặt giúp / huỷ, sửa lịch rảnh, đổi trạng thái phòng
 (đánh dấu đã thuê) là các quyền chủ nhà bật riêng cho từng người, mọi thao tác ghi vào nhật ký.
@@ -95,12 +94,16 @@ Quyền: chủ nhà làm được mọi việc. Quản lý chỉ thấy phòng �
 
 | Đường dẫn | Màn hình |
 |---|---|
+| `/` | Trang chủ: ảnh tòa nhà, giá từ, chọn loại phòng, không gian, tiện ích, vị trí |
 | `/p/<mã-phòng>` | Trang phòng: ảnh, tiện ích, chi phí, nút “Chọn giờ xem”; đường dẫn tắt thì báo “Đường dẫn đã tắt” |
-| `/dang-nhap`, `/tai-khoan` | Đăng nhập Google, nhập họ tên + số điện thoại liên hệ |
-| `/p/<mã-phòng>/chon-gio` | Chọn ngày & giờ; bấm giờ là giữ chỗ 15 phút; `?doi=<id>` để đổi lịch |
+| `/dang-nhap`, `/tai-khoan` | Đăng nhập bằng Telegram (chính) hoặc Google, nhập họ tên + số điện thoại liên hệ |
+| `/p/<mã-phòng>/chon-gio` | Xem ngày & giờ trống, không cần đăng nhập; bấm giờ là giữ chỗ 15 phút (chưa đăng nhập thì đăng nhập xong tự giữ đúng giờ đó); `?doi=<id>` để đổi lịch |
 | `/dat-lich/<id>` | Xem lại, đếm ngược giữ chỗ, nhập thông tin, “Đặt lịch” |
-| `/dat-lich/<id>/thanh-cong` | Đặt lịch thành công (gửi email xác nhận) |
+| `/dat-lich/<id>/thanh-cong` | Kết quả theo trạng thái: đang chờ chủ nhà xác nhận, hoặc đã đặt lịch (báo khách qua Telegram hoặc email) |
 | `/lich-hen`, `/lich-hen/<id>` | Lịch hẹn của tôi, chi tiết, đổi lịch, huỷ kèm lý do |
+
+Gửi đường dẫn khách nào qua Zalo, Messenger, Facebook, Telegram cũng hiện ảnh, tiêu đề và mô tả (`lib/share.ts`).
+Trang lịch hẹn dùng thẻ chung, không lộ tên khách, phòng hay giờ hẹn.
 
 Các thao tác giữ chỗ / chốt / đổi / huỷ là hàm trong cơ sở dữ liệu (`supabase/migrations/…_booking_functions.sql`),
 chạy trọn gói nên không bị đặt trùng hay mất lịch cũ khi nhiều người bấm cùng lúc.
@@ -125,6 +128,9 @@ chạy trọn gói nên không bị đặt trùng hay mất lịch cũ khi nhi�
 ```
 app/                 trang và route (khách: /p/..., quản lý: /quan-ly/...)
 lib/auth/            đăng nhập quản lý, phiên, phân quyền (logic thuần, có kiểm thử)
+lib/share.ts         thẻ xem trước khi gửi đường dẫn; ảnh xem trước chọn riêng cho từng phòng
+lib/home.ts          ảnh đầu trang chủ, gom phòng theo loại
+public/toa-nha/      ảnh tòa nhà dùng ở đầu trang chủ
 lib/repo/            truy cập dữ liệu Supabase
 lib/notify/          gửi email (mô-đun riêng để đổi kênh, D-06)
 supabase/migrations/ cấu trúc cơ sở dữ liệu

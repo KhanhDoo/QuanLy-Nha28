@@ -4,7 +4,7 @@ Mỗi dòng là một tiêu chí chấp nhận. Khi viết test, đặt mã AC �
 
 Tìm nhanh AC chưa có test: `grep -c "Chưa có test" truy-vet-ac.md`. Trong code: `grep -rn "AC-PHONG-04" tests/`.
 
-Tổng: **176 AC** (rà soát 21/12/2026: bỏ các AC đã gạch khỏi story). 134 AC thuộc story đang làm hoặc sẽ làm, hiện chưa có test; 41 AC thuộc story `Hoãn` hoặc `Bỏ`, giữ lại để tham khảo.
+Tổng: **176 AC** (cập nhật 22/12/2026; rà soát 21/12/2026: bỏ các AC đã gạch khỏi story). 128 AC chưa có test, 2 AC đã có test (một AC mới một phần); 46 AC không làm hoặc hoãn (story `Hoãn`, `Bỏ`, hoặc phần chủ nhà đã bỏ), giữ lại để tham khảo.
 
 | AC | Story | Kết quả mong đợi (Then) | Test | Trạng thái |
 |---|---|---|---|---|
@@ -41,10 +41,10 @@ Tổng: **176 AC** (rà soát 21/12/2026: bỏ các AC đã gạch khỏi story)
 | AC-PHONG-03.1 | [US-PHONG-03](02-trang-phong/US-PHONG-03-tien-ich.md) | hai mục ghi "Đang hoàn thiện · dự kiến giữa tháng 2/2027" | — | Chưa có test |
 | AC-PHONG-03.2 | [US-PHONG-03](02-trang-phong/US-PHONG-03-tien-ich.md) | sheet hiện đủ 18 mục chia nhóm và nhóm "Không có" ở cuối | — | Chưa có test |
 | AC-PHONG-03.3 | [US-PHONG-03](02-trang-phong/US-PHONG-03-tien-ich.md) | đọc nhãn chữ, icon bị bỏ qua (`aria-hidden`) | — | Chưa có test |
-| AC-PHONG-04.1 | [US-PHONG-04](02-trang-phong/US-PHONG-04-chi-phi-va-uoc-tinh.md) | Tháng đầu = 7.500.000 + 7.000.000 + 100.000 + 200.000 + 700.000 = 15.500.000 ₫ | — | Chưa có test |
-| AC-PHONG-04.2 | [US-PHONG-04](02-trang-phong/US-PHONG-04-chi-phi-va-uoc-tinh.md) | không hiện công cụ ước tính, chỉ hiện bảng đơn giá; không có con số tính điện bằng 0 | — | Chưa có test |
-| AC-PHONG-04.3 | [US-PHONG-04](02-trang-phong/US-PHONG-04-chi-phi-va-uoc-tinh.md) | kết quả cập nhật ngay và được đọc qua `aria-live=polite` | — | Chưa có test |
-| AC-PHONG-04.4 | [US-PHONG-04](02-trang-phong/US-PHONG-04-chi-phi-va-uoc-tinh.md) | có thêm dòng "Từ tháng 4" với giá gốc | — | Chưa có test |
+| AC-PHONG-04.1 | [US-PHONG-04](02-trang-phong/US-PHONG-04-chi-phi-va-uoc-tinh.md) | Tháng đầu = 7.500.000 + 7.000.000 + 100.000 + 200.000 + 700.000 = 15.500.000 ₫ | — | Không làm (chủ nhà bỏ 21/12/2026) |
+| AC-PHONG-04.2 | [US-PHONG-04](02-trang-phong/US-PHONG-04-chi-phi-va-uoc-tinh.md) | không hiện công cụ ước tính, chỉ hiện bảng đơn giá; không có con số tính điện bằng 0 | — | Không làm (chủ nhà bỏ 21/12/2026) |
+| AC-PHONG-04.3 | [US-PHONG-04](02-trang-phong/US-PHONG-04-chi-phi-va-uoc-tinh.md) | kết quả cập nhật ngay và được đọc qua `aria-live=polite` | — | Không làm (chủ nhà bỏ 21/12/2026) |
+| AC-PHONG-04.4 | [US-PHONG-04](02-trang-phong/US-PHONG-04-chi-phi-va-uoc-tinh.md) | có thêm dòng "Từ tháng 4" với giá gốc | — | Không làm (chủ nhà bỏ 21/12/2026) |
 | AC-PHONG-05.1 | [US-PHONG-05](02-trang-phong/US-PHONG-05-thanh-duoi-va-uu-dai.md) | thanh dưới hiện giá ưu đãi, giá gốc gạch ngang và "Giờ trống gần nhất: Thứ 6, 17:00" | — | Chưa có test |
 | AC-PHONG-05.2 | [US-PHONG-05](02-trang-phong/US-PHONG-05-thanh-duoi-va-uu-dai.md) | dòng phụ là "Chưa mở giờ xem tuần này" và nút là `Nhắn quản lý` | — | Chưa có test |
 | AC-PHONG-05.3 | [US-PHONG-05](02-trang-phong/US-PHONG-05-thanh-duoi-va-uu-dai.md) | nội dung cuối không bị thanh che | — | Chưa có test |
@@ -95,7 +95,7 @@ Tổng: **176 AC** (rà soát 21/12/2026: bỏ các AC đã gạch khỏi story)
 | AC-DATLICH-04.2 | [US-DATLICH-04](04-chon-gio-dat-lich/US-DATLICH-04-man-xac-nhan.md) | lỗi hiện dưới ô SĐT, focus nhảy tới ô đó | — | Chưa có test |
 | AC-DATLICH-04.4 | [US-DATLICH-04](04-chon-gio-dat-lich/US-DATLICH-04-man-xac-nhan.md) | ghi "Lịch của bạn cần chủ nhà xác nhận" | — | Chưa có test |
 | AC-DATLICH-04.5 | [US-DATLICH-04](04-chon-gio-dat-lich/US-DATLICH-04-man-xac-nhan.md) | thấy nguyên ghi chú đó | — | Chưa có test |
-| AC-DATLICH-05.1 | [US-DATLICH-05](04-chon-gio-dat-lich/US-DATLICH-05-man-thanh-cong.md) | có 4 nút Thêm vào lịch, Chỉ đường, Nhắn quản lý, Chia sẻ và khối "Điều gì xảy ra tiếp theo" | — | Chưa có test |
+| AC-DATLICH-05.1 | [US-DATLICH-05](04-chon-gio-dat-lich/US-DATLICH-05-man-thanh-cong.md) | có 4 nút Thêm vào lịch, Chỉ đường, Nhắn quản lý, Chia sẻ và khối "Điều gì xảy ra tiếp theo" | — | Không làm (chủ nhà bỏ 21/12/2026) |
 | AC-DATLICH-05.2 | [US-DATLICH-05](04-chon-gio-dat-lich/US-DATLICH-05-man-thanh-cong.md) | `booking_confirmed` chỉ ghi 1 lần | — | Chưa có test |
 | AC-DATLICH-05.3 | [US-DATLICH-05](04-chon-gio-dat-lich/US-DATLICH-05-man-thanh-cong.md) | vẫn hiện đúng lịch | — | Chưa có test |
 | AC-DATLICH-06.1 | [US-DATLICH-06](04-chon-gio-dat-lich/US-DATLICH-06-thong-bao-loi-giu-cho.md) | thấy "Hết 15 phút giữ chỗ" và nút `Giữ lại giờ này` | — | Chưa có test |

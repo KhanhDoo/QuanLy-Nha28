@@ -28,7 +28,7 @@ Trên máy tính trang đang là một cột hẹp giống điện thoại, nhi�
 
 - Từ 1128px: bố cục 2 cột, thẻ bên phải `position: sticky` (đã có). Thanh dưới ẩn ở ≥ 1128px (đã có).
 - Thẻ gồm: giá (ưu đãi), ô chọn ngày xem; chọn ngày thì sang trang chọn giờ của ngày đó (đã có), dòng "Xem phòng miễn phí, chưa cần đặt cọc".
-- **Còn thiếu:** dòng `Tháng đầu ~X` lấy từ kết quả mặc định của công cụ ước tính (US-PHONG-04).
+- **Còn thiếu:** dòng `Tháng đầu ~X` lấy từ kết quả mặc định của công cụ ước tính (US-PHONG-04). *(Công cụ ước tính đã bỏ theo yêu cầu chủ nhà; khi làm story này cần chốt có còn hiện dòng này không.)*
 - **Còn thiếu:** nút `Nhắn quản lý` dạng ghost dưới thẻ.
 
 ## Tiêu chí chấp nhận

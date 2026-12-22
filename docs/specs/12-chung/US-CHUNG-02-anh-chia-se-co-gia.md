@@ -2,6 +2,8 @@
 
 > **Ghi chú rà soát 21/12/2026:** Tiêu đề chia sẻ đã có giá. Story chỉ còn: đưa giá và trạng thái phòng vào khoá cache ảnh xem trước; chỉ số đổi sang lượt vào từ Zalo/Messenger.
 
+> **Cập nhật 22/12/2026:** mọi trang khách đã có thẻ xem trước (AC-CHUNG-02.3). Ảnh là JPEG dưới 100 KB. Trang chủ dùng ảnh sân thượng; 101, 201, 301 mỗi phòng một góc khác nhau, chọn cố định trong `lib/share.ts`. Giá và trạng thái chưa in lên ảnh (AC-CHUNG-02.1, 02.2).
+
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
 | [Yêu cầu chung toàn site](README.md) (`mọi trang`) | Khách + Quản lý | Thấp | 6F | Đã duyệt |

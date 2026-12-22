@@ -39,6 +39,11 @@ Repo chỉ chứa những gì cần để làm website. Giá phòng, quy trình 
 
 - Khách: `app/p/[slug]` (trang phòng, Open Graph, ảnh chia sẻ), `chon-gio`, `dat-lich/[id]`, `lich-hen`, `tai-khoan`,
   `dang-nhap` (Telegram chính; SMS ẩn tới khi đặt `SMS_LOGIN_ENABLED=1`; Google phụ).
+- Trang chủ: `app/home-view.tsx`, `lib/home.ts`. `heroPhotos()` chọn ảnh đầu trang: mặt đứng và hành lang trong
+  `public/toa-nha/`, sân thượng lấy từ ảnh tòa nhà có nhãn "Sân thượng". Chủ nhà đặt ảnh bìa mới thì dùng ảnh đó.
+- Thẻ xem trước đường dẫn: `lib/share.ts` (`shareTags`), ảnh JPEG 1200×630 tạo ở `lib/share-image.tsx` bằng sharp.
+  Trang khách mới phải dùng `...shareTags(...)` trong metadata, `tests/share.test.ts` sẽ báo nếu thiếu. `PICKED` giữ ảnh
+  xem trước chọn cố định cho trang chủ, 101, 201, 301; đổi ảnh bìa trong trang quản lý không đổi các ảnh này.
 - Quản lý: `app/quan-ly/(app)/`: Việc cần làm, Lịch (+ `lich/mo-lich`), Phòng, Tin nhắn, Khác; Quản trị: nhân sự
   (Quản lý / Đồng chủ nhà), Khách hàng, nhật ký, cài đặt. Server actions: `app/quan-ly/(app)/actions.ts`.
 - Đăng nhập quản lý: `lib/auth/staff-login.ts` (mã 6 số qua Gmail SMTP, khoá 15 phút sau 5 lần sai, tối đa 3 mã chưa dùng/giờ).
@@ -58,7 +63,16 @@ Repo chỉ chứa những gì cần để làm website. Giá phòng, quy trình 
   danh sách cần báo khách.
 - SĐT khách đăng nhập Telegram là "đã xác minh", không sửa được; Google thì SĐT tự nhập ("chưa xác minh").
 
+## Chủ nhà đã chốt (đừng làm lại)
+
+- Trang chủ: phòng gom theo 2 loại (tách bếp, bếp trong phòng), không tách 4 thẻ. Đầu trang chỉ dùng ảnh tòa nhà,
+  không dùng ảnh trong phòng.
+- Đã bỏ: khối ước tính chi phí, ô "Số người đi xem", nút "Thêm vào lịch" và "Chia sẻ" ở màn đặt xong, mục "Điều gì xảy ra
+  tiếp theo", trang "Khách quan tâm" (bảng `interested_customers` còn dữ liệu cũ, không xoá).
+
 ## Việc còn mở
+
+- Ảnh: 101, 201, 301 đang dùng chung một bộ 12 ảnh, cần ảnh chụp riêng từng phòng; chưa có ảnh trọn mặt tiền tòa nhà.
 
 - Chủ nhà: mở lịch rảnh 14 ngày; thêm link Google Maps cho từng phòng; ảnh/thông tin thật.
 - Thử đăng nhập Telegram bằng điện thoại thật (luồng share contact chưa thử end-to-end).

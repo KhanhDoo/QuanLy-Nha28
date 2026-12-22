@@ -24,7 +24,8 @@ Thành phần nền đã có CSS ở [thanh-phan.css](thanh-phan.css), xem tại
 | `RoomCard` | Ảnh trượt 4:3 + tim + pill + tên + tóm tắt + giá (US-CHU-03) | thường, đã thuê (mờ), đang tải |
 | `Feature` | Icon 24 + tiêu đề + 1 dòng (đã có `.feat`) | |
 | `AmenityItem` | Icon 24 + nhãn; biến thể đang hoàn thiện (thêm dòng ngày) và không có (gạch) | |
-| `CostTable` | Bảng chi phí + công cụ ước tính (US-PHONG-04) | |
+| `CostTable` | Bảng chi phí; không có công cụ ước tính, chủ nhà đã bỏ (US-PHONG-04) | |
+| `HeroPhotos` | `.hm-photos`: ảnh tòa nhà đầu trang chủ. Ảnh lớn dọc 3:4 bên trái, bên phải ảnh ngang trên, ảnh dọc dưới. Khe 4px điện thoại / 8px từ 744px | 3 ảnh, 2 ảnh |
 | `Sheet` | Trượt từ dưới (điện thoại) / hộp giữa (máy tính); nút X, Esc, bẫy focus, trả focus | mở, đóng |
 | `Lightbox` | Xem ảnh toàn màn hình (US-ANH-04) | |
 | `DateStrip` | Dải 7 ngày cuộn ngang, `radiogroup` | có giờ, không giờ, đang chọn, hôm nay |
