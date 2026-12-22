@@ -21,12 +21,30 @@ export function shareTags({ title, description, url, image = HOME_SHARE_IMAGE, a
 
 export interface ShareRoom { slug: string; name: string; price_vnd: number | null; area_m2: number | null; photos: string[] }
 
+/**
+ * Ảnh xem trước chọn riêng, theo tên tệp (không đuôi). Phòng 101, 201, 301 dùng chung một bộ ảnh nên ảnh bìa giống hệt nhau;
+ * chọn ba góc khác nhau để khách nhận ba đường dẫn phân biệt được. Ảnh đã chọn bị xoá thì tự quay về ảnh bìa.
+ */
+const PICKED: Record<string, string> = {
+  home: '1796703491370-b8a309e7', // sân thượng
+  'phong-101': '1796033949488-dc06108e', // toàn phòng, nhìn ra ban công
+  '201': '1796890866894-ad95b3cf', // nhìn từ cửa vào
+  'phong-301': '1796890883691-551e808b', // giường, bàn làm việc, tường xanh
+};
+const fileStem = (url: string) => url.split('/').pop()!.replace(/\.\w+$/, '');
+
+/** Ảnh dùng cho thẻ xem trước: ảnh chọn riêng nếu còn, không thì ảnh bìa (ảnh đầu tiên). */
+export const shareCover = (key: string, photos: string[]): string | null =>
+  photos.find((u) => fileStem(u) === PICKED[key]) ?? photos[0] ?? null;
+
 /** Đổi ảnh bìa thì ?v= đổi theo, để Messenger/Zalo lấy ảnh mới. */
-export const coverVersion = (cover: string) => encodeURIComponent(cover.split('/').pop()!.replace(/\.\w+$/, ''));
+export const coverVersion = (cover: string) => encodeURIComponent(fileStem(cover));
 
 /** Ảnh xem trước của phòng; phòng chưa có ảnh thì dùng ảnh tòa nhà. */
-export const roomShareImage = (r: Pick<ShareRoom, 'slug' | 'photos'>) =>
-  r.photos[0] ? `/p/${r.slug}/anh-chia-se?v=${coverVersion(r.photos[0])}` : HOME_SHARE_IMAGE;
+export function roomShareImage(r: Pick<ShareRoom, 'slug' | 'photos'>): string {
+  const cover = shareCover(r.slug, r.photos);
+  return cover ? `/p/${r.slug}/anh-chia-se?v=${coverVersion(cover)}` : HOME_SHARE_IMAGE;
+}
 
 export const roomShareTitle = (r: ShareRoom) =>
   [r.name, r.price_vnd ? `${formatVnd(r.price_vnd)}/tháng` : null, r.area_m2 ? `${r.area_m2} m²` : null].filter(Boolean).join(' · ');

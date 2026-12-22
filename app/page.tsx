@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { DEFAULT_BUILDING, getHomeData, type Building, type BuildingPhoto, type HomeRoom } from '@/lib/building';
 import { amenityList } from '@/lib/building-shared';
-import { HOME_SHARE_IMAGE, coverVersion, shareTags } from '@/lib/share';
+import { HOME_SHARE_IMAGE, coverVersion, shareCover, shareTags } from '@/lib/share';
 import { HomeView } from './home-view';
 
 // Trang khách bấm từ quảng cáo: dựng sẵn và làm mới tối đa mỗi phút (đổi ảnh/thông tin trong trang quản lý thì làm mới ngay).
@@ -16,7 +16,7 @@ async function load(): Promise<{ building: Building; photos: BuildingPhoto[]; ro
 
 export async function generateMetadata(): Promise<Metadata> {
   const { building, photos, rooms } = await load();
-  const cover = photos[0]?.url ?? rooms.find((r) => r.cover)?.cover ?? null;
+  const cover = shareCover('home', photos.map((p) => p.url)) ?? rooms.find((r) => r.cover)?.cover ?? null;
   // Ảnh chia sẻ cố định 1200×630; đổi ảnh bìa thì ?v= đổi theo để Messenger/Zalo lấy ảnh mới.
   const image = cover ? `${HOME_SHARE_IMAGE}?v=${coverVersion(cover)}` : HOME_SHARE_IMAGE;
   const free = rooms.filter((r) => r.tone === 'ok').length;
