@@ -1,10 +1,12 @@
 # US-HOMNAY-04 · Khách cần theo dõi
 
 > **Ghi chú rà soát 21/12/2026:** Chờ chủ nhà trả lời: nhắc liên hệ lại khách "đang cân nhắc" sau 3 hay 7 ngày? (code đang 7). Đề xuất: 3 ngày trong đợt ưu đãi, tối đa 5 khách trên màn Việc cần làm.
+>
+> **Đã chốt 22/12/2026:** nhắc liên hệ lại khách "đang cân nhắc" sau 3 ngày (code đang 7, cần đổi). Tối đa 5 khách trên màn Việc cần làm.
 
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Quản lý: Việc cần làm](README.md) (`/quan-ly (tab đầu)`) | Quản lý | Trung bình | 6B | Nháp |
+| [Quản lý: Việc cần làm](README.md) (`/quan-ly (tab đầu)`) | Quản lý | Trung bình | 6B | Đã duyệt |
 
 ## Mục tiêu kinh doanh
 

@@ -11,6 +11,6 @@ Màn mặc định khi quản lý mở app, tên tab là "Việc cần làm" (gi
 | [US-HOMNAY-01](US-HOMNAY-01-man-hom-nay.md) | Màn Việc cần làm là màn mặc định | Cao | 6B | Đã duyệt |
 | [US-HOMNAY-02](US-HOMNAY-02-can-lam-ngay.md) | "Cần làm ngay" và huy hiệu số | Cao | 6B | Đã duyệt |
 | [US-HOMNAY-03](US-HOMNAY-03-canh-bao-het-lich-ranh.md) | Cảnh báo phòng sắp hết lịch rảnh | Cao | 6B | Đã duyệt |
-| [US-HOMNAY-04](US-HOMNAY-04-khach-can-theo-doi.md) | Khách cần theo dõi | Trung bình | 6B | Nháp |
+| [US-HOMNAY-04](US-HOMNAY-04-khach-can-theo-doi.md) | Khách cần theo dõi | Trung bình | 6B | Đã duyệt |
 
 [← Tất cả trang](../README.md)

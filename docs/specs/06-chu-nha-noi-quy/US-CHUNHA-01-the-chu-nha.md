@@ -1,10 +1,12 @@
 # US-CHUNHA-01 · Thẻ chủ nhà trên trang phòng
 
 > **Ghi chú rà soát 21/12/2026:** Chờ chủ nhà trả lời: thẻ chủ nhà hiện tên và ảnh của ai? Có hiện quản lý dẫn xem không? (câu hỏi mở 4). Đề xuất: bản gọn chỉ tên + nút Zalo; bỏ tỉ lệ phản hồi, huy hiệu xác minh và bảng `hosts`.
+>
+> **Đã chốt 22/12/2026:** chủ nhà chọn bỏ khối thẻ chủ nhà. Story không làm.
 
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
-| [Chủ nhà, nội quy và an toàn](README.md) (`/p/[slug] (mục Chủ nhà, Điều cần biết), /chu-nha, /noi-quy`) | Khách | Trung bình | 6D | Nháp |
+| [Chủ nhà, nội quy và an toàn](README.md) (`/p/[slug] (mục Chủ nhà, Điều cần biết), /chu-nha, /noi-quy`) | Khách | Trung bình | 6D | Bỏ |
 
 ## Mục tiêu kinh doanh
 
