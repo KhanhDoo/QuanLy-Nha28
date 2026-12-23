@@ -13,7 +13,7 @@ Mọi story phải chỉ ra nó đẩy chỉ số nào trong cây dưới đây.
 | Chỉ số | Định nghĩa | Mục tiêu | Story chính |
 |---|---|---|---|
 | **Phòng đã cọc** | Số phòng có khách đặt cọc. Website không ghi cọc (xem mục Dữ liệu); tạm đếm lần phòng chuyển sang Đang giữ hoặc Đã thuê | 4/4 trước 15/1/2027 | tất cả |
-| Tỉ lệ đã xem → cọc | Khách đặt cọc / khách đã xem phòng | ≥ 40% | US-PHONG-04, US-CHUNHA-01, US-HOMNAY-04 |
+| Tỉ lệ đã xem → cọc | Khách đặt cọc / khách đã xem phòng | ≥ 40% | US-PHONG-04, US-HOMNAY-04 |
 | Tỉ lệ vắng mặt | Lịch xem khách không đến / lịch đã chốt | ≤ 15% | US-DATLICH-04, US-DATLICH-05, US-KHACH-01 |
 | Lịch xem đã chốt | Số lịch `booking_confirmed` mỗi tuần, theo kênh | ≥ 10 lịch/tuần | US-PHONG-01…05, US-DATLICH-01…03 |
 | Lượt xem trang phòng | Từ mọi kênh | đủ để ra ≥ 10 lịch xem/tuần | US-CHU-01, US-CHU-02, US-CHUNG-01, US-CHUNG-02 |
@@ -41,10 +41,10 @@ Không dùng mục tiêu "% so với nền": chỉ khoảng 10 lịch/tuần, 4 
 
 - **Xong (2):** US-DATLICH-02, US-DATLICH-05, code đã đủ.
 - **Đang làm (1):** US-DATLICH-01, khách xem và chọn giờ trước, chỉ đăng nhập khi bấm giữ giờ (đã chốt).
-- **Đã duyệt (31):** 7 story duyệt kèm sửa nhỏ (nhóm A); 4 story code đã có, chỉ còn viết test theo mã AC (US-CHU-02, US-PHONG-03, US-PHONG-04, US-PHONG-05); 15 story cắt còn phần thiếu; US-CHUNG-03 (nâng ưu tiên Cao, làm ngay), US-DATLICH-03 (viết lại theo Telegram), US-KHACH-03, US-QLPHONG-02, US-QLKHACH-01 (phạm vi gọn).
-- **Nháp, chờ chủ nhà trả lời (4):** US-CHUNHA-01, US-PHONG-07, US-HOMNAY-04, US-CHUNG-04. Câu hỏi ghi ở dòng đầu mỗi story.
+- **Đã duyệt (34, gồm 3 story chốt 22/12):** 7 story duyệt kèm sửa nhỏ (nhóm A); 4 story code đã có, chỉ còn viết test theo mã AC (US-CHU-02, US-PHONG-03, US-PHONG-04, US-PHONG-05); 15 story cắt còn phần thiếu; US-CHUNG-03 (nâng ưu tiên Cao, làm ngay), US-DATLICH-03 (viết lại theo Telegram), US-KHACH-03, US-QLPHONG-02, US-QLKHACH-01 (phạm vi gọn).
+- **Nháp:** không còn. Ngày 22/12/2026 đã chốt US-PHONG-07, US-HOMNAY-04, US-CHUNG-04 (Đã duyệt) và bỏ US-CHUNHA-01 (thẻ chủ nhà).
 - **Hoãn (8):** US-DANHGIA-01…04, US-ANH-01, US-ANH-03, US-LICH-01, US-QLPHONG-01.
-- **Bỏ (6):** US-CHU-03, US-CHU-04, US-CHUNHA-02, US-KHACH-02, US-KHACH-04, US-QLPHONG-03.
+- **Bỏ (7):** US-CHU-03, US-CHU-04, US-CHUNHA-01, US-CHUNHA-02, US-KHACH-02, US-KHACH-04, US-QLPHONG-03.
 
 Mỗi story có dòng "Ghi chú rà soát 21/12/2026" ở đầu nói phần nào code đã có, phần nào còn làm, AC nào bỏ. AC bỏ đã xoá khỏi story và [truy-vet-ac.md](truy-vet-ac.md); mã AC giữ lại không đổi số. Bỏ các mục tiêu "% so với nền", thay bằng số tuyệt đối theo tuần hoặc kiểm tay. Ngưỡng cảnh báo hết lịch rảnh thống nhất 7 ngày (US-HOMNAY-03).
 
@@ -83,7 +83,7 @@ Tổng: **52 user story**.
 | [US-PHONG-04](02-trang-phong/US-PHONG-04-chi-phi-va-uoc-tinh.md) | Chi phí hằng tháng và ước tính tháng đầu | [Trang phòng](02-trang-phong/README.md) | Cao | 6A | Đã duyệt |
 | [US-PHONG-05](02-trang-phong/US-PHONG-05-thanh-duoi-va-uu-dai.md) | Thanh dưới hiện giá ưu đãi và giờ xem gần nhất | [Trang phòng](02-trang-phong/README.md) | Cao | 6A | Đã duyệt |
 | [US-PHONG-06](02-trang-phong/US-PHONG-06-the-dat-lich-dinh.md) | Thẻ đặt lịch dính bên phải (máy tính) | [Trang phòng](02-trang-phong/README.md) | Trung bình | 6C | Đã duyệt |
-| [US-PHONG-07](02-trang-phong/US-PHONG-07-vi-tri-xung-quanh.md) | Vị trí, địa điểm xung quanh và thời gian đi làm | [Trang phòng](02-trang-phong/README.md) | Trung bình | 6D | Nháp |
+| [US-PHONG-07](02-trang-phong/US-PHONG-07-vi-tri-xung-quanh.md) | Vị trí, địa điểm xung quanh và thời gian đi làm | [Trang phòng](02-trang-phong/README.md) | Trung bình | 6D | Đã duyệt |
 | [US-PHONG-08](02-trang-phong/US-PHONG-08-phong-khong-dat-duoc.md) | Phòng không đặt được và "Báo tôi khi có phòng" | [Trang phòng](02-trang-phong/README.md) | Cao | 6A | Đã duyệt |
 | [US-PHONG-09](02-trang-phong/US-PHONG-09-phong-khac-va-bao-sai.md) | Phòng khác ở Nhà 28 | [Trang phòng](02-trang-phong/README.md) | Thấp | 6F | Đã duyệt |
 | [US-ANH-01](03-anh-phong/US-ANH-01-nhan-khu-vuc-anh.md) | Gắn nhãn khu vực và mô tả cho ảnh | [Ảnh phòng](03-anh-phong/README.md) | Trung bình | 6C | Hoãn |
@@ -100,7 +100,7 @@ Tổng: **52 user story**.
 | [US-DANHGIA-02](05-danh-gia/US-DANHGIA-02-danh-gia-nguoi-o-that.md) | Đánh giá của người đang thuê | [Đánh giá](05-danh-gia/README.md) | Thấp | 6E | Hoãn |
 | [US-DANHGIA-03](05-danh-gia/US-DANHGIA-03-hien-thi-danh-gia.md) | Hiển thị đánh giá | [Đánh giá](05-danh-gia/README.md) | Trung bình | 6E | Hoãn |
 | [US-DANHGIA-04](05-danh-gia/US-DANHGIA-04-tra-loi-va-kiem-duyet.md) | Chủ nhà trả lời và kiểm duyệt đánh giá | [Đánh giá](05-danh-gia/README.md) | Trung bình | 6E | Hoãn |
-| [US-CHUNHA-01](06-chu-nha-noi-quy/US-CHUNHA-01-the-chu-nha.md) | Thẻ chủ nhà trên trang phòng | [Chủ nhà, nội quy và an toàn](06-chu-nha-noi-quy/README.md) | Trung bình | 6D | Nháp |
+| [US-CHUNHA-01](06-chu-nha-noi-quy/US-CHUNHA-01-the-chu-nha.md) | Thẻ chủ nhà trên trang phòng | [Chủ nhà, nội quy và an toàn](06-chu-nha-noi-quy/README.md) | Trung bình | 6D | Bỏ |
 | [US-CHUNHA-02](06-chu-nha-noi-quy/US-CHUNHA-02-trang-chu-nha.md) | Trang hồ sơ chủ nhà | [Chủ nhà, nội quy và an toàn](06-chu-nha-noi-quy/README.md) | Thấp | 6F | Bỏ |
 | [US-CHUNHA-03](06-chu-nha-noi-quy/US-CHUNHA-03-noi-quy-chinh-sach-an-toan.md) | Nội quy, chính sách huỷ lịch và an toàn | [Chủ nhà, nội quy và an toàn](06-chu-nha-noi-quy/README.md) | Cao | 6D | Đã duyệt |
 | [US-KHACH-01](07-tai-khoan-khach/US-KHACH-01-lich-hen-cua-toi.md) | Lịch hẹn của tôi: Sắp tới / Đã qua | [Tài khoản khách: lịch hẹn, yêu thích, chia sẻ](07-tai-khoan-khach/README.md) | Trung bình | 6D | Đã duyệt |
@@ -110,7 +110,7 @@ Tổng: **52 user story**.
 | [US-HOMNAY-01](08-quan-ly-hom-nay/US-HOMNAY-01-man-hom-nay.md) | Màn Việc cần làm là màn mặc định | [Quản lý: Việc cần làm](08-quan-ly-hom-nay/README.md) | Cao | 6B | Đã duyệt |
 | [US-HOMNAY-02](08-quan-ly-hom-nay/US-HOMNAY-02-can-lam-ngay.md) | "Cần làm ngay" và huy hiệu số | [Quản lý: Việc cần làm](08-quan-ly-hom-nay/README.md) | Cao | 6B | Đã duyệt |
 | [US-HOMNAY-03](08-quan-ly-hom-nay/US-HOMNAY-03-canh-bao-het-lich-ranh.md) | Cảnh báo phòng sắp hết lịch rảnh | [Quản lý: Việc cần làm](08-quan-ly-hom-nay/README.md) | Cao | 6B | Đã duyệt |
-| [US-HOMNAY-04](08-quan-ly-hom-nay/US-HOMNAY-04-khach-can-theo-doi.md) | Khách cần theo dõi | [Quản lý: Việc cần làm](08-quan-ly-hom-nay/README.md) | Trung bình | 6B | Nháp |
+| [US-HOMNAY-04](08-quan-ly-hom-nay/US-HOMNAY-04-khach-can-theo-doi.md) | Khách cần theo dõi | [Quản lý: Việc cần làm](08-quan-ly-hom-nay/README.md) | Trung bình | 6B | Đã duyệt |
 | [US-LICH-01](09-quan-ly-lich/US-LICH-01-lich-theo-phong.md) | Lịch theo phòng: "mở tới ngày nào" | [Quản lý: Lịch](09-quan-ly-lich/README.md) | Cao | 6B | Hoãn |
 | [US-LICH-02](09-quan-ly-lich/US-LICH-02-sua-gio-ranh-tu-o-lich.md) | Sửa giờ rảnh ngay từ ô lịch | [Quản lý: Lịch](09-quan-ly-lich/README.md) | Trung bình | 6B | Đã duyệt |
 | [US-QLPHONG-01](10-quan-ly-phong/US-QLPHONG-01-diem-hoan-thien-tin-dang.md) | Điểm hoàn thiện tin đăng | [Quản lý: Phòng](10-quan-ly-phong/README.md) | Trung bình | 6C | Hoãn |
@@ -120,7 +120,7 @@ Tổng: **52 user story**.
 | [US-CHUNG-01](12-chung/US-CHUNG-01-seo-du-lieu-cau-truc.md) | SEO và dữ liệu có cấu trúc | [Yêu cầu chung toàn site](12-chung/README.md) | Trung bình | 6F | Đã duyệt |
 | [US-CHUNG-02](12-chung/US-CHUNG-02-anh-chia-se-co-gia.md) | Ảnh xem trước khi chia sẻ có giá và trạng thái | [Yêu cầu chung toàn site](12-chung/README.md) | Thấp | 6F | Đã duyệt |
 | [US-CHUNG-03](12-chung/US-CHUNG-03-do-luong-phieu.md) | Đo lường phễu đặt lịch | [Yêu cầu chung toàn site](12-chung/README.md) | Cao | 6A | Đã duyệt |
-| [US-CHUNG-04](12-chung/US-CHUNG-04-hieu-nang.md) | Hiệu năng trang khách | [Yêu cầu chung toàn site](12-chung/README.md) | Cao | 6A | Nháp |
+| [US-CHUNG-04](12-chung/US-CHUNG-04-hieu-nang.md) | Hiệu năng trang khách | [Yêu cầu chung toàn site](12-chung/README.md) | Cao | 6A | Đã duyệt |
 | [US-CHUNG-05](12-chung/US-CHUNG-05-tro-nang.md) | Trợ năng toàn site (WCAG 2.2 AA) | [Yêu cầu chung toàn site](12-chung/README.md) | Cao | mọi đợt | Đã duyệt |
 | [US-CHUNG-06](12-chung/US-CHUNG-06-ap-dung-design-system.md) | Áp dụng design system 2.0 toàn site | [Yêu cầu chung toàn site](12-chung/README.md) | Trung bình | 6A (bước 1), mọi đợt (bước 2, 3) | Đã duyệt |
 
@@ -183,16 +183,16 @@ Mọi bảng mới bật RLS, không policy (truy cập qua máy chủ bằng se
 | | Tách bếp | Bếp trong phòng |
 |---|---|---|
 | Phòng | 101, 201, 301 (301 có máy giặt riêng) | 203 |
-| Giá | 7,5 tr (3 tháng đầu 7 tr) | 6,5 tr (3 tháng đầu 6 tr) |
+| Giá | 101, 201: 7,5 tr (tháng đầu 5,5 tr); 301: 8 tr (tháng đầu 6 tr) | 6,5 tr (tháng đầu 4,5 tr) |
 
-25 m², ban công, bếp từ, bồn rửa, tủ lạnh, máy lạnh. Tòa nhà: camera 24/7, PCCC, khu giặt chung, sân thượng, chỗ để xe. Thang máy và bãi xe vân tay **đang hoàn thiện, dự kiến giữa tháng 2/2027**. Điện 3.500 đ/số · nước 100k/người · dịch vụ 100k/phòng · cọc 1 tháng · hợp đồng thường 1 năm. Tối đa 2 người lớn + 1 trẻ em, không nuôi thú cưng. Ưu đãi giảm 500k/tháng trong 3 tháng đầu cho khách cọc trước 15/1/2027.
+25 m², ban công, bếp từ, bồn rửa, tủ lạnh, máy lạnh. Tòa nhà: camera 24/7, PCCC, khu giặt chung, sân thượng, chỗ để xe. Thang máy và bãi xe vân tay **đang hoàn thiện, dự kiến giữa tháng 2/2027**. Điện 3.500 đ/số · nước 100k/người · dịch vụ 100k/phòng · cọc 1 tháng · hợp đồng thường 1 năm. Tối đa 2 người lớn + 1 trẻ em, không nuôi thú cưng. Ưu đãi giảm 2 triệu tiền phòng tháng đầu cho khách cọc trước 15/1/2027.
 
 ## Câu hỏi còn mở (chủ nhà trả lời)
 
-1. Thời gian thực tế (đi bộ/xe máy) tới Kingfood, Vincom+ Quận 2, BV Lê Văn Thịnh, Thủ Thiêm, Quận 1, Cát Lái? (US-PHONG-07)
+1. ~~Thời gian thực tế tới Kingfood, Vincom+ Quận 2, BV Lê Văn Thịnh, Thủ Thiêm, Quận 1, Cát Lái?~~ Đã có (22/12): chủ nhà đã nhập ở mục Xung quanh của Tòa nhà. (US-PHONG-07)
 2. Có cho hút thuốc ở ban công không? Quy định khách đến chơi, ngủ lại? (US-CHUNHA-03)
 3. Có chỗ đậu ô tô không? Có wifi chung không, giá bao nhiêu? (US-PHONG-03, US-CHU-06)
-4. Tên và ảnh nào dùng cho phần Chủ nhà? Có hiện quản lý dẫn xem không? (US-CHUNHA-01)
+4. ~~Tên và ảnh nào dùng cho phần Chủ nhà?~~ Đã chốt 22/12: bỏ thẻ chủ nhà. (US-CHUNHA-01)
 5. Có mời người thuê hiện tại viết đánh giá "ở thật" không? (US-DANHGIA-02, đang hoãn)
 6. Ưu đãi sau 15/1/2027 có gia hạn không? (US-CHU-02)
 7. "Cọc trước 15/1/2027" có gồm ngày 15/1 không? Code đang tính cả ngày 15/1 (tới 23:59); cần chốt để bài đăng ghi khớp. (US-CHU-02)

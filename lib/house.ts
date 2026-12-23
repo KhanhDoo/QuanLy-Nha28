@@ -3,14 +3,14 @@
  * Sửa ở đây là đổi trên mọi trang. Ưu đãi và tiện ích "đang hoàn thiện" tự ẩn khi quá hạn.
  */
 
-/** Ưu đãi: giảm mỗi tháng trong vài tháng đầu cho khách đặt cọc trước hạn. Hết hạn (sau ngày `until`) thì tự ẩn. */
-export const PROMO = { off_vnd: 500_000, months: 3, until: '2027-01-15', untilLabel: '15/1/2027' } as const;
+/** Ưu đãi: giảm một lần vào tiền phòng tháng đầu cho khách đặt cọc trước hạn. Hết hạn (sau ngày `until`) thì tự ẩn. */
+export const PROMO = { off_vnd: 2_000_000, until: '2027-01-15', untilLabel: '15/1/2027' } as const;
 
 const endOfDayVn = (iso: string) => new Date(`${iso}T23:59:59+07:00`).getTime();
 
 export const promoActive = (now = new Date()) => now.getTime() <= endOfDayVn(PROMO.until);
-/** Giá sau ưu đãi (null nếu không có ưu đãi hoặc chưa có giá). */
-export const promoPrice = (price: number | null | undefined, now = new Date()) =>
+/** Tiền phòng tháng đầu sau ưu đãi; từ tháng thứ hai là giá gốc (null nếu không có ưu đãi hoặc chưa có giá). */
+export const firstMonthPrice = (price: number | null | undefined, now = new Date()) =>
   price != null && promoActive(now) ? Math.max(0, price - PROMO.off_vnd) : null;
 
 /** Số người ở tối đa mỗi phòng. */

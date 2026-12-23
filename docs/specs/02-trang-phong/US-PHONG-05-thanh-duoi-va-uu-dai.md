@@ -1,6 +1,6 @@
 # US-PHONG-05 · Thanh dưới hiện giá ưu đãi và giờ xem gần nhất
 
-> **Ghi chú rà soát 21/12/2026:** Code đã có thanh dưới với giá ưu đãi, giá gốc gạch ngang, giờ trống gần nhất và khối Ưu đãi. Việc còn lại: viết test theo mã AC rồi đánh `Xong`.
+> **Ghi chú rà soát 21/12/2026:** Code đã có thanh dưới với giá thuê, giá tháng đầu, giờ trống gần nhất và khối Ưu đãi. Việc còn lại: viết test theo mã AC rồi đánh `Xong`.
 
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ Thanh dưới hiện có giá gốc và "Cọc 1 tháng". Không thấy ưu đã
 
 ## Hành vi
 
-- Trái: giá ưu đãi đậm + giá gốc gạch ngang + dòng phụ `Giờ trống gần nhất: Thứ 6, 17:00`.
+- Trái: giá thuê đậm + dòng `Tháng đầu 5.500.000 ₫` + dòng phụ `Giờ trống gần nhất: Thứ 6, 17:00`.
 - Không có giờ trống trong 7 ngày: dòng phụ `Chưa mở giờ xem tuần này`, nút đổi thành `Nhắn quản lý`.
 - Phải: nút `Chọn giờ xem`; đã có lịch thì `Xem lịch của bạn` (giữ như hiện tại).
 - Trên trang phòng, khối Ưu đãi (nền `--surface-note`) ghi điều kiện và hạn, nằm sau điểm nổi bật.
@@ -38,7 +38,7 @@ Thanh dưới hiện có giá gốc và "Cọc 1 tháng". Không thấy ưu đã
 
 - **Given** phòng có giờ trống gần nhất thứ 6 17:00 và ưu đãi
 - **When** khách mở trang phòng trên điện thoại
-- **Then** thanh dưới hiện giá ưu đãi, giá gốc gạch ngang và "Giờ trống gần nhất: Thứ 6, 17:00"
+- **Then** thanh dưới hiện giá thuê, giá tháng đầu và "Giờ trống gần nhất: Thứ 6, 17:00"
 
 ### AC-PHONG-05.2
 

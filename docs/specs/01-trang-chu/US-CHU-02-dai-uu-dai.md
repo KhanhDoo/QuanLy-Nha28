@@ -1,6 +1,8 @@
 # US-CHU-02 · Dải ưu đãi có hạn
 
 > **Ghi chú rà soát 21/12/2026:** Code đã có dải ưu đãi, lấy từ hằng số `PROMO` trong `lib/house.ts`, tự ẩn sau 23:59 ngày 15/1/2027. Bỏ bảng `promotions` và AC-CHU-02.3 (ưu đãi riêng từng phòng). Việc còn lại: viết test theo mã AC rồi đánh `Xong`.
+>
+> **Cập nhật 22/12/2026:** ưu đãi đổi từ giảm 500.000 ₫/tháng trong 3 tháng sang giảm 2.000.000 ₫ một lần vào tháng đầu. Giá chính trên web là giá gốc, giá tháng đầu ghi ở dòng phụ.
 
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|
@@ -8,7 +10,7 @@
 
 ## Mục tiêu kinh doanh
 
-**Vấn đề kinh doanh:** Ưu đãi (giảm 500k × 3 tháng, cọc trước 15/1/2027) là đòn bẩy chính để lấp 4 phòng trước Tết, nhưng khách vào web không thấy nên không có lý do quyết sớm.
+**Vấn đề kinh doanh:** Ưu đãi (giảm 2 triệu tháng đầu, cọc trước 15/1/2027) là đòn bẩy chính để lấp 4 phòng trước Tết, nhưng khách vào web không thấy nên không có lý do quyết sớm.
 
 **Đóng góp vào mục tiêu chung:** lấp đủ 4 phòng trống (101, 201, 301, 203) bằng khách đặt cọc trước 15/1/2027. Xem [specs/README.md](../README.md#mục-tiêu-kinh-doanh).
 
@@ -19,7 +21,7 @@
 
 ## User story
 
-Là chủ nhà, tôi muốn hiện ưu đãi (giảm 500k/tháng trong 3 tháng đầu cho khách cọc trước 15/1/2027) trên web, để khách thấy lý do đặt sớm và nội dung khớp với bài đăng.
+Là chủ nhà, tôi muốn hiện ưu đãi (giảm 2 triệu tiền phòng tháng đầu cho khách cọc trước 15/1/2027) trên web, để khách thấy lý do đặt sớm và nội dung khớp với bài đăng.
 
 ## Mô tả vấn đề (sản phẩm)
 
@@ -27,8 +29,8 @@ Là chủ nhà, tôi muốn hiện ưu đãi (giảm 500k/tháng trong 3 tháng 
 
 ## Hành vi
 
-- Ưu đãi là hằng số `PROMO` trong `lib/house.ts` (số tiền giảm/tháng, số tháng áp dụng, hạn cọc), áp dụng cả tòa. Đổi ưu đãi thì sửa hằng số; không làm bảng `promotions`.
-- Trang chủ hiện dải ngang dưới thanh tóm tắt: `Giảm 500.000 ₫/tháng trong 3 tháng đầu · cọc trước 15/1/2027`.
+- Ưu đãi là hằng số `PROMO` trong `lib/house.ts` (số tiền giảm vào tháng đầu, hạn cọc), áp dụng cả tòa. Đổi ưu đãi thì sửa hằng số; không làm bảng `promotions`.
+- Trang chủ hiện dải ngang dưới thanh tóm tắt: `Giảm 2.000.000 ₫ tiền phòng tháng đầu · cọc trước 15/1/2027`.
 - Bấm dải mở sheet điều kiện chi tiết.
 - Qua 23:59 ngày hết hạn (giờ Việt Nam) dải tự ẩn, không cần ai tắt.
 
@@ -38,7 +40,7 @@ Là chủ nhà, tôi muốn hiện ưu đãi (giảm 500k/tháng trong 3 tháng 
 
 - **Given** ưu đãi cả tòa hạn 15/1/2027 đang bật
 - **When** khách mở `/` ngày 15/1/2027 lúc 23:59
-- **Then** dải ưu đãi hiện đúng số tiền, số tháng và hạn
+- **Then** dải ưu đãi hiện đúng số tiền, chữ "tháng đầu" và hạn
 
 ### AC-CHU-02.2
 
