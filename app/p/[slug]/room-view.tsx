@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { TrackEvent } from '@/app/components/track-event';
 import { roomBookable, type BookingView, type Room, type SlotView } from '@/lib/booking/queries';
 import type { Building } from '@/lib/building';
-import { HeartButton } from '@/app/components/heart-button';
 import { dayKey, dayTile, fmtDay, fmtTime, fmtIsoDate, formatVnd } from '@/lib/booking/time';
 import { Icon } from '@/app/components/icons';
 import { ShareButton } from '@/app/components/share-button';
@@ -17,7 +16,7 @@ import { countByDay, DayStrip } from './day-strip';
 const nextLabel = (s: SlotView, now: Date) => `${dayKey(s.starts_at) === dayKey(now) ? 'Hôm nay' : dayTile(s.starts_at).wd}, ${fmtTime(s.starts_at)}`;
 
 /** Giao diện trang phòng (dữ liệu do page.tsx nạp). */
-export function RoomView({ room, building, slots, mine, saved, now }: { room: Room; building: Building; slots: SlotView[]; mine: BookingView | null; saved: boolean; now: Date }) {
+export function RoomView({ room, building, slots, mine, now }: { room: Room; building: Building; slots: SlotView[]; mine: BookingView | null; now: Date }) {
   const counts = countByDay(slots);
   const next = slots.find((s) => s.state === 'free');
   const pick = `/p/${room.slug}/chon-gio`;
@@ -77,7 +76,6 @@ export function RoomView({ room, building, slots, mine, saved, now }: { room: Ro
         <Link href="/" className="bk-brand">Nhà 28</Link>
         <span style={{ flex: 1 }} />
         <ShareButton title={room.name} className="bk-icon-btn" />
-        <HeartButton slug={room.slug} initial={saved} />
       </header>
       <main className="bk-main">
         <Gallery photos={room.photos} name={room.name} />

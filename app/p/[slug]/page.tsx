@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getActiveBookingForRoom, getRoomBySlug, isFavorite, listSlots, roomBookable } from '@/lib/booking/queries';
+import { getActiveBookingForRoom, getRoomBySlug, listSlots, roomBookable } from '@/lib/booking/queries';
 import { optionalCustomer } from '@/lib/auth/customer';
 import { getBuilding } from '@/lib/building';
 import { roomShareImage, roomShareTitle, shareTags } from '@/lib/share';
@@ -25,7 +25,7 @@ export default async function RoomPage({ params }: { params: { slug: string } })
   const room = await getRoomBySlug(params.slug);
   if (!room) notFound();
   const customer = await optionalCustomer();
-  const [mine, saved] = customer ? await Promise.all([getActiveBookingForRoom(customer.id, room.id), isFavorite(customer.id, room.id)]) : [null, false];
+  const mine = customer ? await getActiveBookingForRoom(customer.id, room.id) : null;
   if (!roomBookable(room) && !mine) {
     return (
       <main className="page" style={{ justifyContent: 'center' }}>
@@ -37,5 +37,5 @@ export default async function RoomPage({ params }: { params: { slug: string } })
   const now = new Date();
   const heldUntil = room.status === 'dang_giu' ? room.held_until : null;
   const [{ building }, slots] = await Promise.all([getBuilding(), roomBookable(room) ? listSlots(room.id, customer?.id ?? null, now, heldUntil) : Promise.resolve([])]);
-  return <RoomView room={room} building={building} slots={slots} mine={mine} saved={saved} now={now} />;
+  return <RoomView room={room} building={building} slots={slots} mine={mine} now={now} />;
 }

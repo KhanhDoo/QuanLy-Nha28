@@ -35,7 +35,7 @@ export default async function CustomerPage({ params }: { params: { id: string } 
         </dl>
       </section>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-        {[[stats.bookings, 'lịch đặt'], [stats.viewed, 'đã xem'], [stats.noShow, 'vắng mặt'], [stats.cancelled, 'đã huỷ'], [stats.messages, 'tin nhắn'], [stats.favorites, 'yêu thích']].map(([n, t]) => (
+        {[[stats.bookings, 'lịch đặt'], [stats.viewed, 'đã xem'], [stats.noShow, 'vắng mặt'], [stats.cancelled, 'đã huỷ'], [stats.messages, 'tin nhắn']].map(([n, t]) => (
           <div key={t as string} className="card" style={{ padding: 10, textAlign: 'center' }}><b style={{ fontSize: 20 }}>{n}</b><div className="small muted">{t}</div></div>
         ))}
       </div>

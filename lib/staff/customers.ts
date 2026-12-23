@@ -7,7 +7,7 @@ export const LOGIN_LABEL: Record<LoginKind, string> = { telegram: 'Telegram', go
 export interface CustomerRow {
   id: string; full_name: string | null; phone: string | null; phone_verified: boolean; email: string | null;
   telegram: boolean; no_show_count: number; created_at: Date; login: LoginKind; last_sign_in: Date | null;
-  bookings: number; upcoming: number; viewed: number; cancelled: number; messages: number; favorites: number; last_activity: Date;
+  bookings: number; upcoming: number; viewed: number; cancelled: number; messages: number; last_activity: Date;
 }
 
 interface AuthInfo { provider: string | null; last_sign_in: string | null; email: string | null; phone: string | null }
@@ -34,20 +34,19 @@ export function loginKind(c: { user_id: string | null; telegram_chat_id?: number
 
 const max = (...d: (string | null | undefined)[]) => new Date(Math.max(...d.filter(Boolean).map((x) => new Date(x!).getTime())));
 
-/** Danh sách khách kèm mức độ tương tác (lịch, tin nhắn, yêu thích, lần đăng nhập gần nhất). */
+/** Danh sách khách kèm mức độ tương tác (lịch, tin nhắn, lần đăng nhập gần nhất). */
 export async function listCustomers(): Promise<CustomerRow[]> {
   const db = createSupabaseAdmin();
-  const [{ data: cs }, { data: bs }, { data: ms }, { data: fs }, auth] = await Promise.all([
+  const [{ data: cs }, { data: bs }, { data: ms }, auth] = await Promise.all([
     db.from('customers').select('id, user_id, full_name, phone, phone_verified, email, telegram_chat_id, no_show_count, created_at').order('created_at', { ascending: false }).limit(2000),
     db.from('bookings').select('customer_id, status, starts_at, created_at').limit(10000),
     db.from('messages').select('customer_id, created_at').eq('direction', 'customer').limit(10000),
-    db.from('customer_favorites').select('customer_id, created_at').limit(10000),
     authUsers(),
   ]);
   const now = Date.now();
-  type Agg = { bookings: number; upcoming: number; viewed: number; cancelled: number; messages: number; favorites: number; last: string[] };
+  type Agg = { bookings: number; upcoming: number; viewed: number; cancelled: number; messages: number; last: string[] };
   const agg = new Map<string, Agg>();
-  const get = (id: string) => { let a = agg.get(id); if (!a) { a = { bookings: 0, upcoming: 0, viewed: 0, cancelled: 0, messages: 0, favorites: 0, last: [] }; agg.set(id, a); } return a; };
+  const get = (id: string) => { let a = agg.get(id); if (!a) { a = { bookings: 0, upcoming: 0, viewed: 0, cancelled: 0, messages: 0, last: [] }; agg.set(id, a); } return a; };
   for (const b of bs ?? []) {
     const a = get(b.customer_id as string); a.bookings++; a.last.push(b.created_at as string);
     if (['confirmed', 'room_held', 'holding'].includes(b.status as string) && new Date(b.starts_at as string).getTime() > now) a.upcoming++;
@@ -55,15 +54,14 @@ export async function listCustomers(): Promise<CustomerRow[]> {
     if (b.status === 'cancelled') a.cancelled++;
   }
   for (const m of ms ?? []) { const a = get(m.customer_id as string); a.messages++; a.last.push(m.created_at as string); }
-  for (const f of fs ?? []) { const a = get(f.customer_id as string); a.favorites++; a.last.push(f.created_at as string); }
   return (cs ?? []).map((c) => {
-    const a = agg.get(c.id as string) ?? { bookings: 0, upcoming: 0, viewed: 0, cancelled: 0, messages: 0, favorites: 0, last: [] };
+    const a = agg.get(c.id as string) ?? { bookings: 0, upcoming: 0, viewed: 0, cancelled: 0, messages: 0, last: [] };
     const au = c.user_id ? auth.get(c.user_id as string) : undefined;
     return {
       id: c.id as string, full_name: c.full_name as string | null, phone: c.phone as string | null, phone_verified: !!c.phone_verified,
       email: c.email as string | null, telegram: !!c.telegram_chat_id, no_show_count: c.no_show_count as number, created_at: new Date(c.created_at as string),
       login: loginKind(c as { user_id: string | null; telegram_chat_id: number | null }, au), last_sign_in: au?.last_sign_in ? new Date(au.last_sign_in) : null,
-      bookings: a.bookings, upcoming: a.upcoming, viewed: a.viewed, cancelled: a.cancelled, messages: a.messages, favorites: a.favorites,
+      bookings: a.bookings, upcoming: a.upcoming, viewed: a.viewed, cancelled: a.cancelled, messages: a.messages,
       last_activity: max(c.created_at as string, au?.last_sign_in, ...a.last),
     };
   }).sort((x, y) => y.last_activity.getTime() - x.last_activity.getTime());
@@ -76,10 +74,9 @@ export async function customerDetail(id: string) {
   const db = createSupabaseAdmin();
   const { data: c } = await db.from('customers').select('*').eq('id', id).maybeSingle();
   if (!c) return null;
-  const [{ data: bs }, { data: ms }, { data: fs }, au] = await Promise.all([
+  const [{ data: bs }, { data: ms }, au] = await Promise.all([
     db.from('bookings').select('id, status, starts_at, created_at, source, cancel_reason, cancelled_by, viewing_result, room:rooms(name)').eq('customer_id', id).order('created_at', { ascending: false }).limit(100),
     db.from('messages').select('id, direction, body, created_at, room_id, room:rooms(name)').eq('customer_id', id).order('created_at', { ascending: false }).limit(100),
-    db.from('customer_favorites').select('created_at, room:rooms(name, slug)').eq('customer_id', id),
     c.user_id ? db.auth.admin.getUserById(c.user_id as string).then((r) => r.data.user) : Promise.resolve(null),
   ]);
   type B = { id: string; status: string; starts_at: string; created_at: string; source: string; cancel_reason: string | null; cancelled_by: string | null; viewing_result: string | null; room: { name: string } | null };
@@ -112,12 +109,11 @@ export async function customerDetail(id: string) {
   for (const m of (ms ?? []) as unknown as M[]) {
     t.push({ at: new Date(m.created_at), icon: 'chat', text: `${m.direction === 'customer' ? 'Khách nhắn' : 'Quản lý trả lời'}${m.room ? ` (${m.room.name})` : ''}: “${m.body.slice(0, 80)}${m.body.length > 80 ? '…' : ''}”`, href: `/quan-ly/tin-nhan/${id}${m.room_id ? `?phong=${m.room_id}` : ''}` });
   }
-  for (const f of (fs ?? []) as unknown as { created_at: string; room: { name: string } | null }[]) t.push({ at: new Date(f.created_at), icon: 'heart', text: `Thêm ${f.room?.name ?? 'phòng'} vào danh sách quan tâm` });
   t.sort((a, b) => b.at.getTime() - a.at.getTime());
   return {
     c: { ...c, telegram: !!c.telegram_chat_id } as Record<string, unknown> & { id: string; full_name: string | null; phone: string | null; phone_verified: boolean; email: string | null; no_show_count: number; created_at: string; telegram: boolean },
     login: kind, lastSignIn: authInfo?.last_sign_in ? new Date(authInfo.last_sign_in) : null,
-    stats: { bookings: bookings.length, viewed: bookings.filter((b) => b.status === 'viewed').length, noShow: bookings.filter((b) => b.status === 'no_show').length, cancelled: bookings.filter((b) => b.status === 'cancelled').length, messages: (ms ?? []).filter((m) => m.direction === 'customer').length, favorites: (fs ?? []).length },
+    stats: { bookings: bookings.length, viewed: bookings.filter((b) => b.status === 'viewed').length, noShow: bookings.filter((b) => b.status === 'no_show').length, cancelled: bookings.filter((b) => b.status === 'cancelled').length, messages: (ms ?? []).filter((m) => m.direction === 'customer').length },
     timeline: t,
   };
 }

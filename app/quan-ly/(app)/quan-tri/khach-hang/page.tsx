@@ -59,14 +59,14 @@ export default async function Customers({ searchParams }: { searchParams: { q?: 
               <span className="grow">
                 <b>{c.full_name ?? 'Chưa có tên'}</b>{c.no_show_count > 0 && <span className="chip warn" style={{ marginLeft: 6 }}>vắng {c.no_show_count}</span>}
                 <div className="sub">{c.phone ? `${c.phone}${c.phone_verified ? ' ✓' : ' (chưa xác minh)'}` : c.email ?? '—'} · {LOGIN_LABEL[c.login]}</div>
-                <div className="sub">{c.bookings} lịch{c.upcoming ? ` (${c.upcoming} sắp tới)` : ''} · {c.messages} tin · {c.favorites} ♥ · {ago(c.last_activity)}</div>
+                <div className="sub">{c.bookings} lịch{c.upcoming ? ` (${c.upcoming} sắp tới)` : ''} · {c.messages} tin · {ago(c.last_activity)}</div>
               </span>
               <Icon name="chev" size={18} />
             </Link>
           ))}
         </div>
       )}
-      <p className="small muted" style={{ margin: 0 }}>Hoạt động gần nhất tính theo: đăng nhập, đặt lịch, nhắn tin, thêm yêu thích. Cập nhật lúc {fmtTime(new Date())}.</p>
+      <p className="small muted" style={{ margin: 0 }}>Hoạt động gần nhất tính theo: đăng nhập, đặt lịch, nhắn tin. Cập nhật lúc {fmtTime(new Date())}.</p>
     </main>
   );
 }

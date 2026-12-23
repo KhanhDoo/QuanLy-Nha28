@@ -21,7 +21,7 @@ Thành phần nền đã có CSS ở [thanh-phan.css](thanh-phan.css), xem tại
 | `IconButton` | Nút tròn 32–40px, vùng chạm 44px, bắt buộc `aria-label` | như trên |
 | `Chip` | Bộ lọc, chọn ngày; chọn = viền đậm 2px | thường, chọn, vô hiệu (0 kết quả) |
 | `Pill` | Nhãn trạng thái có chấm màu + chữ | trống, giữ, thuê, sửa |
-| `RoomCard` | Ảnh trượt 4:3 + tim + pill + tên + tóm tắt + giá (US-CHU-03) | thường, đã thuê (mờ), đang tải |
+| `RoomCard` | Ảnh trượt 4:3 + pill + tên + tóm tắt + giá (US-CHU-03) | thường, đã thuê (mờ), đang tải |
 | `Feature` | Icon 24 + tiêu đề + 1 dòng (đã có `.feat`) | |
 | `AmenityItem` | Icon 24 + nhãn; biến thể đang hoàn thiện (thêm dòng ngày) và không có (gạch) | |
 | `CostTable` | Bảng chi phí; không có công cụ ước tính, chủ nhà đã bỏ (US-PHONG-04) | |

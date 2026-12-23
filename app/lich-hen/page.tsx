@@ -2,9 +2,7 @@ import type { Metadata } from 'next';
 import { shareTags } from '@/lib/share';
 import Link from 'next/link';
 import { requireCustomer } from '@/lib/auth/customer';
-import { listCustomerBookings, listFavorites } from '@/lib/booking/queries';
-import { formatVnd } from '@/lib/booking/time';
-import { Icon } from '@/app/components/icons';
+import { listCustomerBookings } from '@/lib/booking/queries';
 import { fmtDay, fmtTime } from '@/lib/booking/time';
 import { customerSignOut } from '@/app/khach-actions';
 
@@ -18,7 +16,7 @@ const LABEL: Record<string, [string, string]> = {
 
 export default async function MyBookings() {
   const c = await requireCustomer('/lich-hen');
-  const [all, favs] = await Promise.all([listCustomerBookings(c.id), listFavorites(c.id)]);
+  const all = await listCustomerBookings(c.id);
   const now = new Date();
   const upcoming = all.filter((b) => (b.status === 'confirmed' || b.status === 'room_held') && b.ends_at > now).sort((a, b) => +a.starts_at - +b.starts_at);
   const past = all.filter((b) => !upcoming.includes(b));
@@ -40,20 +38,6 @@ export default async function MyBookings() {
             </div>
           </Link>
         ))}
-        {favs.length > 0 && (
-          <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <h2 className="h2" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ color: '#e11d48', display: 'inline-flex' }}><Icon name="heart" size={20} fill="currentColor" /></span>Phòng đã lưu</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
-              {favs.map((r) => (
-                <Link key={r.id} href={`/p/${r.slug}`} style={{ textDecoration: 'none', color: 'var(--ink)', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <div className="ph" style={{ aspectRatio: '1', borderRadius: 14, ...(r.cover ? { backgroundImage: `url(${r.cover})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}) }}>{r.cover ? null : 'Ảnh phòng'}</div>
-                  <b style={{ fontSize: 15 }}>{r.name}</b>
-                  <span className="small muted" style={{ marginTop: -4 }}>{r.status === 'da_thue' || !r.link_enabled ? 'Đã cho thuê / tạm ngừng' : `${formatVnd(r.price_vnd)}/tháng${r.area_m2 ? ` · ${r.area_m2} m²` : ''}`}</span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
         {past.length > 0 && (
           <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <h2 className="h2">Lịch cũ & đã huỷ</h2>

@@ -1,6 +1,8 @@
 # US-KHACH-02 · Lưu phòng yêu thích không cần đăng nhập
 
 > **Ghi chú rà soát 21/12/2026:** **Bỏ, giữ bắt đăng nhập khi lưu.** Mỗi lần lưu đang báo cho quản lý một khách quan tâm; lưu ẩn danh sẽ mất tín hiệu này. Danh sách "Phòng đã lưu" đã có.
+>
+> **Cập nhật 23/12/2026:** chủ nhà bỏ hẳn tính năng: gỡ nút ♥ ở trang phòng, mục "Phòng đã lưu" ở Lịch hẹn và số ♥ trong trang quản lý. Dữ liệu cũ trong `customer_favorites` vẫn giữ.
 
 | Trang | Phía | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|

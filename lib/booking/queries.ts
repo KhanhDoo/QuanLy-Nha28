@@ -120,21 +120,3 @@ export async function getActiveBookingForRoom(customerId: string, roomId: string
   if (b.status === 'holding' && (!b.hold_expires_at || b.hold_expires_at <= now)) return null;
   return b;
 }
-
-export async function isFavorite(customerId: string, roomId: string): Promise<boolean> {
-  const { data, error } = await createSupabaseAdmin().from('customer_favorites').select('room_id').eq('customer_id', customerId).eq('room_id', roomId).maybeSingle();
-  return !error && !!data;
-}
-
-export interface FavoriteRoom { id: string; slug: string; name: string; price_vnd: number | null; area_m2: number | null; status: Room['status']; link_enabled: boolean; cover: string | null }
-
-export async function listFavorites(customerId: string): Promise<FavoriteRoom[]> {
-  const { data, error } = await createSupabaseAdmin().from('customer_favorites')
-    .select('created_at, room:rooms(id, slug, name, price_vnd, area_m2, status, link_enabled, room_photos(storage_path, sort))')
-    .eq('customer_id', customerId).order('created_at', { ascending: false });
-  if (error) return [];
-  return (data ?? []).map((f) => {
-    const r = f.room as unknown as FavoriteRoom & { room_photos?: { storage_path: string; sort: number }[] };
-    return { ...r, cover: coverUrl(r.room_photos) };
-  }).filter((r) => r.id);
-}

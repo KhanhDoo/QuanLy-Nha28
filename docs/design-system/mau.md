@@ -7,7 +7,7 @@ Mã màu nằm ở [tokens.css](tokens.css), không chép lại ở đây. File 
 | Token | Dùng cho | Không dùng cho |
 |---|---|---|
 | `--accent` + `--on-accent` | Nền nút chính. Mỗi màn chỉ một chỗ | Chữ, icon, viền: vàng trên nền trắng không đọc được |
-| `--ink` | Chữ chính, icon, viền nút phụ, **mọi trạng thái đang chọn** (tab, chip, giờ, ngày, tim đã lưu) | |
+| `--ink` | Chữ chính, icon, viền nút phụ, **mọi trạng thái đang chọn** (tab, chip, giờ, ngày) | |
 | `--ink-muted` | Chữ phụ, giá gốc gạch ngang | |
 | `--ink-subtle` | Chú thích, mục "không có". Màu chữ nhạt nhất được phép | |
 | `--brand` | Liên kết, viền focus | Nút |

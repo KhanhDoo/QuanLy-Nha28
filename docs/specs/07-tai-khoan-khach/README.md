@@ -2,7 +2,7 @@
 
 **Đường dẫn:** `/lich-hen, /yeu-thich, /tai-khoan` · **Phía:** Khách · **Số user story:** 4 · **Mã:** `US-KHACH-xx`
 
-Những gì khách quay lại dùng sau lần xem đầu: quản lý lịch hẹn, phòng đã lưu, chia sẻ cho người ở cùng.
+Những gì khách quay lại dùng sau lần xem đầu: quản lý lịch hẹn, chia sẻ cho người ở cùng.
 
 ## User story của trang
 
