@@ -31,7 +31,7 @@
 | | `tu_do_go` | Tủ đồ gỗ | tủ |
 | | `giuong` | Giường | giường |
 | Bếp | `bep_tach_rieng` | Bếp tách riêng | bếp + vách |
-| | `bep_trong_phong` | Bếp trong phòng | bếp |
+| | `bep_trong_phong` | Studio | bếp |
 | | `bep_tu` | Bếp từ | mặt bếp |
 | | `bon_rua` | Bồn rửa | vòi nước |
 | | `tu_lanh` | Tủ lạnh | tủ lạnh |

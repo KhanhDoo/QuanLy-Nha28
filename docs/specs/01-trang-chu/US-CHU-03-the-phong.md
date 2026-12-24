@@ -25,7 +25,7 @@ Là khách đang so các phòng, tôi muốn mỗi thẻ phòng cho xem vài ả
 
 ## Mô tả vấn đề (sản phẩm)
 
-Thẻ phòng hiện chỉ có 1 ảnh, tên và trạng thái. Khách phải mở từng phòng để biết giá và khác biệt (tách bếp hay bếp trong phòng, phòng nào có máy giặt riêng).
+Thẻ phòng hiện chỉ có 1 ảnh, tên và trạng thái. Khách phải mở từng phòng để biết giá và khác biệt (tách bếp hay studio, phòng nào có máy giặt riêng).
 
 ## Hành vi
 

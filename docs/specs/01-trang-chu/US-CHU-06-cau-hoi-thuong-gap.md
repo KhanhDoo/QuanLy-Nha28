@@ -28,7 +28,7 @@ Quản lý trả lời lặp lại cùng câu hỏi qua Zalo, Threads, Facebook.
 ## Hành vi
 
 - Accordion 5–8 câu ở cuối trang chủ, chủ nhà sửa được.
-- Câu mặc định: Hợp đồng bao lâu? Cọc mấy tháng? Tối đa mấy người? Nuôi thú cưng được không? Có chỗ để xe không? (phần ô tô chờ câu hỏi mở 3) Điện, nước tính thế nào? Xem phòng có mất phí không? Bao lâu thì vào ở được? Phòng tách bếp và phòng bếp trong phòng khác nhau thế nào?
+- Câu mặc định: Hợp đồng bao lâu? Cọc mấy tháng? Tối đa mấy người? Nuôi thú cưng được không? Có chỗ để xe không? (phần ô tô chờ câu hỏi mở 3) Điện, nước tính thế nào? Xem phòng có mất phí không? Bao lâu thì vào ở được? Phòng tách bếp và phòng studio khác nhau thế nào?
 - Câu trả lời chỉ dùng thông tin gốc đã xác nhận (cọc 1 tháng, hợp đồng thường 1 năm, tối đa 2 người lớn + 1 trẻ em, không nuôi thú cưng, điện 3.500đ/số, nước 100k/người, dịch vụ 100k/phòng).
 
 ## Tiêu chí chấp nhận

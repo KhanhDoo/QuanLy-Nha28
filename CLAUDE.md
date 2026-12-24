@@ -65,7 +65,7 @@ Repo chỉ chứa những gì cần để làm website. Giá phòng, quy trình 
 
 ## Chủ nhà đã chốt (đừng làm lại)
 
-- Trang chủ: phòng gom theo 2 loại (tách bếp, bếp trong phòng), không tách 4 thẻ. Đầu trang chỉ dùng ảnh tòa nhà,
+- Trang chủ: phòng gom theo 2 loại (tách bếp, studio), không tách 4 thẻ. Đầu trang chỉ dùng ảnh tòa nhà,
   không dùng ảnh trong phòng.
 - Đã bỏ: khối ước tính chi phí, ô "Số người đi xem", nút "Thêm vào lịch" và "Chia sẻ" ở màn đặt xong, mục "Điều gì xảy ra
   tiếp theo", trang "Khách quan tâm" (bảng `interested_customers` còn dữ liệu cũ, không xoá),

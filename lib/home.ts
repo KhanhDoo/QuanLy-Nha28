@@ -22,7 +22,7 @@ export interface RoomType { key: 'tach' | 'trong'; name: string; about: string; 
 
 const KITCHEN = {
   tach: { name: 'Phòng tách bếp', about: 'Bếp ngăn riêng, không ám mùi vào chỗ ngủ.' },
-  trong: { name: 'Phòng có bếp trong phòng', about: 'Bếp cùng không gian ngủ.' },
+  trong: { name: 'Phòng studio', about: 'Bếp cùng không gian ngủ.' },
 } as const;
 
 /** Đồ riêng đáng nói của một phòng: "Máy giặt riêng", "Tủ đồ gỗ". */
@@ -31,7 +31,7 @@ const low = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /**
  * Gom phòng theo loại bếp: khách chọn loại trước, số phòng sau. Phòng có tiện ích "Tách bếp" là một loại,
- * còn lại là "bếp trong phòng" (nhà 28 phòng nào cũng có bếp). Loại còn phòng trống đứng trước.
+ * còn lại là "studio" (nhà 28 phòng nào cũng có bếp). Loại còn phòng trống đứng trước.
  * `notes`: phòng có giá khác giá thấp nhất của loại, ghi riêng để khách không bất ngờ.
  */
 export function roomTypes(rooms: HomeRoom[]): RoomType[] {

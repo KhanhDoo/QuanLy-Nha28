@@ -26,7 +26,7 @@ Form hiện chỉ có giá, chi phí, tiện ích chữ tự do, mô tả, ảnh
 
 ## Hành vi
 
-- Thêm 3 trường, đặt dưới Tên phòng: Tầng (số), Loại bếp (Tách bếp / Bếp trong phòng), Trống từ (ngày, dd/mm/yyyy).
+- Thêm 3 trường, đặt dưới Tên phòng: Tầng (số), Loại bếp (Tách bếp / Studio), Trống từ (ngày, dd/mm/yyyy).
 - Trang phòng hiện `Phòng 201 · Tầng 2 · Tách bếp · 25 m² · Tối đa 2 người lớn + 1 trẻ em` và `Trống từ 05/01/2027`.
 - Để trống trường nào thì trang khách bỏ mục đó.
 - Ô giá vẫn chỉ chủ nhà sửa được (giữ như hiện tại).

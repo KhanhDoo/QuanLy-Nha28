@@ -25,11 +25,11 @@ Là khách chỉ quan tâm phòng tách bếp (hoặc chỉ phòng còn trống)
 
 ## Mô tả vấn đề (sản phẩm)
 
-Có hai loại phòng với giá khác nhau. Khách nhóm A (gia đình) cần tách bếp, nhóm B có thể chọn bếp trong phòng cho rẻ hơn, nhưng danh sách hiện không phân biệt.
+Có hai loại phòng với giá khác nhau. Khách nhóm A (gia đình) cần tách bếp, nhóm B có thể chọn studio cho rẻ hơn, nhưng danh sách hiện không phân biệt.
 
 ## Hành vi
 
-- Hàng chip trên lưới phòng: `Tất cả` · `Tách bếp` · `Bếp trong phòng` · `Còn trống`.
+- Hàng chip trên lưới phòng: `Tất cả` · `Tách bếp` · `Studio` · `Còn trống`.
 - Chọn một chip lọc ngay, không tải lại trang; chip chọn có viền đậm 2px.
 - Chip nào cho kết quả 0 phòng thì mờ và ghi `(0)`.
 - Bộ lọc ghi vào URL (`?bep=tach`) để chia sẻ link đã lọc được, và để link trong bài đăng nhóm A trỏ thẳng vào phòng tách bếp.
@@ -38,14 +38,14 @@ Có hai loại phòng với giá khác nhau. Khách nhóm A (gia đình) cần t
 
 ### AC-CHU-04.1
 
-- **Given** có phòng tách bếp và bếp trong phòng
+- **Given** có phòng tách bếp và studio
 - **When** khách mở `/?bep=tach`
 - **Then** chỉ thấy phòng tách bếp, chip `Tách bếp` đang chọn
 
 ### AC-CHU-04.2
 
 - **Given** khách đang ở trang chủ
-- **When** bấm chip `Bếp trong phòng`
+- **When** bấm chip `Studio`
 - **Then** danh sách lọc ngay, URL đổi thành `?bep=trong`, trang không tải lại
 
 ### AC-CHU-04.3

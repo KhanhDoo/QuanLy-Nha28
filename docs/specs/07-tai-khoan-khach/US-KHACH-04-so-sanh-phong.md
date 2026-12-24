@@ -8,7 +8,7 @@
 
 ## Mục tiêu kinh doanh
 
-**Vấn đề kinh doanh:** Khách phân vân giữa tách bếp 7,5 tr và bếp trong phòng 6,5 tr thường hỏi lại hoặc trì hoãn.
+**Vấn đề kinh doanh:** Khách phân vân giữa tách bếp 7,5 tr và studio 6,5 tr thường hỏi lại hoặc trì hoãn.
 
 **Đóng góp vào mục tiêu chung:** lấp đủ 4 phòng trống (101, 201, 301, 203) bằng khách đặt cọc trước 15/1/2027. Xem [specs/README.md](../README.md#mục-tiêu-kinh-doanh).
 
@@ -20,7 +20,7 @@ Mốc so sánh "nền" là số đo trong 7 ngày trước khi phát hành story
 
 ## User story
 
-Là khách phân vân giữa phòng tách bếp và bếp trong phòng, tôi muốn đặt hai phòng cạnh nhau, để thấy khác biệt và chênh lệch giá.
+Là khách phân vân giữa phòng tách bếp và studio, tôi muốn đặt hai phòng cạnh nhau, để thấy khác biệt và chênh lệch giá.
 
 ## Mô tả vấn đề (sản phẩm)
 

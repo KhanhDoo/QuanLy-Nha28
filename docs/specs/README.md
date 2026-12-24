@@ -6,7 +6,7 @@
 
 ## Mục tiêu kinh doanh
 
-**Mục tiêu chính:** lấp đủ **4 phòng trống** (101, 201, 301 tách bếp; 203 bếp trong phòng) bằng khách **đặt cọc trước 15/1/2027** (hạn ưu đãi), rồi giữ tỉ lệ lấp phòng cao với chi phí tìm khách thấp.
+**Mục tiêu chính:** lấp đủ **4 phòng trống** (101, 201, 301 tách bếp; 203 studio) bằng khách **đặt cọc trước 15/1/2027** (hạn ưu đãi), rồi giữ tỉ lệ lấp phòng cao với chi phí tìm khách thấp.
 
 Mọi story phải chỉ ra nó đẩy chỉ số nào trong cây dưới đây. Story không đẩy chỉ số nào thì không làm.
 
@@ -180,7 +180,7 @@ Mọi bảng mới bật RLS, không policy (truy cập qua máy chủ bằng se
 
 ## Thông tin gốc (chỉ dùng những điều này)
 
-| | Tách bếp | Bếp trong phòng |
+| | Tách bếp | Studio |
 |---|---|---|
 | Phòng | 101, 201, 301 (301 có máy giặt riêng) | 203 |
 | Giá | 101, 201: 7,5 tr (tháng đầu 5,5 tr); 301: 8 tr (tháng đầu 6 tr) | 6,5 tr (tháng đầu 4,5 tr) |
