@@ -24,7 +24,7 @@ describe('roomTypes', () => {
     expect(a.rooms.map((r) => r.name)).toEqual(['101', '301']);
     expect([a.name, a.rooms.length, a.free, a.from, a.varied]).toEqual(['Phòng tách bếp', 2, 2, 7_500_000, true]);
     expect(a.notes).toEqual([{ name: '301', extra: 'máy giặt riêng', price: 8_000_000 }]);
-    expect(b.about).toBe('25 m², ban công, tủ đồ gỗ. Bếp cùng không gian ngủ.');
+    expect(b.about).toBe('25 m², ban công, tủ đồ gỗ.');
     expect([b.from, b.varied, b.notes]).toEqual([6_500_000, false, []]);
   });
   it('giá "từ" chỉ tính phòng còn trống; loại hết phòng xuống sau', () => {

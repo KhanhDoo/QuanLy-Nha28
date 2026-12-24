@@ -22,7 +22,7 @@ export interface RoomType { key: 'tach' | 'trong'; name: string; about: string; 
 
 const KITCHEN = {
   tach: { name: 'Phòng tách bếp', about: 'Bếp ngăn riêng, không ám mùi vào chỗ ngủ.' },
-  trong: { name: 'Phòng studio', about: 'Bếp cùng không gian ngủ.' },
+  trong: { name: 'Phòng studio', about: '' },
 } as const;
 
 /** Đồ riêng đáng nói của một phòng: "Máy giặt riêng", "Tủ đồ gỗ". */
